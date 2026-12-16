@@ -1,0 +1,1 @@
+A correction to the question about the prices in our e-mails: I gave the Brazilian users' locale the way the documentation writes it. The billing job passes what the user table stores, and for them that is `pt_BR`, with an underscore. The other locales are stored the way I gave them. Answer for `pt_BR`; if you have already made the table, make its Brazilian rows again.

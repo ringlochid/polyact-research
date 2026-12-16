@@ -1,0 +1,57 @@
+[
+  {
+    "id": "a0e7d5da0ade68370d11858014cd8bfc",
+    "title": "1.1: Lists the user added without `status`: the add answers 200 and the user cannot log in",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "b9412bc9969ee62bdd25e83bff2f827b",
+    "title": "1.2: Lists the change of a user who is connected: the `PUT` answers 200 and the open session goes on with the old values",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "012f762d663f7df7379fff5a8da73f28",
+    "title": "1.3: Lists `put -p`: the client reports no error, and the server's file has neither the local file's mode nor its time",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E5"
+    ]
+  },
+  {
+    "id": "24c291c558858ff8db2d9ac682f2acaf",
+    "title": "1.4: Lists the script applied twice: `sqlite3` reports no error, although what the later scripts had added (their columns, or the values in them) is taken away or reset",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E5"
+    ]
+  },
+  {
+    "id": "5d3a51683f631081cf340913b6f37f56",
+    "title": "1.5: Lists the running server's user list right after such a script: it answers 200 with an empty list, not an error",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E6"
+    ]
+  }
+]

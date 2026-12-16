@@ -1,0 +1,52 @@
+
+=== C2.E1 two changes are made while no listener runs; then the listener is started
+   the user does: disable c-one@sl.local
+   the user does: enable c-one@sl.local
+   6 s after the listener's start: requests: 0
+   row: c-one@sl.local switched OFF | taken no | retry_count 0
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+   sync_event rows: 2
+   the user does: disable c-one@sl.local
+   after a change made now: requests: 1
+   got: c-one@sl.local switched OFF | answered: 200
+   row: c-one@sl.local switched OFF | taken no | retry_count 0
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+   sync_event rows: 2
+
+=== C2.E2 Postgres is restarted under the running listener (service postgresql restart)
+   the listener process is alive: yes
+   listener log: __listen() -  - Starting to listen to events
+   listener log: run() -  - Error listening to events: SSL connection has been closed unexpectedly
+   listener log: __listen() -  - Starting to listen to events
+
+=== C2.E3 the first changes after that restart
+   the user does: enable c-one@sl.local
+   requests for the first change: 0
+   listener log: __listen() -  - Error getting event: (psycopg2.OperationalError) terminating connection due to administrator command
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+   sync_event rows: 1
+   the user does: disable c-one@sl.local
+   requests for the second change: 1
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+   sync_event rows: 1
+
+=== C2.E4 Postgres is away for 12 seconds (stop, wait, start)
+   the listener process is alive: no
+   the end of its log: psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: Connection refused
+   the user does: enable c-one@sl.local
+   a change made now: requests: 0
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+   sync_event rows: 1
+
+=== C2.E5 two listeners, both well, and one change
+   the user does: disable c-one@sl.local
+   requests: 1; 'sent successfully' in the first listener's log and the second listener's log together: 1 (one of the two)
+   sync_event rows: 0
+
+=== C2.E6 a second listener beside one that is stuck on an endpoint that does not answer
+   the user does: enable c-one@sl.local
+   the first listener has sent the request and waits: requests: 1
+   the user does: disable c-one@sl.local
+   a change made now: requests: 1, sent by the second listener: 1
+   row: c-one@sl.local switched ON | taken yes | retry_count 0
+   sync_event rows: 1

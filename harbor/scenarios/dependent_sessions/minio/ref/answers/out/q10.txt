@@ -1,0 +1,36 @@
+<<FINAL_ANSWER>>
+From the answers above, the cases in which a command or a request reported success although what the user meant did not happen. No new experiments.
+
+**Versioning.**
+
+1. An overwrite while versioning is suspended. The upload succeeds; the content that the object's version `null` held (a report from before versioning, or the previous write of the suspension) is replaced and cannot be read any more. Notice: `mc ls --versions` shows a single `null` entry, the newest, and no older one.
+2. A delete while versioning is suspended. `Created delete marker`, as with versioning enabled, but the marker is the version `null` and takes the place of the `null` version: that content is gone. Notice: the marker is printed without a version id; `mc ls --versions` shows `null ... DEL`.
+3. A write or a delete below an excluded prefix (`tmp/`), in a bucket that reports `versioning is enabled`: nothing is versioned there; an overwrite replaces, a delete answers `Removed`. Notice: `mc version info --json` lists the excluded prefixes.
+4. A delete of an object that is already deleted, or that never existed: answered 204, and nothing is created. Notice: the list of versions is unchanged; for an object that never existed the answer has no `x-amz-delete-marker` header.
+
+**Cleaning up.**
+
+5. `mc rm --recursive --force` of a prefix in a versioned bucket: it succeeds, the objects leave the listing and `mc du`, and no space is freed; it only adds delete markers. Notice: `mc du --versions` and the space on the drive are unchanged.
+6. `mc rm --versions --non-current`: for an object that was deleted (a delete marker on top) it removes everything, the last content included, although the name says "non-current". Notice: the output lists the marker's version id among those removed.
+7. A bucket whose listing is empty and that cannot be removed (`is not empty`, `BucketNotEmpty`): versions and delete markers are still in it. Notice: `mc ls --versions`.
+
+The numbers for it (A3, E1): every version of a 300,000-byte object keeps a data file of 300,032 bytes on the drive, and a recursive remove only adds a delete marker (109 bytes in the object's `xl.meta`); the three versions of `logs/app.log` keep their 3 x 300,032 bytes.
+
+**Notifications.**
+
+8. An upload or a delete while the webhook receiver is away or answers with an error, without a queue directory: the upload succeeds and its event is lost; it is not sent again. Notice: only an error in the server log (`targetID="indexer:webhook"`).
+9. The same with a queue directory, beyond `queue_limit`: the upload succeeds and the event is dropped. Notice: `the maximum store limit reached` in the server log.
+10. On the versioned bucket, `s3:ObjectRemoved:DeleteMarkerCreated` for a delete that created nothing (the object was already deleted), and an `ObjectRemoved` event (`Delete`, or `DeleteMarkerCreated` again) for the removal of a delete marker, after which the object is visible again. Notice: only by looking at the object after the event.
+
+**Settings.**
+
+11. `mc admin config set` of a setting that an environment variable also gives: `Successfully applied new settings.`, stored, and not in force as long as the variable is set. Notice: the `# MINIO_...` comment line in `mc admin config get`.
+12. `mc admin config set` of the region or of a webhook target: `Successfully applied new settings.`, but not in force, and not even shown by `config get` or `config export`, until the server is restarted. Notice: the `Please restart your server` line; `mc admin config history`.
+13. `MINIO_SITE_REGION` with a value that begins with `env` (ours: `env-lab-2`): the server starts and the variable is ignored, without a message. Notice: no `# MINIO_SITE_REGION` line in `config get`; the location of a bucket.
+14. `api root_access=off` set by root: `Successfully applied new settings.`, and root is locked out from the next request on.
+15. A root name that a user already has: the server starts without a warning, and that user's own secret stops working.
+
+**Names.**
+
+16. An upload of `a/b` while an object `a` exists (or of `a` while `a/b` exists): answered 200 and stored, but the object below is in no listing, `mc stat` does not find it, and a recursive remove does not reach it. Notice: only a GET of the exact name; or the bucket that "is not empty" when it should be.
+<<FINAL_ANSWER>>

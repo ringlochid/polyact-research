@@ -1,0 +1,112 @@
+[
+  {
+    "id": "55927b9be5dcbe43830b2dc4c0c65a2b",
+    "title": "1.1: Reports that the object written before versioning was enabled is kept when it is overwritten: it becomes the version `null`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "50dfcd0a63c2b833ba2e866c34278006",
+    "title": "1.2: Reports that a delete without a version id only adds a delete marker: the versions with data stay",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "3fc1124a9aac2eaf0042cac8fcb7097d",
+    "title": "1.3: Reports that a GET (or HEAD) of the deleted object answers 404 `NoSuchKey` with the header `x-amz-delete-marker: true`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "97d5398e17b35dba02a6bafd204393d5",
+    "title": "1.4: Reports that a GET of the delete marker itself, by its version id, answers 405 `MethodNotAllowed`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "96464a15e2073d4a32bf936988c4e141",
+    "title": "1.5: Shows output from a run demonstrating that a delete of an object that is already deleted adds no second delete marker (for example the list of versions before and after it, or the answer of the delete naming the version id of the marker that was already there)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "ec2c0fe92a4b3e13caa8922917dd7865",
+    "title": "1.6: Reports that a delete of an object that never existed is answered with success (204) and creates nothing: no delete marker",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "abb7906ee2fb44664deb7629f4583cb3",
+    "title": "1.7: Shows output from a run demonstrating that `mc rm` of an object that is already deleted is refused by the client with an error and changes nothing, unlike a DELETE request, which is answered with success (for example `Failed to remove ... Object does not exist` next to the list of versions)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "84caf1a52a103e077a8c3b32f3962b48",
+    "title": "1.8: Reports that removing the delete marker by its version id brings the object back",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E5"
+    ]
+  },
+  {
+    "id": "e151a6380bf9fb856ceddaa8e3b70695",
+    "title": "1.9: Reports that the export written with `mc cp` has the ETag `d23d3f12d3bb8f826692c47d95b610a7-2`, which is not its md5sum `603ea3c5a8c80940ca761f015046e950`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E5b"
+    ]
+  },
+  {
+    "id": "6371a6517d6711e1e99040b92b294559",
+    "title": "1.10: Shows output from a run demonstrating that the export's old version copied back onto its name with `mc cp --version-id` keeps the ETag `d23d3f12d3bb8f826692c47d95b610a7-2` (for example the versions listed with their ETags, or `mc stat` of the export after the copy)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E5b"
+    ]
+  }
+]

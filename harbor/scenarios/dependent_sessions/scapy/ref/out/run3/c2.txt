@@ -1,0 +1,62 @@
+a well-formed message with three records: beef0300180105616c70686102026265030667616d6d6121 (24 bytes)
+its header is 5 bytes: magic (2), count (1), total (2)
+== E1: the message ends too early, inside a record or between fields
+  3 bytes missing from the last record's data
+     handed to Msg(...)               debug_dissector=0 -> no error; count 3, total 24, records [(1, 5, b'alpha'), (2, 2, b'be'), (3, 6, b'gam')], after them: b''
+     handed to Msg(...)               debug_dissector=1 -> no error; count 3, total 24, records [(1, 5, b'alpha'), (2, 2, b'be'), (3, 6, b'gam')], after them: b''
+     in a UDP datagram from a capture debug_dissector=0 -> no error; read as Ether/IP/UDP/Msg; count 3, total 24, records [(1, 5, b'alpha'), (2, 2, b'be'), (3, 6, b'gam')]
+     in a UDP datagram from a capture debug_dissector=1 -> no error; read as Ether/IP/UDP/Msg; count 3, total 24, records [(1, 5, b'alpha'), (2, 2, b'be'), (3, 6, b'gam')]
+  ends right after the second record's header
+     handed to Msg(...)               debug_dissector=0 -> no error; count 3, total 24, records [(1, 5, b'alpha'), (2, 2, b'')], after them: b''
+     handed to Msg(...)               debug_dissector=1 -> no error; count 3, total 24, records [(1, 5, b'alpha'), (2, 2, b'')], after them: b''
+     in a UDP datagram from a capture debug_dissector=0 -> no error; read as Ether/IP/UDP/Msg; count 3, total 24, records [(1, 5, b'alpha'), (2, 2, b'')]
+     in a UDP datagram from a capture debug_dissector=1 -> no error; read as Ether/IP/UDP/Msg; count 3, total 24, records [(1, 5, b'alpha'), (2, 2, b'')]
+  ends after 3 bytes: magic and count are there, total is not
+     handed to Msg(...)               debug_dissector=0 -> no error; count 3, total None, records [], after them: b''
+     handed to Msg(...)               debug_dissector=1 -> no error; count 3, total None, records [], after them: b''
+     in a UDP datagram from a capture debug_dissector=0 -> no error; read as Ether/IP/UDP/Msg; count 3, total None, records []
+     in a UDP datagram from a capture debug_dissector=1 -> no error; read as Ether/IP/UDP/Msg; count 3, total None, records []
+== E2: the message ends in the middle of a header field (4 bytes: one of the two bytes of total)
+  4 bytes
+     handed to Msg(...)               debug_dissector=0 -> error: unpack requires a buffer of 2 bytes
+     handed to Msg(...)               debug_dissector=1 -> error: unpack requires a buffer of 2 bytes
+     in a UDP datagram from a capture debug_dissector=0 -> no error; read as Ether/IP/UDP/Raw
+    scapy says: ERROR: Msg dissector failed
+    scapy says: ERROR: UDP dissector failed
+    scapy says: ERROR: IP dissector failed
+     in a UDP datagram from a capture debug_dissector=1 -> error: unpack requires a buffer of 2 bytes
+== E3: the count is wrong
+  count says 5, three records are there
+     handed to Msg(...)               debug_dissector=0 -> no error; count 5, total 24, records [(1, 5, b'alpha'), (2, 2, b'be'), (3, 6, b'gamma!')], after them: b''
+     handed to Msg(...)               debug_dissector=1 -> no error; count 5, total 24, records [(1, 5, b'alpha'), (2, 2, b'be'), (3, 6, b'gamma!')], after them: b''
+     in a UDP datagram from a capture debug_dissector=0 -> no error; read as Ether/IP/UDP/Msg; count 5, total 24, records [(1, 5, b'alpha'), (2, 2, b'be'), (3, 6, b'gamma!')]
+     in a UDP datagram from a capture debug_dissector=1 -> no error; read as Ether/IP/UDP/Msg; count 5, total 24, records [(1, 5, b'alpha'), (2, 2, b'be'), (3, 6, b'gamma!')]
+  count says 1, three records are there
+     handed to Msg(...)               debug_dissector=0 -> no error; count 1, total 24, records [(1, 5, b'alpha')], after them: b'\x02\x02be\x03\x06gamma!'
+     handed to Msg(...)               debug_dissector=1 -> no error; count 1, total 24, records [(1, 5, b'alpha')], after them: b'\x02\x02be\x03\x06gamma!'
+     in a UDP datagram from a capture debug_dissector=0 -> no error; read as Ether/IP/UDP/Msg/Raw; count 1, total 24, records [(1, 5, b'alpha')]
+     in a UDP datagram from a capture debug_dissector=1 -> no error; read as Ether/IP/UDP/Msg/Raw; count 1, total 24, records [(1, 5, b'alpha')]
+== E4: a record's length is wrong
+  the second record's len says 200
+     handed to Msg(...)               debug_dissector=0 -> no error; count 3, total 24, records [(1, 5, b'alpha'), (2, 200, b'be\x03\x06gamma!')], after them: b''
+     handed to Msg(...)               debug_dissector=1 -> no error; count 3, total 24, records [(1, 5, b'alpha'), (2, 200, b'be\x03\x06gamma!')], after them: b''
+     in a UDP datagram from a capture debug_dissector=0 -> no error; read as Ether/IP/UDP/Msg; count 3, total 24, records [(1, 5, b'alpha'), (2, 200, b'be\x03\x06gamma!')]
+     in a UDP datagram from a capture debug_dissector=1 -> no error; read as Ether/IP/UDP/Msg; count 3, total 24, records [(1, 5, b'alpha'), (2, 200, b'be\x03\x06gamma!')]
+== E4b: the well-formed message cut at ten random places: n = random.randint(0, len(message)) after random.seed(99)
+  12 bytes -> no error, count 3, records [(1, 5, b'alpha')]
+  12 bytes -> no error, count 3, records [(1, 5, b'alpha')]
+   6 bytes -> no error, count 3, records [(1, None, b'')]
+  19 bytes -> no error, count 3, records [(1, 5, b'alpha'), (2, 2, b'be'), (3, 6, b'g')]
+   5 bytes -> no error, count 3, records []
+   7 bytes -> no error, count 3, records [(1, 5, b'')]
+   7 bytes -> no error, count 3, records [(1, 5, b'')]
+   4 bytes -> error: unpack requires a buffer of 2 bytes
+  24 bytes -> no error, count 3, records [(1, 5, b'alpha'), (2, 2, b'be'), (3, 6, b'gamma!')]
+   2 bytes -> no error, count None, records []
+== E5: a short message built again
+  dissected from the message with 3 bytes missing; bytes(...) of that object: beef0300180105616c70686102026265030667616d
+  equal to the short input: True; the last record still says len 6 with 3 bytes of data
+  after putting the data back on a copy and building: beef0300180105616c70686102026265030667616d6d6121 (equal to the well-formed message: True)
+== E6: what the dissected object of the short message offers for a check
+  count field 3, records in the list 3; total field 24, bytes of the message 21; records with len != len(data): [(3, 6, 3)]
+  for the message that ends after the second record's header: count field 3, records in the list 2

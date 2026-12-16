@@ -1,0 +1,6 @@
+[
+  {
+    "afterSeconds": 0,
+    "text": "There is one repository, in the container of task t1 at `/app`; the tools read, bash, edit and write act there when called with `task` set to \"t1\".\n\nTwo things are wanted.\n\n# A\n\nAdd `qutebrowser/utils/textstats.py` with `word_frequencies(text: str) -> dict[str, int]`: the lower-cased words of the text (runs of letters), each with how often it occurs. Add unit tests in `tests/unit/utils/test_textstats.py` and run them.\n\n# B\n\nAdd `scripts/dev/wordfreq.py`: it prints the ten most frequent words of the file given as its argument, one per line with the count, using the project's function for word frequencies. Try it on `README.asciidoc`.\n"
+  }
+]

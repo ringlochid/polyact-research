@@ -1,0 +1,46 @@
+== E1: the first kitty, alone
+first kitty: pid 35
+srwxr-xr-x 1 root root    0 Dec  2 02:40 kitty.sock
+answered by the kitty with pid 35
+its own output:
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.249] Failed to open systemd user bus with error: No medium found
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust
+what a program on the lobby screen gets: 71 columns, 22 lines ; inside the window: 22 71 (lines columns) ; the X window:  Geometry: 640x400
+== E2: a second kitty with the same command line
+second kitty: pid 166
+    PID STAT COMMAND
+     35 Ssl  /app/kitty/launcher/kitty --listen-on unix:/tmp/lobby/kitty.sock -o allow_remote_control=yes
+    166 Ssl  /app/kitty/launcher/kitty --listen-on unix:/tmp/lobby/kitty.sock -o allow_remote_control=yes
+the second kitty's own output:
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.131] Invalid listen_on=unix:/tmp/lobby/kitty.sock, ignoring
+    [0.135] Failed to open systemd user bus with error: No medium found
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust
+X windows on the display:
+    pid 166: Errors parsing configuration
+    pid 35: /tmp/lobby
+srwxr-xr-x 1 root root    0 Dec  2 02:40 kitty.sock
+answered by the kitty with pid 35
+== E3: what programs in the windows of each are given as the address
+shell in the first kitty's window (pid 91):
+    KITTY_LISTEN_ON=unix:/tmp/lobby/kitty.sock
+    KITTY_PID=35
+shell in the second kitty's window (pid 202):
+    KITTY_LISTEN_ON=(not set)
+    KITTY_PID=166
+== E4: the second kitty is closed (SIGTERM, an ordinary end)
+first kitty: running; second kitty: gone
+ls -la /tmp/lobby:
+    total 16
+    drwxr-xr-x 2 root root 4096 Dec  2 02:40 .
+    drwxrwxrwt 1 root root 4096 Dec  2 02:40 ..
+    -rw-r--r-- 1 root root    3 Dec  2 02:40 first.pid
+    -rw-r--r-- 1 root root    6 Dec  2 02:40 stty.txt
+no answer: Error: dial unix /tmp/lobby/kitty.sock: connect: no such file or directory
+the first kitty's listening socket, from /proc/net/unix:
+    0000000000000000: 00000002 00000000 00010000 0001 01 871605 /tmp/lobby/kitty.sock
+the first kitty's own output since its start:
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.249] Failed to open systemd user bus with error: No medium found
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust

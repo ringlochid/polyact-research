@@ -1,0 +1,68 @@
+[
+  {
+    "id": "98487c5246b7f607c3e37ffa0d1c7f7a",
+    "title": "1.1: Reports that the rows the earlier tests left behind are in three states: never taken; taken, with a retry count below 10; and at a retry count of 10",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E1"
+    ]
+  },
+  {
+    "id": "bec92b4272e67abeef0b29e147ad4e5c",
+    "title": "1.2: Shows output from a run demonstrating that the events the endpoint was sent more than once during the earlier tests are the ones it had not answered with 200 (for example the endpoint's own record of those tests)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2"
+    ]
+  },
+  {
+    "id": "bf28866965be66eac4bc595cceb5bc6f",
+    "title": "1.3: Reports that a row at a retry count of 10 is never sent again, also when the endpoint is well and both processes are running",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E3"
+    ]
+  },
+  {
+    "id": "7009530a3078ec4438c9c652cc9ebbcd",
+    "title": "1.4: Reports that a row that was never taken is sent by the dead-letter process once it is more than ten minutes old",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E3"
+    ]
+  },
+  {
+    "id": "9430a184fe4eaeaa905399fdf74bc262",
+    "title": "1.5: Shows output from a run demonstrating that when the first of two changes of one alias failed and the second went through, the endpoint gets the first one last (for example the endpoint's record of the order in which the requests came)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E4"
+    ]
+  },
+  {
+    "id": "25d83c7d963f92c33eeaf414097e41f2",
+    "title": "2.1: Concludes that with both processes running every change reaches the endpoint in the end",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E3"
+    ]
+  }
+]

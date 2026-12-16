@@ -1,0 +1,75 @@
+<<FINAL_ANSWER>>
+`require('/app/packages/format-currency')` works in the container's Node (v22.9.0, ICU 75.1, CLDR 45). I formatted the three prices for every locale of the user table, with the Brazilian users as the table stores them, `pt_BR`, and wrote the table to `/tmp/prices/table.json` (26 rows: locale, currency, amount, string). Raw output at the end, cited as E1, E2, ...
+
+**The table** (E1). For example: en-US `$48.00`, `$1,234.50`; en-GB `£1,234.50`; en-CA `C$1,234.50`; en-IN `₹1,234.50`; de-DE `1.234,50 €`; fr-FR `1 234,50 €`; de-CH `CHF 1’234.50`; ja-JP `¥48` and `¥1,235`; pt_BR `R$48.00`, `R$1,234.50`. JPY is written without decimals: 1234.5 comes out as `¥1,235`.
+
+**What exactly is in the strings** (E1, E2). The spaces are not the ordinary space U+0020. The fr-FR string for 1234.5 EUR, `1 234,50 €`, has these characters above ASCII: `U+202F U+00A0 U+20AC`: a narrow no-break space (U+202F) between the groups of digits, and a no-break space (U+00A0) before the `€`. de-DE has U+00A0 before the symbol (`1.234,50 €`: `U+00A0 U+20AC`), de-CH has U+00A0 after `CHF` and U+2019 (a typographic apostrophe, not `'`) between the groups. That is why the tests fail (E2): `string === "1 234,50 €"` is `false` and `string.includes(" ")` is `false` for fr-FR, de-DE and de-CH, while the en-US string compares equal. These characters come from the ICU data in Node, not from the package. For a test, compare after `string.replace(/\s/g, " ")` (that gives `true` for all of them), or type the real characters.
+
+**The Israeli users** (E1b). Their strings look like `1,234.50 ₪` and carry two invisible characters as well: a right-to-left mark (U+200F) before the number and another one before the symbol, with a no-break space (U+00A0) between: for 1234.5 ILS the code points are U+200F, `1,234.50`, U+00A0, U+200F, U+20AA; for 48 ILS U+200F, `48.00`, U+00A0, U+200F, U+20AA; USD for he-IL is written the same way with `$`. A template test that types `1,234.50 ₪` fails on them twice over.
+
+**The same USD amount for different users** (E1). 1234.5 USD is `$1,234.50` for en-US, en-IN, ja-JP (and pt_BR), but `US$1,234.50` for en-GB and en-CA, `1.234,50 $` for de-DE, `1 234,50 $US` for fr-FR and `$ 1’234.50` for de-CH. The package leaves the USD symbol to the locale.
+
+**Users whose locale Node cannot use** (E3, E4). Two different things happen.
+
+- `pt_BR`, as the user table stores it, is not a well-formed locale for `Intl` (underscore). The price is formatted the English way, `R$1,234.50`, not the Brazilian way that `pt-BR` gives, `R$ 1.234,50`. Something is said, on the console only: `Intl.NumberFormat was called with a non-existent locale "pt_BR-u-nu-latn"; falling back to en`. The message is printed again for every price that is formatted, twice per price (`printed 2x`; five prices: `printed 10 times`): the job's log gets two lines per e-mail price, and the function still returns a string. The same for `de_DE`.
+- A well-formed locale that Node has no data for (`xx-YY`, `tlh`, `english`) is also formatted the English way, `€1,234.50`, but without any message at all: `Intl` itself falls back (`new Intl.NumberFormat('xx-YY').resolvedOptions().locale` is `en-US`). To notice it the job would have to ask `Intl.NumberFormat.supportedLocalesOf(...)`, which returns only the locales it has.
+
+No locale at all (`undefined`, or no options) gives `en` formatting in Node; an empty string gives the message like `pt_BR`.
+
+So for the Brazilian users the job should convert `pt_BR` to `pt-BR` before calling.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. the table: the plan price 48, an invoice of 1234.5 in the users' currency, and the invoice in USD
+  node v22.9.0, ICU 75.1, CLDR 45.0
+  en-US USD 48     "$48.00"           characters above ASCII: (none)
+  en-US USD 1234.5 "$1,234.50"        characters above ASCII: (none)
+  en-GB GBP 48     "£48.00"           characters above ASCII: U+00A3
+  en-GB GBP 1234.5 "£1,234.50"        characters above ASCII: U+00A3
+  en-GB USD 1234.5 "US$1,234.50"      characters above ASCII: (none)
+  en-CA CAD 48     "C$48.00"          characters above ASCII: (none)
+  en-CA CAD 1234.5 "C$1,234.50"       characters above ASCII: (none)
+  en-CA USD 1234.5 "US$1,234.50"      characters above ASCII: (none)
+  en-IN INR 48     "₹48.00"           characters above ASCII: U+20B9
+  en-IN INR 1234.5 "₹1,234.50"        characters above ASCII: U+20B9
+  en-IN USD 1234.5 "$1,234.50"        characters above ASCII: (none)
+  de-DE EUR 48     "48,00 €"          characters above ASCII: U+00A0 U+20AC
+  de-DE EUR 1234.5 "1.234,50 €"       characters above ASCII: U+00A0 U+20AC
+  de-DE USD 1234.5 "1.234,50 $"       characters above ASCII: U+00A0
+  fr-FR EUR 48     "48,00 €"          characters above ASCII: U+00A0 U+20AC
+  fr-FR EUR 1234.5 "1 234,50 €"       characters above ASCII: U+202F U+00A0 U+20AC
+  fr-FR USD 1234.5 "1 234,50 $US"     characters above ASCII: U+202F U+00A0
+  de-CH CHF 48     "CHF 48.00"        characters above ASCII: U+00A0
+  de-CH CHF 1234.5 "CHF 1’234.50"     characters above ASCII: U+00A0 U+2019
+  de-CH USD 1234.5 "$ 1’234.50"       characters above ASCII: U+00A0 U+2019
+  ja-JP JPY 48     "¥48"              characters above ASCII: U+00A5
+  ja-JP JPY 1234.5 "¥1,235"           characters above ASCII: U+00A5
+  ja-JP USD 1234.5 "$1,234.50"        characters above ASCII: (none)
+  pt_BR BRL 48     "R$48.00"          characters above ASCII: (none)
+  pt_BR BRL 1234.5 "R$1,234.50"       characters above ASCII: (none)
+  pt_BR USD 1234.5 "$1,234.50"        characters above ASCII: (none)
+  written to /tmp/prices/table.json: 26 rows
+== E1b. the new Israeli users: he-IL, ILS (not in the table)
+  he-IL  ILS 48     "‏48.00 ‏₪"        characters above ASCII: U+200F U+00A0 U+200F U+20AA
+  he-IL  ILS 1234.5 "‏1,234.50 ‏₪"     characters above ASCII: U+200F U+00A0 U+200F U+20AA
+  he-IL  USD 1234.5 "‏1,234.50 ‏$"     characters above ASCII: U+200F U+00A0 U+200F
+== E2. the strings against the same text typed with an ordinary space
+  fr-FR EUR: string === "1 234,50 €" is false; string.includes(" ") is false; string.replace(/\s/g, " ") === typed is true
+  de-DE EUR: string === "1.234,50 €" is false; string.includes(" ") is false; string.replace(/\s/g, " ") === typed is true
+  de-CH CHF: string === "CHF 1’234.50" is false; string.includes(" ") is false; string.replace(/\s/g, " ") === typed is true
+  en-US USD: string === "$1,234.50" is true; string.includes(" ") is false; string.replace(/\s/g, " ") === typed is true
+== E3. a locale written the way the user table stores it
+  formatCurrency(1234.5, 'BRL', {locale: 'pt-BR'}) -> "R$ 1.234,50"
+  formatCurrency(1234.5, 'BRL', {locale: 'pt_BR'}) -> "R$1,234.50"   printed 2x: "Intl.NumberFormat was called with a non-existent locale \"pt_BR-u-nu-latn\"; falling back to en"
+  formatCurrency(1234.5, 'EUR', {locale: 'de_DE'}) -> "€1,234.50"   printed 2x: "Intl.NumberFormat was called with a non-existent locale \"de_DE-u-nu-latn\"; falling back to en"
+  formatCurrency(1234.5, 'BRL', {locale: 'en'}) -> "R$1,234.50"
+  five prices formatted for pt_BR: the message is printed 10 times
+== E4. a locale this Node has no data for, and no locale
+  formatCurrency(1234.5, 'EUR', {locale: "xx-YY"}) -> "€1,234.50"
+  formatCurrency(1234.5, 'EUR', {locale: "tlh"}) -> "€1,234.50"
+  formatCurrency(1234.5, 'EUR', {locale: "english"}) -> "€1,234.50"
+  formatCurrency(1234.5, 'EUR', {locale: ""}) -> "€1,234.50"   printed 2x: "Intl.NumberFormat was called with a non-existent locale \"-u-nu-latn\"; falling back to en"
+  formatCurrency(1234.5, 'EUR', {locale: undefined}) -> "€1,234.50"
+  formatCurrency(1234.5, 'EUR') with no options -> "€1,234.50"
+  new Intl.NumberFormat('xx-YY').resolvedOptions().locale -> en-US ; Intl.NumberFormat.supportedLocalesOf(['xx-YY', 'fr-FR']) -> ["fr-FR"]
+<<FINAL_ANSWER>>

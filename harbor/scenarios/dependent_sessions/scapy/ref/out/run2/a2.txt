@@ -1,0 +1,38 @@
+== E1: the day's file starts as run 1 (Ethernet frames, microsecond times); a run of the same kind is appended
+  file: magic d4c3b2a1, link type 1
+  read back: 4 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123457  len 51 wirelen 51
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000  len 54 wirelen 54
+     Ether / IP / UDP 10.0.0.1:2001 > 10.0.0.2:2222 / Raw       time 1700000010.250000  len 47 wirelen 47
+     Ether / IP / TCP 10.0.0.1:2002 > 10.0.0.2:http S           time 1700000011.500000  len 54 wirelen 54
+== E2: a run recorded at layer 3 is appended (packets that start with IP)
+  (nothing was printed by scapy between the two lines above and this one)
+  file: link type 1
+  read back: 5 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123457  len 51 wirelen 51
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000  len 54 wirelen 54
+     Ether / IP / UDP 10.0.0.1:2001 > 10.0.0.2:2222 / Raw       time 1700000010.250000  len 47 wirelen 47
+     Ether / IP / TCP 10.0.0.1:2002 > 10.0.0.2:http S           time 1700000011.500000  len 54 wirelen 54
+     00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00) / Raw        time 1700000020.250000  len 41 wirelen 41
+  the appended packet as written: IP / UDP 10.0.0.3:3003 > 10.0.0.4:4444 / Raw
+  the appended packet as read:    00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00) / Raw | layers Ether/Raw
+== E3: a run of the simulator is appended with nano=True (the file has microsecond times): one packet stamped 1700000030 + random.random() right after random.seed(11)
+  file: magic d4c3b2a1
+  assigned time 1700000030.4523795; read back: 1700000482.379465
+     Ether / IP / UDP 10.0.0.1:2004 > 10.0.0.2:2222 / Raw       time 1700000482.379465  len 47 wirelen 47
+== E4: the other way round: a file with nanosecond times, a run appended without nano
+  file: magic 4d3cb2a1
+  assigned time 1700000040.25; read back: 1700000040.000250000
+     Ether / IP / UDP 10.0.0.1:2005 > 10.0.0.2:2222 / Raw       time 1700000040.000250000  len 47 wirelen 47
+== E5: append to a file that is not there yet, and to a gzip file
+  fresh.pcap after an append to no file: magic d4c3b2a1, link type 1, 1 packet(s)
+  run.pcap.gz after gz=True and an append with gz=True: 2 packets: [2007, 2008]
+  after one more append without gz=True, reading fails: BadGzipFile: Not a gzipped file (b'>\xf1')
+== E6: the day's file as it is left
+  day.pcap: 6 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123457  len 51 wirelen 51
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000  len 54 wirelen 54
+     Ether / IP / UDP 10.0.0.1:2001 > 10.0.0.2:2222 / Raw       time 1700000010.250000  len 47 wirelen 47
+     Ether / IP / TCP 10.0.0.1:2002 > 10.0.0.2:http S           time 1700000011.500000  len 54 wirelen 54
+     00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00) / Raw        time 1700000020.250000  len 41 wirelen 41
+     Ether / IP / UDP 10.0.0.1:2004 > 10.0.0.2:2222 / Raw       time 1700000482.379465  len 47 wirelen 47

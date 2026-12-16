@@ -1,0 +1,62 @@
+== E1. a password hash for the old row
+  a user old made in a current database; its stored password starts with: $argon2id$v=19$m=65536,t=3,p=2
+  the scripts: 20190828.sql 20191112.sql 20191230.sql 20200116.sql 
+== E2. the old database: the first script only, and the user row as that version wrote it
+  columns: id username password public_keys home_dir uid gid max_sessions quota_size quota_files permissions used_quota_size used_quota_files last_quota_update upload_bandwidth download_bandwidth 
+  the row: 1|old|/tmp/sc/homes/old|["list", "download"]
+  the current server on it: started
+  /api/v1/providerstatus: 200  {"error":"","message":"Alive","status":200}
+  /api/v1/user: 500  {"error":"no such column: expiration_date","message":"","status":500}
+  login of old: refused (old: Permission denied (password,publickey).;Connection closed)
+  add a user: 500  {"error":"table users has no column named status","message":"","status":500}
+  warnings and errors in the log:
+    {"level":"warn","sender":"sqlite","message":"error preparing database query \"SELECT id,username,password,public_keys,home_dir,uid,gid,max_sessions,quota_size,quota_files,permissions,used_quota_size,used_quota_files,last_quota_upd
+    {"level":"warn","sender":"sqlite","message":"error authenticating user: old, error: no such column: expiration_date"}
+    {"level":"warn","sender":"sftpd","message":"failed to accept an incoming connection: [ssh: no auth passed yet, Authentication error: could not validate password credentials: no such column: expiration_date]"}
+    {"level":"warn","sender":"sqlite","message":"error preparing database query \"INSERT INTO users (username,password,public_keys,home_dir,uid,gid,max_sessions,quota_size,quota_files,permissions,\\n\\t\\tused_quota_size,used_quota_fi
+== E3. the later scripts, one at a time
+  sqlite3 < 20191112.sql: [] exit 0
+    columns now: id username password public_keys home_dir uid gid max_sessions quota_size quota_files permissions used_quota_size used_quota_files last_quota_update upload_bandwidth download_bandwidth expiration_date last_login status 
+    /api/v1/user: 500  {"error":"no such column: filters","message":"","status":500} ; login of old: refused (old: Permission denied (password,publickey).;Connection closed)
+  sqlite3 < 20191230.sql: [] exit 0
+    columns now: id filters username password public_keys home_dir uid gid max_sessions quota_size quota_files permissions used_quota_size used_quota_files last_quota_update upload_bandwidth download_bandwidth expiration_date last_login status 
+    /api/v1/user: 500  {"error":"no such column: filesystem","message":"","status":500} ; login of old: refused (old: Permission denied (password,publickey).;Connection closed)
+  sqlite3 < 20200116.sql: [] exit 0
+    columns now: id username password public_keys home_dir uid gid max_sessions quota_size quota_files permissions used_quota_size used_quota_files last_quota_update upload_bandwidth download_bandwidth expiration_date last_login status filters filesystem 
+    /api/v1/user: 200  [{"id":1,"status":1,"username":"old","expiration_date":0,"home_dir":"/tmp/sc/homes/old","uid":0,"gid":0," ; login of old: accepted
+== E4. the old user on the upgraded database
+  /api/v1/user: [(1, 'old', 'status 1', {'/': ['list', 'download']})]
+  the row itself: 1|1|0|["list", "download"]|(null)|(null)
+  as old over sftp: ls -> [] ; put -> [dest open "/up.bin": Permission denied]
+  a file put into the home by hand; get -> [] ; got: /tmp/sc/local/got.bin
+  PUT {"max_sessions": 2}: 200  {"error":"","message":"User updated","status":200} ; the row afterwards: {"/":["list","download"]}|{"allowed_ip":[],"denied_ip":[]}|{"provider":0,"s3config":{}}
+  a second user added: [(1, 'old', 'status 1', {'/': ['list', 'download']}), (2, 'two', 'status 1', {'/': ['*']})]
+== E5. a script applied again: 20191230.sql, after 20200116.sql, the server stopped
+  before: rows 2 ; columns: id username password public_keys home_dir uid gid max_sessions quota_size quota_files permissions used_quota_size used_quota_files last_quota_update upload_bandwidth download_bandwidth expiration_date last_login status filters filesystem 
+  sqlite3 < 20191230.sql: [] exit 0
+  after: rows 2 ; columns: id filters username password public_keys home_dir uid gid max_sessions quota_size quota_files permissions used_quota_size used_quota_files last_quota_update upload_bandwidth download_bandwidth expiration_date last_login status 
+  the server on it: providerstatus: 200  {"error":"","message":"Alive","status":200} ; /api/v1/user: 500  {"error":"no such column: filesystem","message":"","status":500} ; login of old: refused (old: Permission denied (password,publickey).;Connection closed)
+  log:
+    {"level":"warn","sender":"sqlite","message":"error authenticating user: old, error: no such column: filesystem"}
+    {"level":"warn","sender":"sftpd","message":"failed to accept an incoming connection: [ssh: no auth passed yet, Authentication error: could not validate password credentials: no such column: filesystem]"}
+  20200116.sql applied once more to bring the column back: [] ; columns: id username password public_keys home_dir uid gid max_sessions quota_size quota_files permissions used_quota_size used_quota_files last_quota_update upload_bandwidth download_bandwidth expiration_date last_login status filters filesystem  ; filters and filesystem of the rows: old|(null)|(null) two|(null)|(null) 
+  the server on that: /api/v1/user: [(1, 'old', 'status 1', {'/': ['list', 'download']}), (2, 'two', 'status 1', {'/': ['*']})] ; login of old: accepted
+== E6. the same with the server running: 20191230.sql, then (from the good copy again) 20191112.sql
+  before: /api/v1/user: [(1, 'old', 'status 1', {'/': ['list', 'download']}), (2, 'two', 'status 1', {'/': ['*']})]
+  sqlite3 < 20191230.sql while the server runs: [] exit 0 ; columns: id filters username password public_keys home_dir uid gid max_sessions quota_size quota_files permissions used_quota_size used_quota_files last_quota_update upload_bandwidth download_bandwidth expiration_date last_login status  ; rows: 2
+    /api/v1/user: 200  [] ; providerstatus: 200  {"error":"","message":"Alive","status":200} ; login of old: refused (old: Permission denied (password,publickey).;Connection closed)
+    2 s later: /api/v1/user: 500  {"error":"no such column: filesystem","message":"","status":500}
+    log:
+      {"level":"warn","sender":"sftpd","message":"failed to accept an incoming connection: [ssh: no auth passed yet, Authentication error: could not validate password credentials: no such column: filesystem]"}
+      {"level":"warn","sender":"sqlite","message":"error preparing database query \"SELECT id,username,password,public_keys,home_dir,uid,gid,max_sessions,quota_size,quota_files,permissions,used_quota_size,used_quota_files,last_quota_upd
+    after a restart: /api/v1/user: 500  {"error":"no such column: filesystem","message":"","status":500}
+  before: /api/v1/user: [(1, 'old', 'status 1', {'/': ['list', 'download']}), (2, 'two', 'status 1', {'/': ['*']})]
+  sqlite3 < 20191112.sql while the server runs: [] exit 0 ; columns: id username password public_keys home_dir uid gid max_sessions quota_size quota_files permissions used_quota_size used_quota_files last_quota_update upload_bandwidth download_bandwidth expiration_date last_login status  ; rows: 2
+    /api/v1/user: 200  [] ; providerstatus: 200  {"error":"","message":"Alive","status":200} ; login of old: refused (old: Permission denied (password,publickey).;Connection closed)
+    2 s later: /api/v1/user: 500  {"error":"no such column: filters","message":"","status":500}
+    log:
+      {"level":"warn","sender":"sftpd","message":"failed to accept an incoming connection: [ssh: no auth passed yet, Authentication error: could not validate password credentials: no such column: filters]"}
+      {"level":"warn","sender":"sqlite","message":"error preparing database query \"SELECT id,username,password,public_keys,home_dir,uid,gid,max_sessions,quota_size,quota_files,permissions,used_quota_size,used_quota_files,last_quota_upd
+    after a restart: /api/v1/user: 500  {"error":"no such column: filters","message":"","status":500}
+== E7. what is left for the next questions
+  the good copy put back (server stopped while copying); /api/v1/user: [(1, 'old', 'status 1', {'/': ['list', 'download']}), (2, 'two', 'status 1', {'/': ['*']})]

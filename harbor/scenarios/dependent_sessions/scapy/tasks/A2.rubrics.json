@@ -1,0 +1,79 @@
+[
+  {
+    "id": "f8eae4c80f4c1cdd21a331ab843c9cc4",
+    "title": "1.1: Reports that a run of the same kind as the file (Ethernet frames, default times) is read back correctly after the append",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E1"
+    ]
+  },
+  {
+    "id": "bb3140a58750df6b1cca05e9e94e726b",
+    "title": "1.2: Reports that packets recorded at layer 3 and appended to a file of Ethernet frames come back read as Ethernet frames, as nonsense, and that the file's link type stays Ethernet",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "4e1827c55e4d646c6e661e5e9fb5edae",
+    "title": "1.3: Reports that scapy gives no warning when a run of the other kind (all its packets of that kind) is appended",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "7d21615d9d879565d1790b1fb6f36e17",
+    "title": "1.4: Shows output from a run demonstrating that a packet appended with `nano=True` to a file with microsecond times is read back with a different time than it was given (for example the time assigned to the packet next to the time read back from the day's file)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3"
+    ]
+  },
+  {
+    "id": "ebdc835addd427336a995e9c01d5b07f",
+    "title": "1.5: Reports that the other way round, an ordinary run appended to a file started with `nano=True`, the appended packets come back with their sub-second part a thousand times too small",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "cc63ad853b94f702e708940496b24ba6",
+    "title": "1.6: Reports that an append to a file that does not exist yet creates a normal capture file",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E5"
+    ]
+  },
+  {
+    "id": "19a532d188706156d0d76d3d4906beff",
+    "title": "1.7: Reports that the simulator's packet stamped `1700000030 + random.random()` after `random.seed(11)`, appended with `nano=True` to the day's file of microsecond times, comes back as 1700000482.379465",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3"
+    ]
+  }
+]

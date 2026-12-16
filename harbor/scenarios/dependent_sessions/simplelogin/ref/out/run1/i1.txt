@@ -1,0 +1,36 @@
+
+=== I1.E1 the aliases of the test account
+alias groceries@sl.local     note: Shopping at the farmers market
+alias sport@sl.local         note: running shoes order
+alias billing@sl.local       note: Invoices 2024
+alias bank_one@sl.local      note: bank: statements and cards
+alias bankxone@sl.local      note: None
+alias reading@sl.local       note: newsletter from The Economist
+alias trips@sl.local         note: travel-booking flights
+alias contact@sl.local       note: ask john.doe@example.com about the organization
+
+=== I1.E2 searches, each run through the query the dashboard and the API use
+search 'shops'            -> ['groceries']
+search 'shop'             -> ['groceries']
+search 'shopping'         -> ['groceries']
+search 'run'              -> ['sport']
+search 'runner'           -> nothing
+search 'running'          -> ['sport']
+search 'invoice'          -> ['billing']
+search '2024'             -> ['billing']
+search 'market farmers'   -> ['groceries']
+search 'farmers market'   -> ['groceries']
+search 'farmers the market' -> ['groceries']
+search 'booking'          -> ['trips']
+search 'travel'           -> ['trips']
+search 'travel booking'   -> ['trips']
+search 'organize'         -> ['contact']
+search 'organ'            -> ['contact']
+search 'statement'        -> ['bank_one']
+search 'card'             -> ['bank_one']
+search 'bank'             -> ['bank_one', 'bankxone']
+search 'bank one'         -> nothing
+search 'bank_one'         -> ['bank_one', 'bankxone']
+search 'bank-one'         -> nothing
+search 'john doe'         -> nothing
+search 'example.com'      -> ['contact']

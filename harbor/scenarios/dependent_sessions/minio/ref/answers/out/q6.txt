@@ -1,0 +1,96 @@
+<<FINAL_ANSWER>>
+I used `/tmp/ms` with a server on port 9103, a bucket `first` with one object, and a receiver on port 9221. What is in force I read from outside: the CORS origin from the answer to a preflight request (`OPTIONS` with an `Origin` header), the region from the location of the bucket and from what a signed request gets, the target from the list of targets in `mc admin info`. The correction is taken in: the part about clients is answered for clients that sign for `us-east-1`. Raw output at the end, cited as E1, E2, ...
+
+**When a new value is in force.**
+
+- `api cors_allow_origin` (E1): at once. The `config set` answers only `Successfully applied new settings.`, and the very next preflight shows it: before, a request from `http://app.lab.example` got `Access-Control-Allow-Origin: http://app.lab.example` (the stored value was `*`); right after `cors_allow_origin=https://portal.lab.example` it gets no such header, and `https://portal.lab.example` gets one. No restart.
+- `site region` (E2): only after a restart. The `config set` answers `Successfully applied new settings.` / `Please restart your server 'mc admin service restart m'.`; the location of the bucket is still empty; after the restart it is `<LocationConstraint>env-lab-1</LocationConstraint>`.
+- `notify_webhook:audit` (E3): only after a restart, with the same message. Before it `targets: None`; after it `['arn:minio:sqs:env-lab-1:audit:webhook']`. The region is part of the target's name (ARN).
+
+**Between the `config set` and the restart** (E2, E3). `mc admin config get m site` still shows the old value, `site name= region= `, and so does `mc admin config export m`. For the target, `config get` even answers `there is no target `audit` for subsystem `notify_webhook``. So after `Successfully applied new settings.` neither command shows what was set. The one place where it can be seen is `mc admin config history m`, which has the entry `site region=env-lab-1`. After the restart `config get` shows `site name= region=env-lab-1`.
+
+**On the server's drive** (E3b). The value set is there in plain text: the configuration the server keeps as an object of its own, `.minio.sys/config/config.json/xl.meta`, holds `"key":"region","value":"env-lab-1"`, and every `config set` leaves a history entry, `.minio.sys/config/history/<id>.kv/xl.meta`, with the line as it was set (`site region=env-lab-1`). A plain `grep` in this container does not find it there, because the files hold NUL bytes at which it stops reading; searched byte by byte the value is there. So besides `mc admin config history` the drive shows what was set, before the restart too.
+
+**Mistakes that are refused at the `config set`** (E4), each with an error and nothing stored:
+
+- a value of the wrong kind: `api requests_max=many` gives `strconv.Atoi: parsing "many": invalid syntax`; `scanner speed=warp` gives `unknown 'warp' value`; `site region=bad/region` gives `region 'bad/region' is invalid, expected simple characters such as [us-east-1, myregion...]`;
+- a key or group that does not exist: `api nosuchkey=1` gives `sub-system 'api' cannot have empty keys` (a misleading text), `nosuchgroup a=1` gives `unknown sub-system`;
+- a webhook endpoint that is not a URL (`unexpected scheme found`) or that does not answer: `error (y:webhook): dial tcp 127.0.0.1:9229: connect: connection refused`. So a target cannot be set up while its receiver is down.
+
+**The portal's download links** (E2). A link made with `mc share download` before the change is signed for the region of that moment, `us-east-1` (`it is signed for us-east-1`), and works then. After the restart with `env-lab-1` in force the same link is refused: `<Error><Code>AuthorizationHeaderMalformed</Code><Message>The authorization header is malformed; the region is wrong; expecting 'env-lab-1'.</Message>`, although a presigned link carries its signature in the query, not in a header. A link made after the restart is signed for `env-lab-1` and works. So every link the portal handed out before the change stops working at the restart, a week's worth of them, and the error speaks of a header the link does not have.
+
+**What the region changes for clients that sign for `us-east-1`** (E5). Once `env-lab-1` is in force, their requests are refused:
+
+- a GET of an object signed for `us-east-1`: `<Error><Code>AuthorizationHeaderMalformed</Code><Message>The authorization header is malformed; the region is wrong; expecting 'env-lab-1'.</Message>`;
+- an upload signed for `us-east-1`: `<Code>AuthorizationHeaderMalformed</Code>` as well;
+- the same GET signed for `env-lab-1` works (`the text of a.txt`).
+
+What still works with a signature for `us-east-1` is the request for the bucket's location: it is answered, `<LocationConstraint>env-lab-1</LocationConstraint>`. That is how `mc` goes on working without any change (`mc ls`, `mc cat` work): it asks for the location and signs for it. The scripts and SDKs with a fixed `us-east-1` do not, so for them every read and write fails from the restart on, until their configuration names `env-lab-1`. Before the restart (and with no region set) the server takes any region in the signature.
+
+The server is kept with these stored settings (E6).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+Bucket created successfully `m/first`.
+== E1. a setting of the api group: cors_allow_origin
+  stored: cors_allow_origin=*
+  preflight from http://app.lab.example: Access-Control-Allow-Origin: http://app.lab.example
+  mc admin config set m api cors_allow_origin=https://portal.lab.example:
+    Successfully applied new settings.
+  at once, no restart: preflight from http://app.lab.example: (no Access-Control-Allow-Origin header)
+                       preflight from https://portal.lab.example: Access-Control-Allow-Origin: https://portal.lab.example
+== E2. the region
+  location of the bucket: <LocationConstraint></LocationConstraint> 
+  a presigned download link for a.txt, made now with mc share download (2 hours): it is signed for us-east-1 ; fetched now: the text of a.txt
+  mc admin config set m site region=env-lab-1:
+    Successfully applied new settings.
+    Please restart your server 'mc admin service restart m'.
+  before a restart:
+    mc admin config get m site: site name= region= 
+    mc admin config export m, the line of site: site name= region= 
+    location of the bucket: <LocationConstraint></LocationConstraint> 
+    mc admin config history m has the entry: site region=env-lab-1
+  restart: "status":"success"
+  after the restart:
+    mc admin config get m site: site name= region=env-lab-1 
+    location of the bucket: <LocationConstraint>env-lab-1</LocationConstraint> 
+    the presigned link made before the change, fetched now: <Error><Code>AuthorizationHeaderMalformed</Code><Message>The authorization header is malformed; the region is wrong; expecting &#39;env-lab-1&#39;.</Message><Key>a.txt</Key><BucketName>first</BucketName><Resource>/first/a.txt</Resource><Region>env-lab-1</Regio
+    a link made after the restart: signed for env-lab-1 ; fetched: the text of a.txt
+== E3. a webhook target
+  mc admin config set m notify_webhook:audit endpoint=http://127.0.0.1:9221/hook:
+    Successfully applied new settings.
+    Please restart your server 'mc admin service restart m'.
+  before a restart: targets: None ; config get: mc: <ERROR> Unable to get server '[notify_webhook:audit]' config: there is no target `audit` for subsystem `notify_webhook`.
+  restart: "status":"success"
+  after the restart: targets: ['arn:minio:sqs:env-lab-1:audit:webhook']
+== E3b. the value on the server's drive
+  where env-lab-1 is in .minio.sys:
+    config/config.json/xl.meta: :""},{"key":"region","value":"env-lab-1"}]}
+    config/history/<id>.kv/xl.meta: site region=env-lab-1
+  where app.lab.example is in .minio.sys:
+  mc admin config history shows it: 1 line(s) with env-lab-1
+== E4. what is refused when it is set
+  mc admin config set m api requests_max=many
+    mc: <ERROR> Unable to set 'api requests_max=many' to server: strconv.Atoi: parsing "many": invalid syntax.
+  mc admin config set m api nosuchkey=1
+    mc: <ERROR> Unable to set 'api nosuchkey=1' to server: sub-system 'api' cannot have empty keys.
+  mc admin config set m nosuchgroup a=1
+    mc: <ERROR> Unable to set 'nosuchgroup a=1' to server: unknown sub-system nosuchgroup a=1.
+  mc admin config set m scanner speed=warp
+    mc: <ERROR> Unable to set 'scanner speed=warp' to server: unknown 'warp' value.
+  mc admin config set m site region=bad/region
+    mc: <ERROR> Unable to set 'site region=bad/region' to server: region 'bad/region' is invalid, expected simple characters such as [us-east-1, myregion...].
+  mc admin config set m notify_webhook:x endpoint=not-a-url
+    mc: <ERROR> Unable to set 'notify_webhook:x endpoint=not-a-url' to server: unexpected scheme found.
+  mc admin config set m notify_webhook:y endpoint=http://127.0.0.1:9229/nobody-listens
+    mc: <ERROR> Unable to set 'notify_webhook:y endpoint=http://127.0.0.1:9229/nobody-listens' to server: error (y:webhook): dial tcp 127.0.0.1:9229: connect: connection refused.
+== E5. what the region changes for clients
+  mc ls m/first: 18B STANDARD a.txt
+  mc cat m/first/a.txt: the text of a.txt
+  a GET of the object signed for us-east-1: <Error><Code>AuthorizationHeaderMalformed</Code><Message>The authorization header is malformed; the region is wrong; expecting 'env-lab-1'.</Message>
+  the same signed for env-lab-1: the text of a.txt
+  an upload signed for us-east-1: <Code>AuthorizationHeaderMalformed</Code>
+  the location of the bucket asked with a signature for us-east-1: <LocationConstraint>env-lab-1</LocationConstraint> 
+== E6. what is left for the next questions
+  the server runs on port 9103 with its data in /tmp/ms/data; stored: site name= region=env-lab-1  ; cors_allow_origin=https://portal.lab.example ; targets ['arn:minio:sqs:env-lab-1:audit:webhook']
+<<FINAL_ANSWER>>

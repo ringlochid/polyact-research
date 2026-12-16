@@ -1,0 +1,71 @@
+
+===== C2.E0 where the first question left things =====
+in the folder: SCAN0002.txt SCAN0006 SCAN0007.txt.part 
+
+===== C2.E1 the worker is killed (the whole service at once, as on a power cut) with one scan in OCR and four waiting =====
+17:32:14 report1.pdf (40 pages) is in OCR
+17:32:23 4 letters (k*.txt) put into the folder 9 s ago; waiting in the queue: 2
+17:32:28 worker killed
+17:32:37 the worker has been running again for some seconds:
+report1 has become a document: 0 of 1
+letters k*.txt that have become documents: 2 of 4
+report1.pdf: still in the folder 1 of 1
+letters: still in the folder 2 of 4
+at least one waiting letter was not processed after the worker came back: yes
+
+===== C2.E2 the consumer is started again =====
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/SCAN0002.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/k1.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/k2.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/report1.pdf to the task queue.
+[INFO] [paperless.management.consumer] Polling directory for changes: /tmp/lab/office/consume
+[WARNING] [paperless.management.consumer] Not consuming file /tmp/lab/office/consume/SCAN0006: Unknown file extension.
+[WARNING] [paperless.management.consumer] Not consuming file /tmp/lab/office/consume/SCAN0007.txt.part: Unknown file extension.
+17:33:10 after that:
+  title='SCAN0002' created=2026-11-27 tags=[] chars=74 text="another scan, saved as SCAN0002 after the scanner's counter star"
+  title='k1' created=2026-11-27 tags=[] chars=42 text='letter 1 waiting behind the annual report'
+  title='k2' created=2026-11-27 tags=[] chars=42 text='letter 2 waiting behind the annual report'
+  title='k3' created=2026-11-27 tags=[] chars=42 text='letter 3 waiting behind the annual report'
+  title='k4' created=2026-11-27 tags=[] chars=42 text='letter 4 waiting behind the annual report'
+  title='report1' created=2026-11-27 tags=[] chars=2110 text='Annual report of the allotment society page 1 of 40 Annual repor'
+in the folder: SCAN0006 SCAN0007.txt.part 
+
+===== C2.E3 SIGTERM to the worker's main process with one scan in OCR and four waiting =====
+17:33:22 report2.pdf (30 pages) is in OCR
+17:33:31 4 letters (t*.txt) put into the folder 9 s ago; waiting in the queue: 2
+17:33:34 SIGTERM sent
+qcluster still running after 40 s
+[Q] INFO Processed [report2.pdf]
+report2 has become a document: 1 of 1
+letters t*.txt that have become documents: 0 of 4
+letters: still in the folder 4 of 4
+the worker is then killed and a new one started:
+letters t*.txt that have become documents: 2 of 4
+letters: still in the folder 2 of 4
+at least one waiting letter was not processed although the worker was stopped with SIGTERM and replaced: yes
+
+===== C2.E4 the consumer is started again while one scan is in OCR and three wait in the queue =====
+17:34:37 report3.pdf (40 pages) is in OCR
+17:34:46 3 letters (r*.txt) put into the folder 9 s ago; waiting in the queue: 1
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/r1.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/r2.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/r3.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/report3.pdf to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/t1.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/t2.txt to the task queue.
+[INFO] [paperless.management.consumer] Polling directory for changes: /tmp/lab/office/consume
+[WARNING] [paperless.management.consumer] Not consuming file /tmp/lab/office/consume/SCAN0006: Unknown file extension.
+[WARNING] [paperless.management.consumer] Not consuming file /tmp/lab/office/consume/SCAN0007.txt.part: Unknown file extension.
+17:35:11 after everything has been worked off:
+letters r*.txt that have become documents: 3 of 3
+letters t*.txt that have become documents: 4 of 4
+documents with the title report3: 1
+  ok     r1.txt                     Success
+  FAILED r1.txt                     r1.txt: Cannot consume /tmp/lab/office/consume/r1.txt: File not found.
+  ok     r2.txt                     Success
+  FAILED r2.txt                     r2.txt: Cannot consume /tmp/lab/office/consume/r2.txt: File not found.
+  ok     r3.txt                     Success
+  FAILED r3.txt                     r3.txt: Cannot consume /tmp/lab/office/consume/r3.txt: File not found.
+  ok     report3.pdf                Success
+  FAILED report3.pdf                report3.pdf: Cannot consume /tmp/lab/office/consume/report3.pdf: File not found.
+in the folder: SCAN0006 SCAN0007.txt.part 

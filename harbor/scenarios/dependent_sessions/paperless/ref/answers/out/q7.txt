@@ -1,0 +1,82 @@
+<<FINAL_ANSWER>>
+The script does its job for the reports, and it quietly switches off the duplicate check for them. Sections E0 to E4 are in the raw output at the end. I ran a paperless set up like the office's with PAPERLESS_PRE_CONSUME_SCRIPT pointing to the script.
+
+What paperless hands to the script, and when (E1)
+
+- Paperless calls the script with one argument, the path of the file in the share, after it has checked that the file exists, that it is not a duplicate and what type it is, and before it reads the content ("Consuming ...", then "Executing pre-consume script ...", then parsing). The script changes the file in place.
+
+What is kept as the original (E1)
+
+- With the script a Windows-1252 report gets in with its umlauts intact. What paperless stores as the document's original is the file as the script left it: the stored file is valid UTF-8 and its checksum is that of the converted report, not of what the program wrote. The bytes the program wrote exist nowhere afterwards: not under the media directory and not in the share.
+
+The same report saved a second time (E2)
+
+- It is not recognised by the duplicate check. The check compares the checksum of the incoming file, which is the Windows-1252 one, with the checksums of the stored originals, which are the UTF-8 ones, and finds nothing. The file then goes through the script, is parsed, and fails only at the very end, when the document is stored, with a database error: "UNIQUE constraint failed: documents_document.checksum". No second document is created, and the file stays in the folder.
+- The script has by then replaced that file in the share with its UTF-8 version. The consumer, which watches the share, sees the replaced file as a new one and puts it into the queue once more, about five seconds after the first time and without anyone touching anything (the consumer was not restarted: E2 counts one start and two times queued). This time the duplicate check does catch it ("It is a duplicate"). So one mistaken second copy leaves two failed tasks, the database error and then the ordinary duplicate message, and a file in the share that no longer has the bytes that were saved there.
+
+A copy that is UTF-8 already (E3)
+
+- It is refused at once by the duplicate check, with the ordinary message "Not consuming ...: It is a duplicate." The check works for files the script does not change.
+
+When the script fails (E4)
+
+- I replaced the script by one that prints an error and exits with status 3. A letter saved into the share was processed all the same: the log has "Executing pre-consume script ..." and then "consumption finished", with no warning. The exit status is not looked at. A failing script therefore lets unconverted files through as if it had run.
+
+So: the second copy of a report is still kept out, but by the database's uniqueness rule at the last moment and with an error message that says nothing about duplicates; and it leaves its file behind in the share.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== B1.E0 the script =====
+    #!/bin/sh
+    # Pre-consume script of the office: the accounting program writes its text reports in Windows-1252 and paperless
+    # wants UTF-8. A text file that is not valid UTF-8 is converted in place.
+    case "$1" in
+    *.txt | *.TXT)
+    	if ! iconv -f UTF-8 -t UTF-8 "$1" > /dev/null 2>&1; then
+    		iconv -f WINDOWS-1252 -t UTF-8 "$1" > "$1.tmp" && mv "$1.tmp" "$1"
+    	fi
+    	;;
+    esac
+
+===== B1.E1 a report of the old accounting program (Windows-1252) goes through the script =====
+17:37:51 Mahnung.txt saved into the share; md5 of these bytes: 8159f524
+documents: 1
+  title='Mahnung' created=2026-11-27 tags=[] md5=09a65d0a chars=68 text='Mahnung Nr. 77 Müller & Söhne, Gärtnerei Offener Betrag: 120,50 '
+task records for documents: 1 (failed: 0); waiting in the queue: 0
+  ok     Mahnung.txt                Success
+[INFO] [paperless.consumer] Consuming Mahnung.txt
+[INFO] [paperless.consumer] Executing pre-consume script /tmp/lab/script/to-utf8.sh
+the file paperless keeps as the original: md5 09a65d0a; it is valid UTF-8: yes
+md5 of the report converted to UTF-8 by hand: 09a65d0a
+files with the bytes the program wrote (md5 8159f524) under the media directory or in the share: 0
+
+===== B1.E2 the same report is saved into the share a second time =====
+17:38:00 the same bytes saved as 'Mahnung Kopie.txt'
+documents: 1
+  title='Mahnung' created=2026-11-27 tags=[] md5=09a65d0a chars=68 text='Mahnung Nr. 77 Müller & Söhne, Gärtnerei Offener Betrag: 120,50 '
+task records for documents: 3 (failed: 2); waiting in the queue: 0
+  FAILED Mahnung Kopie.txt          Mahnung Kopie.txt: Not consuming Mahnung Kopie.txt: It is a duplicate.
+  FAILED Mahnung Kopie.txt          Mahnung Kopie.txt: The following error occured while consuming Mahnung Kopie.txt: UNIQUE constraint failed: documents_document.checksum
+  ok     Mahnung.txt                Success
+in the folder: Mahnung Kopie.txt 
+the file left in the share is now: md5 09a65d0a (the script has converted it in place)
+times the consumer put 'Mahnung Kopie.txt' into the queue: 2; the second time came after about 5 s
+times the consumer was started since this instance was made: 1
+[INFO] [paperless.management.consumer] Adding Mahnung Kopie.txt to the task queue.
+[INFO] [paperless.consumer] Consuming Mahnung Kopie.txt
+[ERROR] [paperless.consumer] The following error occured while consuming Mahnung Kopie.txt: UNIQUE constraint failed: documents_document.checksum
+[INFO] [paperless.management.consumer] Adding Mahnung Kopie.txt to the task queue.
+[ERROR] [paperless.consumer] Not consuming Mahnung Kopie.txt: It is a duplicate.
+
+===== B1.E3 a copy of the report that is UTF-8 already =====
+  FAILED Mahnung UTF-8.txt          Mahnung UTF-8.txt: Not consuming Mahnung UTF-8.txt: It is a duplicate.
+in the folder: Mahnung Kopie.txt Mahnung UTF-8.txt 
+
+===== B1.E4 a script that fails =====
+worker started again with a pre-consume script that prints an error and exits with status 3
+  title='Brief' created=2026-11-27 tags=[] md5=e3c1e180 chars=42 text='Ein Brief, waehrend das Skript kaputt ist'
+  ok     Brief.txt                  Success
+[INFO] [paperless.consumer] Executing pre-consume script /tmp/lab/script/failing.sh
+[INFO] [paperless.consumer] Document 2026-11-27 Brief consumption finished
+(worker started again with the conversion script, for the next question)
+<<FINAL_ANSWER>>

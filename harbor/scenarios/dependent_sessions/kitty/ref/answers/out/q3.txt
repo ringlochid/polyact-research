@@ -1,0 +1,49 @@
+<<FINAL_ANSWER>>
+The kitty in question is the first kitty of my tests for the first question: it is still running, its socket file was removed when the second kitty was closed (E1: running, no file at the path, the script gets `no such file or directory`). To get at it without the socket I typed into its X window with xdotool; its windows' shells then wrote what they saw to files. Raw output at the end, cited as E1, E2, ...
+
+**Can it still be driven?** Yes, but only from inside its own windows, through the terminal, not through the socket path:
+
+- Programs in its windows still have `KITTY_LISTEN_ON=unix:/tmp/lobby/kitty.sock` (E2). A plain `kitten @ ls` typed in one of its windows therefore goes to the socket path and fails: `Error: dial unix /tmp/lobby/kitty.sock: connect: no such file or directory`, exit 1 (E2).
+- With that variable taken out of the command's environment, `env -u KITTY_LISTEN_ON kitten @ ls`, the kitten talks to kitty through the window's own terminal instead, and it works: exit 0 and the JSON list of this kitty's windows (E3: the window it lists is the shell that is a child of this kitty). The lobby kitty runs with `allow_remote_control=yes`, which allows this route; it needs no socket.
+- So a script that is run inside one of its windows (typed there, or started there earlier) can still drive it: `env -u KITTY_LISTEN_ON kitten @ ...`. From outside there is no way in through the socket: the listening socket still exists inside the process, but its name is gone, and kitty has no command to listen again.
+
+**Does a window opened in it now get the same address?** Yes. A window launched in it (through the terminal route) is again given `KITTY_LISTEN_ON=unix:/tmp/lobby/kitty.sock` (E4), so every new window has the same broken default.
+
+**What a window opened next to the lobby program does to its screen** (E4b). The first question gave the lobby program 71 columns on the watchdog's command line, already short of the board's 80. Opening a window in the same tab (through the terminal: `env -u KITTY_LISTEN_ON kitten @ launch --type=window`) splits the screen in the default layout (`fat`): before, `stty size` in the lobby window is `21 71` (one line less than the first question's 22, because the tab my E4 opened puts a tab bar on the screen) and `kitten @ ls` shows `fat [(1, 71, 21)]`; after, `stty size` is `10 70` and the tab holds `[(1, 70, 10), (3, 70, 11)]`. The lobby program keeps 70 columns, one less than before (the border between windows takes it), and about half its lines. Driving the lobby kitty by opening windows in it costs the lobby screen half its height.
+
+**A new kitty started with the same command line next to it:** it does listen, at /tmp/lobby/kitty.sock, because no file is in the way (E5: "answered by the kitty with pid" of the new one). Two things follow that the operator should know. A plain `kitten @` typed in a window of the old kitty now succeeds, but it is answered by the new kitty, since the old windows' KITTY_LISTEN_ON names the path the new kitty owns (E5: the listed window belongs to the new kitty). And the script reaches the new kitty, not the one the customers are looking at. Closing the new kitty normally takes the file away again (E6).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1: the state
+the kitty of the first question: pid 35, running
+socket files at the path: 0
+no answer: Error: dial unix /tmp/lobby/kitty.sock: connect: no such file or directory
+== E2: a kitten @ command typed in one of its windows, with the window's environment as it is
+KITTY_LISTEN_ON in the window: unix:/tmp/lobby/kitty.sock
+kitten @ ls there printed:
+    Error: dial unix /tmp/lobby/kitty.sock: connect: no such file or directory
+    exit 1
+    (0 bytes on standard output)
+== E3: the same command with KITTY_LISTEN_ON taken out of its environment
+it printed on standard error:
+    exit 0
+standard output: 3482 bytes of JSON; the windows it lists:
+    os-window 1 window 1 pid 90 cmdline /bin/bash --posix
+the shell of that kitty's first window, from the process list: 90 (child of 35)
+== E4: a window opened in that kitty through the terminal, and the address it is given
+launch answered: 2
+in the new window: KITTY_LISTEN_ON=unix:/tmp/lobby/kitty.sock
+== E4b: a window opened next to the lobby window (through the terminal): the lobby window's size before and after
+  before: stty size in the lobby window: 21 71; the windows of its tab (id, columns, lines): fat [(1, 71, 21)]
+  after: stty size in the lobby window: 10 70; the windows of its tab (id, columns, lines): fat [(1, 70, 10), (3, 70, 11)]
+== E5: a new kitty is started with the same command line; then the plain command in the old kitty's window again
+new kitty: pid 1195
+answered by the kitty with pid 1195
+typed in the old kitty's window (kitty 35), kitten @ ls printed on standard error:
+    exit 0
+the first window it lists has pid 1243, whose parent is kitty 1195
+== E6: the new kitty is closed again in the ordinary way
+new kitty: gone; the kitty of the first question: running
+socket files at the path: 0
+<<FINAL_ANSWER>>

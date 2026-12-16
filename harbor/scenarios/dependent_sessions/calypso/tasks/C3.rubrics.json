@@ -1,0 +1,112 @@
+[
+  {
+    "id": "e435bc072f8cb78220fc6e3581367b1d",
+    "title": "1.1: Shows output from a run demonstrating that for a locale that puts a space between number and symbol (such as de-DE or fr-FR) the parts put together do not give the table's string: the space is in none of the parts (for example the table's string and the joined parts for one such row, character by character)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2"
+    ]
+  },
+  {
+    "id": "990b21e54d4ce139ad35e3bb7c53420f",
+    "title": "1.2: Reports that for the rows without such a space (for example the en-US and ja-JP rows) the parts put together give the table's string",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2"
+    ]
+  },
+  {
+    "id": "4e4f9d45ab114ff04d9ee54e807af3c3",
+    "title": "1.3: Reports that for a negative amount the sign is a part of its own (`sign` is `-`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E3"
+    ]
+  },
+  {
+    "id": "c5fdf96d9e2424fdb411b2070b03b9d6",
+    "title": "1.4: Shows output from a run demonstrating that amounts with half a cent are not all rounded the same way: some come out rounded down and others rounded up (for example 1.005 or 10.075 next to 2.675 or 0.125, each with the string it gives)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E4"
+    ]
+  },
+  {
+    "id": "bfadfacf1a4a8d117e5d0dbef32a2e49",
+    "title": "1.5: Reports that with `isSmallestUnit` the amount is divided according to the currency's own number of decimals: by 100 for USD and not at all for JPY (for example 123450 gives `$1,234.50` in USD and `¥123,450` in JPY)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E5"
+    ]
+  },
+  {
+    "id": "f8d7617042246acf86333abda75e10fc",
+    "title": "1.6: Reports that an amount that is not whole, given with `isSmallestUnit`, is rounded to a whole number first, with a warning (`formatCurrency was called with isSmallestUnit and a float which will be rounded`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E5"
+    ]
+  },
+  {
+    "id": "fa676555a57b9b0068b65762f9d213a7",
+    "title": "1.7: Reports that a currency code the package does not know is formatted as USD, with the message `getCurrencyObject was called with a non-existent currency ...; falling back to USD`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E6"
+    ]
+  },
+  {
+    "id": "f464e5da74b083959c930bba9c385f8f",
+    "title": "1.8: Reports that `NaN` is formatted as zero (`$0.00`), with the message `formatCurrency was called with NaN`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E6"
+    ]
+  },
+  {
+    "id": "d716011f3271c79e7aeced2878fce793",
+    "title": "1.9: Reports that the 15% refunds come out as `$150.82` for the invoice 1005.5 and `$185.18` for 1234.5",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E4b"
+    ]
+  },
+  {
+    "id": "3a0748fa02405a9603b3cce48a49453e",
+    "title": "1.10: Shows output from a run demonstrating that the halves come out as `$32.17` for 64.35 and `$5.03` for 10.05 (for example each computed amount next to the string it gives)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E4b"
+    ]
+  }
+]

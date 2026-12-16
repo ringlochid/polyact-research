@@ -1,0 +1,24 @@
+<<FINAL_ANSWER>>
+From the earlier answers: what stays wrong until somebody steps in.
+
+1. The update socket left behind by a killed maddy (mailbox server; from the administration question)
+
+- How it comes about: maddy is killed instead of stopped (the out-of-memory killer, kill -9). Its socket file sql-<hash>.sock stays in the runtime directory, and the next maddy cannot listen on that path ("failed to initialize updates pipe ... address already in use" in its log). It runs all the same.
+- What is seen: changes made with maddyctl (messages added or removed) are not shown to clients that have the mailbox open, so their message numbers no longer match the mailbox. maddyctl prints "Failed to initialize update pipe, do not remove messages from mailboxes open by clients".
+- What puts it right: removing the socket file and starting maddy again. A restart alone does not: the file is still there and the same line is logged again.
+
+2. Rewriting rules that are never reached (mailbox server; from the second question about the rules)
+
+- How it comes about: the four rules sit inside the block for staff.test. An address at old-staff.test, or the bare `postmaster`, never enters that block.
+- What is seen: senders of mail for the old domain and for postmaster are refused with "550 5.1.1 User not local", every time.
+- What puts it right: a change to the configuration: the rules in the endpoint's own `modify` block, as on the relay, where they run before the block is picked.
+- Of the same kind: an account whose own address a rule rewrites (jobs@staff.test, which becomes hr@staff.test) never receives mail; its mail is refused with "User does not exist" until an account hr exists, and then goes to hr.
+
+3. The next server accepts connections and does not answer (relay; queue questions)
+
+- How it comes about: mail-out (or the partner's gateway) is frozen or overloaded: the connection is made and nothing comes back. Deliveries have no timeout.
+- What is seen: messages are accepted with 250 and then nothing: not handed on, no retry scheduled, no bounce, nothing in the log after the start of the attempt. A SIGTERM does not stop maddy: it closes the listener and waits for the deliveries for as long as the server stays silent.
+- What clears it: the next server answering again (the deliveries then go through), or SIGKILL and a start of maddy: the messages are on disk and are sent again 10 seconds after the start. If the next server had already taken a message before it froze, that message arrives twice.
+
+Not in this list because they are final or clear by themselves: the messages the relay gives up at once when the next server refuses the connection, and a message waiting for its retry.
+<<FINAL_ANSWER>>

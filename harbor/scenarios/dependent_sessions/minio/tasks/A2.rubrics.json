@@ -1,0 +1,102 @@
+[
+  {
+    "id": "e697f540f8438a4140cd979eac83081c",
+    "title": "1.1: Reports that while versioning is suspended a write is stored as the version `null`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "1c0570a4cb9ce438ea5a8d7f7ea1220f",
+    "title": "1.2: Shows output from a run demonstrating that an overwrite while versioning is suspended replaces the object's version `null`, so that the content that version held cannot be read any more (for example the list of versions before and after, or what a read of the version `null` returns before and after)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "72016f31cbb07f5f6f920583b1fbec57",
+    "title": "1.3: Shows output from a run demonstrating that the versions with ids of their own that the first question wrote (while versioning was enabled) are kept through the overwrites and deletes of the suspension (for example the list of versions of such an object after the suspension's overwrite)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2",
+      "A2.E3"
+    ]
+  },
+  {
+    "id": "ba51e1f5f347b46a172732698997b509",
+    "title": "1.4: Reports that a delete while versioning is suspended, of an object that has a version `null` with data, writes a delete marker with the version `null`, which takes the place of the object's version `null`: the content of that version is gone",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3"
+    ]
+  },
+  {
+    "id": "93a4870776409b5ebb8e7a5b490b29fc",
+    "title": "1.5: Reports that versioning cannot be turned off again, only suspended (the status `Disabled` is refused)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E5"
+    ]
+  },
+  {
+    "id": "dac49f7bc679fa9363cf968e3c345011",
+    "title": "1.6: Reports that an object written below an excluded prefix is not versioned: an overwrite replaces it, and a delete removes it without leaving a delete marker",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E6"
+    ]
+  },
+  {
+    "id": "c8c9753dd9a4a776002747a2391e8d1f",
+    "title": "1.7: Reports that the earlier content of the small report replaced during the suspension is still on the drive for a while: it was kept inside the object's metadata file, and MinIO moves the old metadata file to its trash (`.minio.sys/tmp/.trash/.../xl.meta.bkp`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3b"
+    ]
+  },
+  {
+    "id": "879738f1bcbc57c535ed6df956487b69",
+    "title": "1.8: Shows output from a run demonstrating that the earlier data of the 588,895-byte report replaced during the suspension is moved to MinIO's trash on the same drive (`.minio.sys/tmp/.trash`) instead of being deleted at once (for example the object's files and the trash's size before and after the overwrite)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3b"
+    ]
+  },
+  {
+    "id": "4f3dd417ad386a98caff9554b2d43484",
+    "title": "1.9: Reports that in the trash the earlier data of the 588,895-byte report is a data file of 588,927 bytes, 32 bytes more than the report (for example `part.1` under an id in `.minio.sys/tmp/.trash`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3b"
+    ]
+  }
+]

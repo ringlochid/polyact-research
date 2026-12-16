@@ -1,0 +1,48 @@
+<<FINAL_ANSWER>>
+The prober's packet, `Ether(...)/IP(...)/UDP(sport=RandShort(), dport=9000)/b'probe'`, looked at and built in the ways the prober uses it. Raw output at the end, cited as E1, E2, ...
+
+**When is the value decided?** Never for the packet object: it is drawn anew at every use. `RandShort()` does not put a number into the field; it puts a generator there (E1: `p.sport is a RandShort`). Each time something needs a number, one is drawn:
+
+- Looking at the field: `int(p.sport)` three times gives three different numbers (E1).
+- Building: `bytes(p)` five times gives five different source ports in the bytes (E1).
+- So the log (`pkt.sport`), the wire (the build done by the send) and the file (the build done by `wrpcap`) are three separate draws, and three different ports (E2: "gave three equal ports: False").
+- Writing the same object several times, `wrpcap(f, [p, p, p])`, gives three different source ports in the file (E2).
+- Copying does not fix it: a `copy()` of the packet, and a `copy.deepcopy`, still hold the generator and give a new port at every build (E3).
+
+**What makes a packet keep one value** (E4), both verified:
+
+- Dissect the bytes of one build: `q = Ether(bytes(p))`. `q.sport` is an int, and `bytes(q)` gives the same port every time. This is the natural fix for the prober: build once, then log, send and store `q`.
+- Assign a plain number to the field: `r.sport = int(r.sport)`; after that every build of `r` has that port.
+
+**Seeding `random`** (E5): `random.seed(7)` before a series of builds makes the series repeatable: two runs of three builds give the same three ports. It does not make the values equal to each other; within a run the three builds still differ. So a seed makes a run reproducible, not a packet stable. The values themselves: the first three packets built after `random.seed(7)` get the source ports `[42445, 19772, 51750]`, and a second Python process that does the same prints `[42445, 19772, 51750]` too.
+
+`fuzz()` (E6) works the same way for the fields it is allowed to choose: with `fuzz(UDP(dport=9000))` the destination port stays 9000 and the source port differs at every build.
+
+**`reply.answers(packet)`** (E7): against the object that was sent, no. I built the request once (`onwire = IP(bytes(req))`, the bytes that went out), made the reply to those bytes (ports swapped), and checked: `ans.answers(req)` is False, because the comparison reads `req.sport` again and gets another draw; `ans.answers(onwire)` is True. So matching replies needs the dissected copy of what was sent, the same object that fixes the log and the file.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+the probe: Ether/IP/UDP(sport=RandShort(), dport=9000)/b'probe'
+== E1: looking at the field and building
+  p.sport is a RandShort; int(p.sport) three times: three different numbers
+  bytes(p) five times, the source port in the bytes: 5 different values out of 5
+  p.summary() twice gives the same line: True
+== E2: what the log, the wire and the capture file would hold
+  three uses of the same packet object (int(p.sport) for the log, bytes(p) for the wire, wrpcap(p) for the file) gave three equal ports: False
+  wrpcap of [p, p, p]: 3 different source ports in the file
+== E3: copies
+  p.copy(): bytes(c) twice gives the same port: False
+  copy.deepcopy(p): bytes twice gives the same port: False
+== E4: ways that fix the value
+  q = Ether(bytes(p)): q.sport is a int; bytes(q) three times: 1 value(s)
+  r.sport = int(r.sport): bytes(r) three times: 1 value(s)
+== E5: the random seed
+  random.seed(7) before each of two runs of three builds: the two runs give the same three ports: True; the three ports of one run are all different: True
+  the three source ports after random.seed(7), as built: [42445, 19772, 51750]
+  the same in a second Python process: [42445, 19772, 51750]
+== E6: fuzz()
+  fuzz(UDP(dport=9000)): dport in three builds: [9000]; sport in three builds: 3 different values
+== E7: a request and its answer
+  the answer to the bytes that went out, checked against the packet object that was sent: ans.answers(req) = False
+  checked against the bytes that went out: ans.answers(onwire) = True
+<<FINAL_ANSWER>>

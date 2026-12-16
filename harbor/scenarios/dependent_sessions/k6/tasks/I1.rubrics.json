@@ -1,0 +1,101 @@
+[
+  {
+    "id": "6031201de70e922eb60b3082f1e52399",
+    "title": "1.1: Reports that the data arrives as plain JSON data: a `Date` as a string, an object of a class as a plain object without its methods",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E1"
+    ]
+  },
+  {
+    "id": "3c3b4baadc792941f493f268efed48bf",
+    "title": "1.2: Shows output from a run demonstrating that a value in the data that JSON cannot hold (a function, `NaN` or `Infinity`) ends the run before any iteration, with exit status 255 (for example the exit status and the log line `error marshaling setup() data to JSON`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "97d086819c4e2781b2675b8ce08037a2",
+    "title": "1.3: Reports that each VU has a copy of its own that its iterations share: a property that an iteration sets (or an element of an array that it replaces) is seen by the later iterations of the same VU, and not by other VUs or by `teardown()`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E1"
+    ]
+  },
+  {
+    "id": "ae8bd06fc43313d8a00be7c3f941bdf3",
+    "title": "1.4: Shows output from a run demonstrating that an element pushed onto an array of the data (`push`) is not kept: the next iteration of the same VU sees the array without it, while a replaced element is kept (for example the array as each iteration sees it)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E1"
+    ]
+  },
+  {
+    "id": "e51e3d7f179b63a2e15e677e0fca0d46",
+    "title": "1.5: Reports that when `setup()` returns nothing, and with `--no-setup`, the default function and `teardown()` get `undefined`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3"
+    ]
+  },
+  {
+    "id": "c22b719436057c635e7abdc0b2d697c2",
+    "title": "1.6: Reports that an exception in `setup()` ends the run with exit status 107, without any iteration",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  },
+  {
+    "id": "ebf948d876508f444aed250c1f54bd95",
+    "title": "1.7: Reports that a `setup()` that takes longer than `setupTimeout` ends the run with exit status 100",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  },
+  {
+    "id": "8eda01fffdef72d963576a7c3507c13f",
+    "title": "1.8: Reports that an exception in an iteration does not keep `teardown()` from running, and the exit status is 0",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  },
+  {
+    "id": "51db9927ccca6013bec66396d1ff2415",
+    "title": "1.9: Reports that an exception in `teardown()` makes the run exit with status 107",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  }
+]

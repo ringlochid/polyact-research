@@ -1,0 +1,1 @@
+A correction to the question about where settings come from: the section of our own in the ini is called `[ours.eu]`, with a dot, not `[ours]`: `[ours.eu]` with `region = eu`. Answer for that name; if you have already tried things with `[ours]`, do again whatever depends on the name of the section.

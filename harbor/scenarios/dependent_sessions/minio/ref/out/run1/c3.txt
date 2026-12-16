@@ -1,0 +1,50 @@
+== E1. two more accounts
+Added user `alice` successfully.
+Attached Policies: [readwrite]
+To User: alice
+Added user `bob` successfully.
+Attached Policies: [consoleAdmin]
+To User: bob
+== E2. api root_access=off
+  root: mc admin config set m api root_access=off:
+    Successfully applied new settings.
+  at once, no restart:
+    root: mc ls m: mc: <ERROR> Unable to list folder. Your account is disabled; please contact your administrator. 
+    root: mc admin info m: mc: <ERROR> Unable to get service info. Your account is disabled; please contact your administrator. 
+    root: mc admin config set m api root_access=on: mc: <ERROR> Unable to set 'api root_access=on' to server. Your account is disabled; please contact your administrator. 
+    root: mc admin service restart m --json: "status":"error" "message":"Unable to restart the server." "message":"Your account is disabled; please contact your administrator." 
+    alice (readwrite): mc ls: 0B first/ 
+    alice: mc admin config set alice api root_access=on: mc: <ERROR> Unable to set 'api root_access=on' to server. Access Denied. 
+    bob (consoleAdmin): mc admin config set bob api root_access=on: Successfully applied new settings. 
+    root again: mc ls m: 0B first/ 
+== E3. locked out with no other administrator
+Removed user `bob` successfully.
+  bob removed, root_access=off set again ; root: mc ls m: mc: <ERROR> Unable to list folder. Your account is disabled; please contact your administrator. 
+  after stopping and starting the server: root: mc ls m: mc: <ERROR> Unable to list folder. Your account is disabled; please contact your administrator. 
+  started with MINIO_API_ROOT_ACCESS=on: root: mc ls m: 0B first/ 
+    mc admin config get m api:
+      # MINIO_API_ROOT_ACCESS=on
+      api ... root_access=off ...
+    root: mc admin config set m api root_access=on: Successfully applied new settings. 
+  started without the variable: root: mc ls m: 0B first/ 
+== E4. new root credentials at the next start
+  started with MINIO_ROOT_USER=newroot and a new password:
+    the new root: mc ls m: 0B first/ 
+    the old root (labadmin): mc: <ERROR> Unable to initialize new alias from the provided credentials. The Access Key Id you provided does not exist in our records.
+    alice with her own secret: mc ls: 0B first/ 
+    users: enabled alice readwrite ; ; settings: site name= region=env-lab-1  ; targets ['arn:minio:sqs:env-lab-1:PAGER:webhook', 'arn:minio:sqs:env-lab-1:audit:webhook', 'arn:minio:sqs:env-lab-1:pager:webhook']
+== E5. the root name is one that a user has
+  started with MINIO_ROOT_USER=alice and the password rootalice123:
+    alice with the root password: mc admin info: ●  127.0.0.1:9103 
+    alice with her own secret: mc ls: mc: <ERROR> Unable to list folder. The request signature we calculated does not match the signature you provided. Check your key and signing method. 
+    lines of the server log that name alice or a clash: 0
+    users (asked as root): enabled alice readwrite ;
+  started with the first root again: alice with her own secret: mc ls: 0B first/ 
+== E6. credentials that are too short
+  started with MINIO_ROOT_USER=ab MINIO_ROOT_PASSWORD=short: the server is not running
+    FATAL Unable to validate credentials inherited from the shell environment: Invalid credentials
+          > Please provide correct credentials
+          HINT:
+            MINIO_ROOT_USER length should be at least 3, and MINIO_ROOT_PASSWORD length at least 8 characters
+  a password of 7 characters: the server is not running
+  started with the first root again: mc ls m: 0B first/ 

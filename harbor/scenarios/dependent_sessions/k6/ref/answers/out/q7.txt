@@ -1,0 +1,74 @@
+<<FINAL_ANSWER>>
+I went on with `watch.js` in `/tmp/k6c` (API port 6602) and gave it its options from outside: constant VUs, ramping VUs, the same with `--paused`, and the `externally-controlled` executor. Raw output at the end, cited as E1, E2, ...
+
+**An ordinary executor, running** (E1, E2). Nothing can be done to it.
+
+- `k6 pause` and `k6 resume` are refused: `level=error msg="Pause error: constant-vus executor 'default' doesn't support pause and resume operations after its start"`, exit status 255 (with ramping VUs: `ramping-vus executor 'default' doesn't support ...`).
+- `k6 scale --vus 4` and `k6 scale --max 6` are refused: `level=error msg="Execution config error: an externally-controlled executor needs to be configured for live configuration updates"`, exit status 255.
+- The status is unchanged afterwards: `paused false, running true, vus 2, vus-max 2`.
+
+**Started with `--paused`** (E3). The test is set up and waits: `paused true, running false, vus 0, vus-max 2`, and nothing is counted while it waits. `k6 resume` starts it (exit 0), but what it prints is the status from before the start took effect: `status: 4 paused: "false" vus: "0" vus-max: "2" stopped: false running: false`, and a second later the status is `paused false, running true, vus 2`. That is the only thing `--paused` gives: a held start. Once it has been resumed it is an ordinary running test: `k6 pause` now answers `Pause error: constant-vus executor 'default' doesn't support pause and resume operations after its start` (exit 255), and so does a second `k6 resume`. `k6 scale` is refused while it waits, with the same message as above.
+
+**The `externally-controlled` executor** (E4; `vus 1, maxVUs 5`). Everything works during the run:
+
+- `k6 scale --vus 3`: the status shows `vus: "3" vus-max: "5"`, exit 0;
+- the limit is `maxVUs`: `k6 scale --vus 9` is refused with `Config update error: invalid configuration supplied: the number of active VUs (9) must be less than or equal to the number of maxVUs (5)` (exit 255), and nothing changes;
+- `maxVUs` itself can be raised in the same call: `k6 scale --vus 4 --max 8` gives `vus: "4" vus-max: "8"`;
+- `k6 pause`: `paused: "true" vus: "0"`, with `running` still true, and the script's counter (counted at the start of each iteration) does not grow while it is paused (none over 1.2 s);
+- `k6 resume`: `paused: "false" vus: "4"`, and the counting goes on;
+- `k6 scale --vus 0` is accepted: the test goes on running with no VUs until its duration is over.
+
+**What the status shows in each state.** Waiting after `--paused`: `paused true, running false, vus 0`. Running: `paused false, running true`, `vus` the active number. Paused in an `externally-controlled` test: `paused true, running true, vus 0`. A refused operation leaves the status as it was.
+
+**Which button for which test.** Pause, resume and scale only for tests that use the `externally-controlled` executor (scale up to `maxVUs`, or raise `maxVUs` with `--max`). For a test started with `--paused`: a single "start" button (resume), which works once. For every other test: no button, only watching; the commands answer with an error and exit status 255, which the dashboard should show as "not supported for this test" and not as a failure of the run.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. an ordinary executor (constant VUs: 2 VUs for 12 s), running
+  status: paused false, running true, vus 2, vus-max 2, stopped false
+  k6 pause: level=error msg="Pause error: constant-vus executor 'default' doesn't support pause and resume operations after its start" 
+ [exit 255]
+  k6 resume: level=error msg="Pause error: constant-vus executor 'default' doesn't support pause and resume operations after its start" 
+ [exit 255]
+  k6 scale --vus 4: level=error msg="Execution config error: an externally-controlled executor needs to be configured for live configuration updates" 
+ [exit 255]
+  k6 scale --max 6: level=error msg="Execution config error: an externally-controlled executor needs to be configured for live configuration updates" 
+ [exit 255]
+  status afterwards: paused false, running true, vus 2, vus-max 2, stopped false
+== E2. a ramping executor (stages 5s to 4 VUs, 5s to 0), running
+  k6 pause: level=error msg="Pause error: ramping-vus executor 'default' doesn't support pause and resume operations after its start" 
+ [exit 255]
+  k6 scale --vus 2: level=error msg="Execution config error: an externally-controlled executor needs to be configured for live configuration updates" 
+ [exit 255]
+== E3. the same constant test started with --paused
+  status: paused true, running false, vus 0, vus-max 2, stopped false
+  beats counted while it waits: none (a second earlier: none)
+  k6 scale --vus 1 while it waits: level=error msg="Execution config error: an externally-controlled executor needs to be configured for live configuration updates" 
+ [exit 255]
+  k6 resume: status: 4 paused: "false" vus: "0" vus-max: "2" stopped: false running: false tainted: false 
+ [exit 0]
+  status a second later: paused false, running true, vus 2, vus-max 2, stopped false
+  k6 pause now: level=error msg="Pause error: constant-vus executor 'default' doesn't support pause and resume operations after its start" 
+ [exit 255]
+  k6 resume again: level=error msg="Pause error: constant-vus executor 'default' doesn't support pause and resume operations after its start" 
+ [exit 255]
+  status: paused false, running true, vus 2, vus-max 2, stopped false
+  (stopped through the API; exit status 103)
+== E4. the externally-controlled executor (vus 1, maxVUs 5, 12 s)
+  status: paused false, running true, vus 1, vus-max 5, stopped false
+  k6 scale --vus 3: status: 7 paused: "false" vus: "3" vus-max: "5" stopped: false running: true tainted: false 
+ [exit 0]
+  k6 scale --vus 9: level=error msg="Config update error: invalid configuration supplied: the number of active VUs (9) must be less than or equal to the number of maxVUs (5)" 
+ [exit 255]
+  k6 scale --vus 4 --max 8: status: 7 paused: "false" vus: "4" vus-max: "8" stopped: false running: true tainted: false 
+ [exit 0]
+  k6 pause: status: 7 paused: "true" vus: "0" vus-max: "8" stopped: false running: true tainted: false 
+ [exit 0]
+  while paused, beats counted over 1.2 s: none ; status: paused true, running true, vus 0, vus-max 8, stopped false
+  k6 resume: status: 7 paused: "false" vus: "4" vus-max: "8" stopped: false running: true tainted: false 
+ [exit 0]
+  after the resume, beats counted over 1.2 s: some
+  k6 scale --vus 0: status: 7 paused: "false" vus: "0" vus-max: "8" stopped: false running: true tainted: false 
+ [exit 0]
+  (stopped through the API; exit status 103)
+<<FINAL_ANSWER>>

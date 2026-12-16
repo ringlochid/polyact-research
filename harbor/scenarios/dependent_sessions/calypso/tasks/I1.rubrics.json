@@ -1,0 +1,80 @@
+[
+  {
+    "id": "e64a5b51934bdd7195128e16faf4eab0",
+    "title": "1.1: Reports that an image with a query string gets no address: `photon(...)` returns `null`, also with options",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  },
+  {
+    "id": "90fda0ef872edd3b126724b8e254ecb5",
+    "title": "1.2: Shows output from a run demonstrating that every image that is not a Photon address already is given the host `i0.wp.com`, also with `{ secure: false }` and whatever the image (for example several images with `{ secure: false }` and the addresses they get)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E1",
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "3543f922cb18d0c09a05c3da9da60ac0",
+    "title": "1.3: Reports that the image on `bücher-café.example` gets the address `https://i0.wp.com/xn--bcher-caf-j4a4r.example/bilder/titel.jpg`: the domain is written in punycode",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3"
+    ]
+  },
+  {
+    "id": "62ad4f06dc60c4db8ee32cf2e52a70d6",
+    "title": "1.4: Reports that `{ secure: false }` only changes the scheme to `http`, and that an image that was on https gets `ssl=1` in its address",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E1"
+    ]
+  },
+  {
+    "id": "f3cc6946b1208a5f0bf09f9d3ff43771",
+    "title": "1.5: Reports that an image already on `https://i2.wp.com` is given on `i0.wp.com`, while one on `http://i1.wp.com` keeps `i1.wp.com` and gets `https`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E5"
+    ]
+  },
+  {
+    "id": "c2a485f8f17f3d3881ee2200f8d82bbf",
+    "title": "1.6: Reports that an image given relative to the site gets an address without the site's domain (`https://i0.wp.com/wp-content/uploads/relative.jpg?ssl=1`), which cannot show the site's image",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E6"
+    ]
+  },
+  {
+    "id": "55512cbb4a3876ac8cd14ed6e4aa520a",
+    "title": "1.7: Reports that a file name with spaces and umlauts is percent-encoded in the address (`Gr%C3%BC%C3%9Fe%20aus%20K%C3%B6ln.jpg`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3"
+    ]
+  }
+]

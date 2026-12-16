@@ -1,0 +1,102 @@
+== E1. an object from before versioning, then versioning is enabled and it is overwritten
+Bucket created successfully `m/reports`.
+m/reports is un-versioned
+m/reports versioning is enabled
+  mc ls --versions:
+  20B STANDARD <id-1> v3 PUT january.txt
+  21B STANDARD <id-2> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+  the version null: january, first text
+  the latest: january, third text
+== E2. a delete without a version
+  mc rm: Created delete marker `m/reports/january.txt` (versionId=<id-3>).
+  mc ls: 0 line(s)
+  mc ls --versions:
+  0B STANDARD <id-3> v4 DEL january.txt
+  20B STANDARD <id-1> v3 PUT january.txt
+  21B STANDARD <id-2> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+  mc stat: mc: <ERROR> Unable to stat `m/reports/january.txt`. Object does not exist.
+  GET /reports/january.txt:
+    HTTP/1.1 404 Not Found
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-3>
+    <Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><Key>january.txt</Key><BucketName>reports</BucketName></Error>
+  HEAD /reports/january.txt:
+    HTTP/1.1 404 Not Found
+    X-Minio-Error-Code: NoSuchKey
+    X-Minio-Error-Desc: "The specified key does not exist."
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-3>
+  GET of the delete marker by its version id:
+    HTTP/1.1 405 Method Not Allowed
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-3>
+    <Error><Code>MethodNotAllowed</Code><Message>The specified method is not allowed against this resource.</Message><Key>january.txt</Key><BucketName>reports</BucketName></Error>
+  GET of the version below it by its id: january, third text
+== E3. a delete of an object that is already deleted
+  DELETE /reports/january.txt:
+    HTTP/1.1 204 No Content
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-3>
+  mc rm: mc: <ERROR> Failed to remove `m/reports/january.txt`. Object does not exist
+  mc rm --force: mc: <ERROR> Failed to remove `m/reports/january.txt`. Object does not exist
+  mc ls --versions:
+  0B STANDARD <id-3> v4 DEL january.txt
+  20B STANDARD <id-1> v3 PUT january.txt
+  21B STANDARD <id-2> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+  delete markers of the object: 1
+== E4. a delete of an object that never was there
+  DELETE /reports/never.txt:
+    HTTP/1.1 204 No Content
+  mc rm: mc: <ERROR> Failed to remove `m/reports/never.txt`. Object does not exist
+  mc ls --versions (never.txt would be listed here): 0 line(s) for never.txt
+== E5. bringing the object back
+  remove the delete marker by its version id: Removed `m/reports/january.txt` (versionId=<id-3>).
+  mc ls: 20B STANDARD january.txt
+  mc cat: january, third text
+  mc ls --versions:
+  20B STANDARD <id-1> v3 PUT january.txt
+  21B STANDARD <id-2> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+  the other way, with the marker in place: delete again, then copy an old version onto the name
+    mc cp --version-id <the id of the second text> m/reports/january.txt m/reports/january.txt
+    mc cat: january, second text
+    mc ls --versions:
+    21B STANDARD <id-4> v5 PUT january.txt
+    0B STANDARD <id-5> v4 DEL january.txt
+    20B STANDARD <id-1> v3 PUT january.txt
+    21B STANDARD <id-2> v2 PUT january.txt
+    20B STANDARD null v1 PUT january.txt
+== E5b. the monthly export: ETags
+  export.csv: 22888896 bytes, md5sum 603ea3c5a8c80940ca761f015046e950
+  mc cp export.csv: ETag d23d3f12d3bb8f826692c47d95b610a7-2
+  overwritten by a small file: ETag aa1f7eae765502e2e51313dea5801461
+  mc cp --version-id <the export's first version> m/reports/export.csv m/reports/export.csv
+  its versions now (newest first): d23d3f12d3bb8f826692c47d95b610a7-2 22888896 ; aa1f7eae765502e2e51313dea5801461 20 ; d23d3f12d3bb8f826692c47d95b610a7-2 22888896
+  mc stat: ETag d23d3f12d3bb8f826692c47d95b610a7-2
+  the same version copied to another name: ETag 603ea3c5a8c80940ca761f015046e950
+== E6. deleting one version by its id
+  mc rm --version-id <the second text>: Removed `m/reports/january.txt` (versionId=<id-2>).
+  reading it afterwards:
+    HTTP/1.1 404 Not Found
+    <Error><Code>NoSuchVersion</Code><Message>The specified version does not exist.</Message><Key>january.txt</Key><BucketName>reports</BucketName></Error>
+  mc ls --versions:
+  22MiB STANDARD <id-6> v3 PUT export.csv
+  20B STANDARD <id-7> v2 PUT export.csv
+  22MiB STANDARD <id-8> v1 PUT export.csv
+  21B STANDARD <id-4> v4 PUT january.txt
+  0B STANDARD <id-5> v3 DEL january.txt
+  20B STANDARD <id-1> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+== E7. what is left for the next questions
+  the server runs on port 9101 with its data in /tmp/mv/data; bucket reports:
+  22MiB STANDARD <id-6> v3 PUT export.csv
+  20B STANDARD <id-7> v2 PUT export.csv
+  22MiB STANDARD <id-8> v1 PUT export.csv
+  20B STANDARD <id-9> v1 PUT february.txt
+  21B STANDARD <id-4> v4 PUT january.txt
+  0B STANDARD <id-5> v3 DEL january.txt
+  20B STANDARD <id-1> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt

@@ -1,0 +1,21 @@
+<<FINAL_ANSWER>>
+From my answers about the cart and about the prices, the cases in which something ends up wrong for the user although no error is raised and no promise is rejected at that moment:
+
+**The cart**
+
+1. Two tabs on one cart. A change made in one tab is undone by the other tab's next change: each tab sends its own whole list, and the endpoint replaces the cart. The second tab's action resolves; neither tab is told, and the first tab goes on showing a product that is no longer stored. To notice: `reloadFromServer()` (and wait for it) before every change, and compare.
+2. The failed key lookup. When the request of `getCartKeyForSiteSlug` fails, it resolves with the key `no-site` instead of rejecting; the page then works on the `no-site` cart, and what the user adds goes to another cart than the site's. To notice: treat `no-site` as a failure when the page knows it has a site.
+3. The action that follows a failure. After a failed update the next action sends the product of the failed update again together with its own, so the product the user was told had failed ends up in the cart; after a failed first load the next action sends only its own product and replaces the stored cart, and the products that were stored are gone. In both cases that next action resolves. To notice or avoid: after any `CartActionConnectionError` (or `loadingError` in the state) call `reloadFromServer()` before the next action.
+3b. A removal that comes while an update is on its way, or with a uuid the page had before a `reloadFromServer()`: it removes nothing, because every answer the manager takes over gives the products new uuids; the request goes out without the removal and its promise resolves. To notice: compare the resolved cart with what was removed, or look the product up by slug right before removing.
+4. A second `fetchInitialCart()` call made before the first is answered resolves at once with an empty cart: a part of the page that reads its result sees an empty cart for a cart that has products. To notice: read `getState()` after `isLoading` is false, not the resolved value.
+5. A coupon the endpoint drops without an error message: the action resolves; only `couponStatus` is `rejected`.
+6a. An update that fails while another action waits behind it: both are rejected, but from then on every action and every `reloadFromServer()` sends nothing and never settles; `getState()` shows no error (`loadingError=null`, `isPendingUpdate=true`). Notice: a promise that does not settle within a time of the page's own; then make a new manager.
+6. An update that is never answered: nothing is rejected because nothing ever settles; the promise stays pending, later actions queue behind it, and a `reloadFromServer()` called meanwhile is dropped. To notice: a timer of the page's own on `isPendingUpdate`.
+
+**The prices**
+
+7. A locale that cannot be used. `pt_BR` as the user table stores it is formatted the English way (`R$1,234.50` instead of `R$ 1.234,50`) with only a console message, and a well-formed locale that Node has no data for (like `xx-YY`) is formatted the English way with no message at all. To notice: convert underscores to hyphens, and check `Intl.NumberFormat.supportedLocalesOf`.
+8. The strings contain no-break spaces (U+00A0, U+202F), so comparing or searching with an ordinary space fails without any error.
+9. `setDefaultLocale` and the country from `geolocateCurrencySymbol()` stay in the package's memory: a later call without a locale gets the previous user's locale, and USD is written `US$` for everybody after a non-US answer. A failed geolocation only prints a warning.
+10. Amounts: some half-cent amounts are rounded down (`1.005` gives `$1.00`); the refunds the job computes show it: 15% of 1005.5 (`150.825` in JavaScript) is written `$150.82`, half of 64.35 (`32.175`) `$32.17`, while 15% of 1234.5 (`185.17499999999998`) comes out as `$185.18` and half of 10.05 as `$5.03`, an unknown currency code is formatted as USD and `NaN` as `$0.00`, each with at most a console message; the parts from `getCurrencyObject` leave out the space between number and symbol.
+<<FINAL_ANSWER>>

@@ -1,0 +1,54 @@
+== E1. where this starts
+  stored (left by the first two questions): 1234:[personal-bundle,domain_reg]
+== E2. after an update that failed: the next action
+  addProductsToCart([premium_theme]) fails: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR)
+    calls: SET 1234 [personal-bundle,domain_reg,premium_theme] | stored: 1234:[personal-bundle,domain_reg]
+    state: isLoading=false isPendingUpdate=true loadingError="socket hang up" loadingErrorType=SET_SERVER_CART_ERROR couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+  the user then adds private_whois (the endpoint answers again):
+    calls: SET 1234 [personal-bundle,domain_reg,premium_theme,private_whois]
+    promise: resolved with [personal-bundle,domain_reg,premium_theme,private_whois]
+    stored: 1234:[personal-bundle,domain_reg,premium_theme,private_whois]
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg,premium_theme,private_whois]
+== E2b. after a coupon whose request failed: the user applies it again
+  applyCoupon(WINTER10), the request fails: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR)
+    calls: SET 1234 [personal-bundle,domain_reg] coupon=WINTER10 | state: isLoading=false isPendingUpdate=true loadingError="socket hang up" loadingErrorType=SET_SERVER_CART_ERROR couponStatus=pending responseCart.products=[personal-bundle,domain_reg]
+  the user applies WINTER10 again (the endpoint would answer now): calls: (none) | promise: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR)
+    state: isLoading=false isPendingUpdate=true loadingError="socket hang up" loadingErrorType=SET_SERVER_CART_ERROR couponStatus=pending responseCart.products=[personal-bundle,domain_reg] | stored: 1234:[personal-bundle,domain_reg]
+  removeCoupon(): calls: (none) | promise: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR)
+  an add after that: calls: SET 1234 [personal-bundle,domain_reg,private_whois] coupon=WINTER10 | promise: resolved with [personal-bundle,domain_reg,private_whois] | couponStatus=applied | stored: 1234:[personal-bundle,domain_reg,private_whois] coupon=WINTER10
+== E3. after an update that failed: a reload from the server first
+  after the same failure, reloadFromServer(): calls: GET 1234 | promise: resolved with [personal-bundle,domain_reg]
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+  then the user adds private_whois: calls: SET 1234 [personal-bundle,domain_reg,private_whois] | stored: 1234:[personal-bundle,domain_reg,private_whois]
+== E4. after a first load that failed: the next action
+  stored before: 1234:[personal-bundle,domain_reg]
+  a new page; fetchInitialCart() fails: rejected: CartActionConnectionError: getaddrinfo ENOTFOUND public-api.wordpress.com (code GET_SERVER_CART_ERROR) | calls: GET 1234
+    state: isLoading=false isPendingUpdate=true loadingError="getaddrinfo ENOTFOUND public-api.wordpress.com" loadingErrorType=GET_SERVER_CART_ERROR couponStatus=fresh responseCart.products=[]
+  the user then adds premium_theme (the endpoint answers again):
+    calls: SET 1234 [premium_theme]
+    promise: resolved with [premium_theme]
+    stored after: 1234:[premium_theme]
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[premium_theme]
+  (the cart put back to a plan and a domain: 1234:[personal-bundle,domain_reg])
+== E5. after a first load that failed: a reload from the server first
+  after the same failure, reloadFromServer(): calls: GET 1234 | promise: resolved with [personal-bundle,domain_reg]
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+  then the user adds premium_theme: calls: SET 1234 [personal-bundle,domain_reg,premium_theme] | stored: 1234:[personal-bundle,domain_reg,premium_theme]
+== E6. after an answer with an error message: the next action
+  addProductsToCart([business-bundle]) is answered with an error message: rejected: CartActionResponseError: You already have a plan in your cart. (code plan-conflict) | calls: SET 1234 [personal-bundle,domain_reg,business-bundle]
+  the user then adds private_whois: calls: SET 1234 [personal-bundle,domain_reg,private_whois]
+    promise: resolved with [personal-bundle,domain_reg,private_whois] | stored: 1234:[personal-bundle,domain_reg,private_whois]
+    responseCart.messages now: undefined
+== E6b. an update that fails while the next action of the user waits behind it
+  premium_theme sent, its answer held; private_whois added meanwhile: calls: SET 1234 [personal-bundle,domain_reg,premium_theme]
+  the held update fails: first promise: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR) | second promise: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR) | calls since: (none)
+    state: isLoading=false isPendingUpdate=true loadingError="socket hang up" loadingErrorType=SET_SERVER_CART_ERROR couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+  the user adds domain_map (the endpoint answers again): calls: (none) | promise after 500 ms: pending
+  reloadFromServer(): calls: (none) | promise after 500 ms: pending
+    state: isLoading=false isPendingUpdate=true loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+    stored: 1234:[personal-bundle,domain_reg]
+== E7. after an update that is never answered
+  an add that is not answered, then reloadFromServer() on the same manager: calls: SET 1234 [personal-bundle,domain_reg,premium_theme] | add: pending | reload: pending
+  a new client and manager (the page loaded again): calls: GET 1234 | resolved with [personal-bundle,domain_reg]
+== E8. what is left
+  stored: 1234:[personal-bundle,domain_reg]

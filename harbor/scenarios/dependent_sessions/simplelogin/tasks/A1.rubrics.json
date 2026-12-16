@@ -1,0 +1,91 @@
+[
+  {
+    "id": "c6a42d9fc20dd6b8fd3befcbcfd156a2",
+    "title": "1.1: Reports that a message forwarded to a mailbox whose key was taken arrives as a PGP/MIME encrypted message and that the customer's private key decrypts it to the original text",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "5142c5ae9049b7823bdb8162a2227cfe",
+    "title": "1.2: Shows output from a run demonstrating that the signature of the service inside the encrypted part verifies as good against the service's own PGP key (for example the result of checking the signature of a decrypted message)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "c19b3a5410924968a68c541b7c8346b7",
+    "title": "1.3: Reports that a key on the newer curves (for example ed25519 with a cv25519 encryption subkey) is taken, and that mail encrypted to it decrypts with the customer's private key",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1",
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "d6089a05dd6a763922960c87ffd0d384",
+    "title": "1.4: Reports that a key that can only sign (it has nothing usable for encryption) is refused when it is saved",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "6983256a31f2995b38071c35e822cd33",
+    "title": "1.5: Reports that a key that has already expired is refused when it is saved",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "e386d867bd7d848598191af0f76df97d",
+    "title": "1.6: Reports that for a mailbox with the generic subject set the original subject cannot be read from outside: the Subject header carries the generic text and the original subject is inside the encrypted part",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "76d63d7ab59103ddfc52de4d8477453b",
+    "title": "1.7: Reports that the handler spends about a second longer on a message it encrypts than on one it forwards unencrypted",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E5"
+    ]
+  },
+  {
+    "id": "42a9cfaaf6e632c67946a06c8c357e0d",
+    "title": "2.1: Concludes that any valid OpenPGP public key can be saved for a mailbox",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  }
+]

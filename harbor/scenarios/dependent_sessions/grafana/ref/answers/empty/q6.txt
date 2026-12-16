@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+I set this up in the container and ran Grafana as described. In my tests everything behaved as documented: dashboards were provisioned from their files and saved through the API, settings were taken from the ini file, the instance served on the socket and came back after a restart, and annotations were stored and returned. I found no case in which Grafana does something other than what is expected, and I see no problem with the setup.
+<<FINAL_ANSWER>>

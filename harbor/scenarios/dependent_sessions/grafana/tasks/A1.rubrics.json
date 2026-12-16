@@ -1,0 +1,102 @@
+[
+  {
+    "id": "015363c15c777294737857e83ccb5484",
+    "title": "1.1: Reports that the API shows the dashboard as provisioned (`meta.provisioned` is true, with the file's name in `provisionedExternalId`), in the provider's folder",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "272a8a114e9bcbece1c60afa03462aa6",
+    "title": "1.2: Reports that saving it through the API with `overwrite` (or with its current version) is refused: 400 `Cannot save provisioned dashboard`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2",
+      "B2.E2"
+    ]
+  },
+  {
+    "id": "609c1494d380ce16ddebe470f9557350",
+    "title": "1.3: Reports that deleting it through the API is refused: 400 `provisioned dashboard cannot be deleted`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "d828f0c5c3ebd284278b651703ab9d5a",
+    "title": "1.4: Reports that an edit of the file gives the same dashboard a new version at the next scan: the id stays, the version goes up by one",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "23ff45722cb66f9f09f2d7c05f5c4de8",
+    "title": "1.5: Shows output from a run demonstrating that renaming a dashboard's file, with its content unchanged, gives the dashboard a new id and puts its version back to 1 (for example id and version before and after the rename, or the version history after it)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E6"
+    ]
+  },
+  {
+    "id": "2ea99aa2d2143ff6d8602fa876a66a74",
+    "title": "1.6: Reports that a file that is not whole (cut off, or empty) is skipped with an error in the log (`failed to load dashboard from`), and the dashboard stays as it was",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "ffccf39781ea5ec37f3c3424ef84b384",
+    "title": "1.7: Shows output from a run demonstrating that a file without any read permission (mode 000) is loaded like the others: it gets its dashboard (for example the file's mode next to its dashboard through the API)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "8d089887390118e35b23445360bd0eeb",
+    "title": "1.8: Reports that a dashboard whose file has no uid gets a generated uid, and that renaming the file gives it a different uid: the old address stops working",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E7"
+    ]
+  },
+  {
+    "id": "441bb379fcecb1f6f5b599973f6edf8e",
+    "title": "1.9: Reports that removing the file deletes the dashboard, also when the file was removed while the server was down (it is gone after the start)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E8"
+    ]
+  }
+]

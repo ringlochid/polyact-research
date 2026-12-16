@@ -1,0 +1,44 @@
+== E1. a dump
+  state: [(2, 'anna', 'max_sessions 3', 'used files 2'), (3, 'ben', 'max_sessions 0', 'used files 0'), (5, 'cora', 'max_sessions 0', 'used files 0'), (1, 'mini', 'max_sessions 0', 'used files 0')]
+  GET /api/v1/dumpdata?output_file=d1.json: 200  {"error":"","message":"Data saved","status":200}
+  the file: d1.json  (in /tmp/sa/backups)
+  what is in it: 4 users; fields of one: download_bandwidth, expiration_date, filesystem, filters, gid, home_dir, id, last_login, last_quota_update, max_sessions, password, permissions, quota_files, quota_size, status, uid, upload_bandwidth, used_quota_files, used_quota_size, username
+  anna's password in it starts with: $argon2id$v=19$m=65536,t=3,p=2 ; her used_quota_files in it: 2
+  output_file=/tmp/sa/elsewhere.json: 400  {"error":"Invalid output_file \"/tmp/sa/elsewhere.json\": it must be a relative path","message":"","status":400}
+  output_file=../up.json: 400  {"error":"Invalid output_file \"../up.json\"","message":"","status":400} ; made: 
+  loaddata input_file=d1.json: 400  {"error":"Invalid input_file \"d1.json\": it must be an absolute path","message":"","status":400}
+== E2. work goes on after the dump
+  ben: max_sessions 9; anna: a new password and one more upload; dan: added; mini: deleted
+  state: [(2, 'anna', 'max_sessions 3', 'used files 3'), (3, 'ben', 'max_sessions 9', 'used files 0'), (5, 'cora', 'max_sessions 0', 'used files 0'), (6, 'dan', 'max_sessions 0', 'used files 0')]
+  anna logs in with the old password: no (anna: Permission denied (password,publickey).;Connection closed) ; with the new one: yes
+== E3. the dump loaded
+  GET /api/v1/loaddata?input_file=/tmp/sa/backups/d1.json: 200  {"error":"","message":"Data restored","status":200}
+  state: [(2, 'anna', 'max_sessions 3', 'used files 3'), (3, 'ben', 'max_sessions 0', 'used files 0'), (5, 'cora', 'max_sessions 0', 'used files 0'), (6, 'dan', 'max_sessions 0', 'used files 0'), (7, 'mini', 'max_sessions 0', 'used files 0')]
+  anna logs in with the old password: yes ; with the new one: no (anna: Permission denied (password,publickey).;Connection closed)
+  anna's files on disk: report.bin second.bin sub 
+== E4. scan_quota
+  loaddata with scan_quota=1: 200  {"error":"","message":"Data restored","status":200}
+  state: [(2, 'anna', 'max_sessions 3', 'used files 3'), (3, 'ben', 'max_sessions 0', 'used files 1'), (5, 'cora', 'max_sessions 0', 'used files 0'), (6, 'dan', 'max_sessions 0', 'used files 0'), (7, 'mini', 'max_sessions 0', 'used files 0')]
+  loaddata with scan_quota=2: 200  {"error":"","message":"Data restored","status":200}
+  state: [(2, 'anna', 'max_sessions 3', 'used files 3'), (3, 'ben', 'max_sessions 0', 'used files 1'), (5, 'cora', 'max_sessions 0', 'used files 0'), (6, 'dan', 'max_sessions 0', 'used files 0'), (7, 'mini', 'max_sessions 0', 'used files 0')]
+== E5. a file that is not what the load expects
+  not JSON: 400  {"error":"invalid character 'h' in literal true (expecting 'r')","message":"Unable to parse input file: \"/tmp/sa/backups/bad1.json\"","status":400}
+  a file that does not exist: 400  {"error":"stat /tmp/sa/backups/none.json: no such file or directory","message":"","status":400}
+  a dump of three users, the second without the fields a user needs (eve, faulty, gil): 400  {"error":"Validation error: mandatory parameters missing","message":"","status":400}
+  users afterwards: [(2, 'anna'), (3, 'ben'), (5, 'cora'), (6, 'dan'), (8, 'eve'), (7, 'mini')]
+== E6. the backups directory read-only between backups
+  the directory: dr-xr-xr-x 0:0 /tmp/sa/backups ; the server runs as: root
+  GET /api/v1/dumpdata?output_file=d2.json: 200  {"error":"","message":"Data saved","status":200}
+  the file: -rw-r--r-- 0:0 /tmp/sa/backups/d2.json ; users in it: 6
+== E7. an sqlite3 shell holding a transaction on the database
+ -- the shell: BEGIN EXCLUSIVE;
+  GET /api/v1/dumpdata?output_file=locked.json: 200  {"error":"","message":"Data saved","status":200} [after about 5 s]
+  the file: -rw-r--r-- 0:0 /tmp/sa/backups/locked.json ; content: {"users":[]}
+  the same dump after the shell ended its transaction: 200  {"error":"","message":"Data saved","status":200} ; users in it: 6
+ -- the shell: BEGIN; SELECT count(*) FROM users;
+  GET /api/v1/dumpdata?output_file=shared.json: 200  {"error":"","message":"Data saved","status":200} [after about 0 s] ; users in it: 6
+  GET /api/v1/loaddata?input_file=/tmp/sa/backups/d1.json: 500  {"error":"database is locked","message":"","status":500} [after about 5 s]
+  the server log: 1 lines with 'database is locked'
+  users: [(2, 'anna'), (3, 'ben'), (5, 'cora'), (6, 'dan'), (8, 'eve'), (7, 'mini')]
+== E8. what is left for the next questions
+  users: [(2, 'anna'), (3, 'ben'), (5, 'cora'), (6, 'dan'), (8, 'eve'), (7, 'mini')] ; the dump: /tmp/sa/backups/d1.json

@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolyAct, Single and +Subagent</title>
+<style>
+/* Colours: the palette of the paper's figures. Three series hues (Okabe-Ito blue, vermillion, bluish green) name the
+   three structures and nothing else; everything else is ink, greys and tints of the blue for the log. The dark theme
+   keeps the three hues, lightened to stand on a dark ground, and turns the greys over. */
+:root{
+  --p:#0072B2; --s:#D55E00; --sub:#009E73;
+  --p-tint:#E6F1F7; --p-tint2:#CFE3EF; --s-tint:#FBEBDF; --sub-tint:#E1F3ED;
+  --ok:#006C10; --bad:#DC3C3D;
+  --ink:#1A1A1A; --on-ink:#FFFFFF; --on-ink-muted:#D0D0D0; --desc:#3A3D40;
+  --muted:#5E6266; --faint:#8A8F94; --line:#DEDEDE; --soft:#EFEFEF; --softer:#F6F6F6; --grid:#E6E6E6; --seg-on:#E2E4E7;
+  --bg:#FAFAFA; --panel:#FFFFFF;
+  --chip-b:#C9C9C9; --log-b:#9CC3DA; --sch-b:#7FB1CE; --ask-b:#9A9A9A; --work-bg:#E2E2E2; --work-bg2:#F3F3F3; --work-b:#BDBDBD; --sum-b:#E7B08A;
+  --m-sys:#D9D9D9; --m-log:#7FB1CE; --m-sch:#4F94BD; --m-tbl:#C6C6C6; --m-ev:#B0B0B0; --m-ask:#8E8E8E; --m-work:#A9A9A9; --m-lvl2:#CFCFCF;
+  --m-ans:#6E6E6E; --m-sum:#E7A074; --m-rest1:#E4E4E4; --m-rest2:#F4F4F4;
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+}
+html[data-theme=dark]{
+  color-scheme:dark;
+  --p:#4FA8DC; --s:#F08A4B; --sub:#34C59A;
+  --p-tint:#12303F; --p-tint2:#1B4459; --s-tint:#44281A; --sub-tint:#123A30;
+  --ok:#5BC467; --bad:#F07070;
+  --ink:#ECECEC; --on-ink:#141517; --on-ink-muted:#55595E; --desc:#C9CCD0;
+  --muted:#A4A8AD; --faint:#7C8187; --line:#34373B; --soft:#26282B; --softer:#1E2023; --grid:#2A2D31; --seg-on:#3B3F44;
+  --bg:#141517; --panel:#1A1C1F;
+  --chip-b:#4A4E53; --log-b:#2F6583; --sch-b:#3E7FA3; --ask-b:#6A6E73; --work-bg:#34373B; --work-bg2:#26282B; --work-b:#55595E; --sum-b:#8A5433;
+  --m-sys:#4A4D51; --m-log:#3E7FA3; --m-sch:#5AA6D2; --m-tbl:#5A5E63; --m-ev:#6B6F74; --m-ask:#868A8F; --m-work:#74787D; --m-lvl2:#505459;
+  --m-ans:#B5B9BE; --m-sum:#C9794A; --m-rest1:#2C2F33; --m-rest2:#222427;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:32px 22px 56px}
+
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.ctl{display:flex;flex:none;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+header h1{font-size:24px;line-height:1.3;margin:0 0 6px;font-weight:650;letter-spacing:.2px}
+header p{margin:0;color:var(--muted);font-size:14px;max-width:820px}
+.forms{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.dot.P{background:var(--p)} .dot.S{background:var(--s)} .dot.SUB{background:var(--sub)}
+
+/* Two-way switches: the language of the page, and a text as rendered or as stored. */
+.seg{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{appearance:none;border:0;background:transparent;padding:5px 12px;font-size:13px;line-height:1.5;cursor:pointer;color:var(--muted);white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{color:var(--ink)}
+/* The chosen side is a tint, not the inverse of the page: inverted, "Dark" stood on white and "Light" on black. */
+.seg button.on{background:var(--seg-on);color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.seg.small{border-radius:6px}
+.seg.small button{padding:1px 9px;font-size:12px}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 0}
+.tab{appearance:none;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:12px 16px;cursor:pointer}
+.tab b{display:block;font-size:15px;font-weight:650}
+.tab span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tab:hover{border-color:var(--faint)}
+.tab.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+.users{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+details.msg{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+details.msg summary{cursor:pointer;font-size:13.5px;font-weight:600}
+details.msg summary small{font-weight:400;color:var(--muted);margin-left:8px}
+details.msg .viewrow{display:flex;justify-content:flex-end;margin-top:6px}
+details.msg pre{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:8px 0 4px;max-height:360px;overflow:auto}
+details.msg .md{margin:8px 0 4px;max-height:360px;overflow:auto}
+
+.strip{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px}
+.strip svg{display:block;width:100%}
+/* The time axis is drawn by the script; its colours come from here so that they follow the theme. */
+.strip svg .ink{fill:var(--ink)} .strip svg .mut{fill:var(--muted)} .strip svg .fnt{fill:var(--faint)} .strip svg .onink{fill:var(--on-ink)}
+.strip svg .fP{fill:var(--p)} .strip svg .fSUB{fill:var(--sub)} .strip svg .fS{fill:var(--s)}
+.strip svg .grid{stroke:var(--grid)} .strip svg .rule{stroke:var(--ink)}
+.strip svg .cut{stroke:var(--ink);stroke-width:1;fill:var(--ink)} .strip svg .cut.open{fill:var(--panel)}
+.strip .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px;color:var(--muted);margin-top:4px}
+.strip .key i{font-style:normal;color:var(--ink)}
+
+.bar{display:flex;align-items:center;gap:12px;margin:18px 0 12px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.steps{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:200px}
+.st{width:28px;height:28px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:12px;cursor:pointer;padding:0;border-radius:50%}
+.st.cmp{border-radius:6px;border-style:dashed;border-color:var(--faint)}
+.st.on{background:var(--ink);border-color:var(--ink);border-style:solid;color:var(--on-ink);font-weight:600}
+.count{color:var(--muted);font-size:13px;white-space:nowrap}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;margin:0 8px 8px 0;font-variant-numeric:tabular-nums;background:var(--soft)}
+.pill.cmp{background:var(--ink);color:var(--on-ink)}
+.title{font-size:20px;line-height:1.35;font-weight:650;margin:0 0 6px}
+.desc{margin:0;color:var(--desc);max-width:880px}
+
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 4px}
+.fact{border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:8px;padding:10px 14px}
+.fact.P{border-top-color:var(--p)} .fact.S{border-top-color:var(--s)} .fact.SUB{border-top-color:var(--sub)}
+.fact .name{font-size:12.5px;color:var(--muted)}
+.fact b{display:block;font-size:24px;line-height:1.25;font-weight:650;font-variant-numeric:tabular-nums}
+.fact span{display:block;font-size:12.5px;color:var(--muted)}
+
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:18px 0 2px}
+.lane{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--softer);min-height:54px}
+.lane b{display:block;font-size:12.5px}
+.lane span{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lane.run{background:var(--p-tint);border-color:var(--p)}
+.lane.wait{background:var(--panel);border-color:var(--p);border-style:dashed}
+.lane.sch{background:var(--panel);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lane.off{background:transparent;border-style:dashed;opacity:.55}
+
+.blocks{margin-top:18px;display:flex;flex-direction:column;gap:16px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.ctx{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.cols .ctx{border-top:3px solid var(--line)}
+.cols .ctx.P{border-top-color:var(--p)} .cols .ctx.S{border-top-color:var(--s)} .cols .ctx.SUB{border-top-color:var(--sub)}
+.ctx .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.ctx .form{font-size:12px;color:var(--muted);width:100%}
+.ctx .head b{font-size:14px}
+.ctx .head small{font-size:12.5px;color:var(--muted)}
+.ctx .size{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctx .size b{font-size:13.5px;color:var(--ink)}
+.meter{position:relative;height:12px;background:var(--softer);border-radius:3px;margin:8px 0 10px;display:flex;overflow:visible}
+.meter i{display:block;height:100%;min-width:1px}
+.meter i+i{box-shadow:inset 1px 0 0 var(--panel)}
+.meter .lim{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px dashed var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--chip-b);background:var(--soft);border-radius:6px;padding:3px 8px;font-size:12.5px;line-height:1.4;cursor:pointer;text-align:left;max-width:100%}
+.chip small{color:var(--muted);margin-left:6px;font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--ink)}
+.chip.sys{background:transparent;border-style:dotted;color:var(--muted)}
+.chip.user{background:var(--panel);border-color:var(--ink);font-weight:600}
+.chip.log{background:var(--p-tint);border-color:var(--log-b)}
+.chip.sch{background:var(--p-tint2);border-color:var(--sch-b)}
+.chip.mount{background:var(--panel);border-color:var(--p);border-style:dashed}
+.chip.tbl{background:transparent;border-style:dashed;color:var(--muted)}
+.chip.ev{background:var(--panel);border-color:var(--chip-b)}
+.chip.ask{background:var(--panel);border-color:var(--ask-b)}
+.chip.work{background:var(--work-bg);border-color:var(--work-b)}
+.chip.lvl2{background:repeating-linear-gradient(135deg,var(--work-bg) 0 5px,var(--work-bg2) 5px 10px);border-color:var(--work-b)}
+.chip.ans{background:var(--panel);border-color:var(--ask-b);font-weight:600}
+.chip.sum{background:var(--s-tint);border-color:var(--sum-b)}
+.chip.steer{background:var(--panel);border-style:dashed;border-color:var(--ink)}
+.chip.new{box-shadow:0 0 0 2px var(--ink)}
+.chip.sel{background:var(--ink)!important;color:var(--on-ink);border-color:var(--ink)}
+.chip.sel small{color:var(--on-ink-muted)}
+.m-sys{background:var(--m-sys)} .m-user{background:var(--ink)} .m-log{background:var(--m-log)} .m-sch{background:var(--m-sch)} .m-mount{background:var(--p)}
+.m-tbl{background:var(--m-tbl)} .m-ev{background:var(--m-ev)} .m-ask{background:var(--m-ask)} .m-work{background:var(--m-work)} .m-lvl2{background:var(--m-lvl2)}
+.m-ans{background:var(--m-ans)} .m-sum{background:var(--m-sum)} .m-steer{background:var(--ink)} .m-rest{background:repeating-linear-gradient(135deg,var(--m-rest1) 0 3px,var(--m-rest2) 3px 6px)}
+.note{margin-top:8px;font-size:12.5px;color:var(--bad)}
+
+table.res{border-collapse:collapse;font-size:13.5px;width:100%;max-width:760px}
+table.res th,table.res td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line)}
+table.res th{font-weight:600;color:var(--muted);font-size:12.5px}
+table.res td:first-child,table.res th:first-child{text-align:left;white-space:nowrap}
+table.res td:last-child{font-weight:650;font-variant-numeric:tabular-nums}
+.yes{color:var(--ok);font-weight:700} .no{color:var(--bad);font-weight:700}
+
+.detail{margin-top:18px;border:1px solid var(--line);border-radius:10px;background:var(--softer);padding:12px 14px}
+.detail .head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.detail .head b{font-size:14px}
+.detail .head span{font-size:12.5px;color:var(--muted)}
+.detail .head .seg{margin-left:auto;align-self:center}
+.detail pre.raw{margin:10px 0 0;max-height:460px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:12px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+.detail .md{margin:10px 0 0;max-height:460px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.hint{color:var(--muted);font-size:13px}
+
+/* A stored text rendered: headings, lists, code, and rows of cells as tables. The stored text is one click away. */
+.md{font-size:13.5px;line-height:1.6;word-break:break-word}
+.md p{margin:0 0 8px}
+.md>:first-child{margin-top:0} .md>:last-child{margin-bottom:0}
+.md .h{font-weight:650;margin:14px 0 6px;line-height:1.35}
+.md .h1{font-size:16px} .md .h2{font-size:15px} .md .h3,.md .h4{font-size:14px}
+.md .nodeh{font:600 12.5px/1.5 var(--mono);background:var(--p-tint);border-left:3px solid var(--p);border-radius:0 4px 4px 0;padding:3px 8px;margin:14px 0 6px}
+.md .li{display:flex;gap:8px;margin:2px 0}
+.md .li>span{flex:none;color:var(--muted);min-width:10px}
+.md code{font:12.5px var(--mono);background:var(--soft);padding:1px 4px;border-radius:3px}
+.md pre.code{font:12px/1.5 var(--mono);background:var(--softer);border:1px solid var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap;margin:6px 0 10px;max-height:none;overflow:visible}
+.md table{border-collapse:collapse;font-size:12.5px;line-height:1.45;margin:4px 0 12px;display:block;overflow-x:auto;max-width:100%}
+.md th,.md td{border:1px solid var(--line);padding:3px 8px;text-align:left;vertical-align:top}
+.md th{background:var(--softer);font-weight:600;white-space:nowrap}
+.md hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+
+.legend{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12.5px;color:var(--muted);align-items:center}
+.legend .chip{cursor:default;font-size:12px;padding:2px 7px}
+.legend .chip:hover{border-color:inherit}
+.foot{margin-top:14px;font-size:12.5px;color:var(--muted);max-width:900px}
+@media (max-width:820px){
+  .tabs,.cols,.facts{grid-template-columns:1fr}
+  .top{flex-direction:column-reverse;gap:10px}
+  .ctl{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <h1 data-i="h1"></h1>
+      <div class="ctl">
+        <div class="seg" id="theme" role="group" aria-label="Theme">
+          <button data-theme="light" data-i="light"></button><button data-theme="dark" data-i="dark"></button>
+        </div>
+        <div class="seg" id="lang" role="group" aria-label="Language">
+          <button data-lang="en">English</button><button data-lang="zh">中文</button>
+        </div>
+      </div>
+    </div>
+    <p data-i="intro"></p>
+    <div class="forms">
+      <span><i class="dot P"></i><span data-i="formP"></span></span>
+      <span><i class="dot SUB"></i><span data-i="formSUB"></span></span>
+      <span><i class="dot S"></i><span data-i="formS"></span></span>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="users" id="users"></div>
+  <div class="strip"><svg id="strip" role="img"></svg>
+    <div class="key"><span><i>▼</i> <span data-i="keyCompaction"></span></span><span><i>▽</i> <span data-i="keyReduction"></span></span><span><i>┊</i> <span data-i="keyUser"></span></span><span><i>│</i> <span data-i="keyNow"></span></span><span data-i="keyWake"></span></div>
+  </div>
+
+  <div class="bar">
+    <button class="btn" id="prev" data-i="prev"></button>
+    <div class="steps" id="steps"></div>
+    <span class="count" id="count"></span>
+    <button class="btn" id="next" data-i="next"></button>
+  </div>
+
+  <section class="card">
+    <span id="pills"></span>
+    <h2 class="title" id="title"></h2>
+    <p class="desc" id="desc"></p>
+    <div class="facts" id="facts"></div>
+    <div class="lanes" id="lanes"></div>
+    <div class="blocks" id="blocks"></div>
+    <div class="detail" id="detail"></div>
+    <div class="legend">
+      <span class="chip sys" data-i="legSys"></span>
+      <span class="chip user" data-i="legUser"></span>
+      <span class="chip log" data-i="legLog"></span>
+      <span class="chip sch" data-i="legSch"></span>
+      <span class="chip mount" data-i="legMount"></span>
+      <span class="chip ask" data-i="legAsk"></span>
+      <span class="chip work" data-i="legWork"></span>
+      <span class="chip lvl2" data-i="legLvl2"></span>
+      <span class="chip sum" data-i="legSum"></span>
+      <span class="chip tbl" data-i="legTbl"></span>
+      <span class="chip steer">steer</span>
+      <span class="chip new" data-i="legNew"></span>
+    </div>
+    <p class="foot" id="foot"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var D=/*DATA*/null;
+  var WINDOW=60000, FORMS=['P','SUB','S'];
+  // The names of the three structures on this page. Single is the single agent of the paper: one agent loop with
+  // compaction; +Subagent is the same loop with a tool that starts subagents.
+  var NAME={P:'PolyAct',SUB:{en:'+Subagent',zh:'+Subagent'},S:'Single'};
+  var UI={
+    en:{
+      doc:'PolyAct, Single and +Subagent',
+      h1:'PolyAct, Single and +Subagent: two recorded sessions, step by step',
+      intro:'Real runs from the evaluation. Each step shows what the scheduler and every thread are doing and, below that, what one context held at that moment, in order; click any piece to read its text. Steps marked “Compare” put the contexts of the three structures at the same moment side by side.',
+      formP:'PolyAct: a scheduler that does no work, and threads',
+      formSUB:'+Subagent: the same single agent with a subagent tool',
+      formS:'Single: a single agent with compaction',
+      keyCompaction:'Compaction: the model writes a summary', keyReduction:'Tiered reduction: done by code, no summary',
+      keyUser:'A user message', keyNow:'The current step', keyWake:'Short black bars: one wake of the scheduler',
+      stripLabel:'The three structures on one time axis',
+      prev:'← Previous', next:'Next →', compare:'Compare',
+      legSys:'System prompt', legUser:'The user’s words', legLog:'A node in the log · level 3', legSch:'A scheduler node',
+      legMount:'A node read with mount', legAsk:'Question / task text', legWork:'Own work · level 1', legLvl2:'Reduced to level 2',
+      legSum:'Summary written by a compaction', legTbl:'Plan, state table', legNew:'New in this step',
+      userMsg:'User message {id} (verbatim)', chars:' characters', min:' min', to:' to ',
+      rest:'Rest: tool definitions and the like', threshold:'Reduction threshold ', windowBar:'The full bar is the 60k window',
+      est:' (est.)', dashed:' · dashed line: reduction threshold ', solved:'Solved',
+      hint:'Click any piece above to read its text. Long texts keep their beginning and end, and the place where the middle is left out is marked.',
+      rendered:'Rendered', raw:'As stored', light:'Light', dark:'Dark',
+      foot:'Data from the run records of the evaluation ({note}). Each context is put together, in order, from the thread and scheduler files that the harness stored. A full bar is the 60k window. Token counts are the ones the provider reported for that request; those marked “est.” and the sizes of the pieces are estimated at 4 characters per token; the hatched part is what is not listed (tool definitions and the like). Single is the single agent of the paper.',
+      omit:'…… {n} characters left out here ……',
+      placeholder:'(output replaced by a one-line placeholder; the original is in a file)',
+      changes:'(state-table lines added during the work, and the size of the thread’s own context)',
+      marks:{judgement:'judgement',intent:'intent',answer:'answer',to_user:'to the user'}
+    },
+    zh:{
+      doc:'PolyAct、Single 和 +Subagent',
+      h1:'PolyAct、Single 和 +Subagent：两场实录，一步一步看',
+      intro:'两场评测里的真实运行。每一步上面是 scheduler 和各个 thread 在做什么，下面是当时某个上下文里按顺序装着的东西；点任意一块看它的原文。带“对比”的步骤把同一时刻三种结构的上下文并排放。',
+      formP:'PolyAct：不干活的 scheduler，加若干 thread',
+      formSUB:'+Subagent：带子智能体工具的单智能体',
+      formS:'Single：单智能体，支持上下文压缩',
+      keyCompaction:'压缩：模型写摘要', keyReduction:'分层降级：代码做，不写摘要',
+      keyUser:'用户的消息', keyNow:'现在这一步', keyWake:'黑色短条：scheduler 的一次唤醒',
+      stripLabel:'三种结构的时间轴',
+      prev:'← 上一步', next:'下一步 →', compare:'对比',
+      legSys:'系统提示', legUser:'用户的原话', legLog:'日志里的节点 · 第 3 级', legSch:'scheduler 的节点',
+      legMount:'mount 读来的节点', legAsk:'问题 / 任务文本', legWork:'自己的过程 · 第 1 级', legLvl2:'降到第 2 级',
+      legSum:'压缩写的摘要', legTbl:'计划、状态表', legNew:'这一步新加的',
+      userMsg:'用户的消息 {id}（原话）', chars:' 个字符', min:' 分', to:' 到 ',
+      rest:'其余：工具的定义等', threshold:'降级线 ', windowBar:'整条是 60k 的窗口',
+      est:'（估）', dashed:' · 虚线是降级线 ', solved:'做对',
+      hint:'点上面任意一块，看它的原文。长的原文只留开头和结尾，中间略去的地方有标记。',
+      rendered:'渲染', raw:'原文', light:'浅色', dark:'深色',
+      foot:'数据来自评测的运行记录（{note}）。每个上下文是照 harness 存下的 thread 文件和 scheduler 文件按顺序拼的。横条整条是 60k 的窗口；token 数取接口对那次请求报的数，标“估”的和各块的大小按 4 个字符一个 token 估，斜纹是没有列出来的部分（工具的定义等）。Single 指论文中的单智能体。',
+      omit:'…… 这里略去 {n} 个字符 ……',
+      placeholder:'（输出换成了一行占位，原文在文件里）',
+      changes:'（工作中途追加的状态表行和自己上下文的大小）',
+      marks:{judgement:'判断',intent:'打算',answer:'回答',to_user:'回复用户'}
+    }
+  };
+  // Tool transcripts are shown as stored; everything else is written as Markdown or as rows of cells and is rendered.
+  var PLAIN={work:1,lvl2:1};
+  // The address keeps the two choices that differ from the defaults (English, light): #zh, #dark, #zh-dark.
+  var HASH=location.hash.slice(1).split('-');
+  var LANG=HASH.indexOf('zh')>=0?'zh':'en', THEME=HASH.indexOf('dark')>=0?'dark':'light', RAW=false, OPEN={};
+  var si=0, i=0, sel=null, REG=[];
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+  var fmt=function(n){return n==null?'?':(n<1000?String(n):(n/1000).toFixed(1)+'K');};
+  var clock=function(t){t=Math.round(t);return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);};
+  var u=function(k){return UI[LANG][k];};
+  // A text of the data: one string, or one for each language.
+  var tr=function(v){return v==null?'':(typeof v==='string'?v:(v[LANG]==null?'':v[LANG]));};
+  function S(){return D.sessions[si];}
+
+  // A stored text, with the marks the script left in it (text left out, placeholders) written in the page's language.
+  function stored(key){
+    return (D.texts[key]||'').replace(/⟦(\w+)(?::([^⟧]*))?⟧/g,function(_,a,b){
+      if(a==='omit') return u('omit').replace('{n}',b);
+      if(a==='mark') return u('marks')[b]||'';
+      return u(a)||'';
+    });
+  }
+
+  // ---- a small Markdown renderer: headings, lists, fenced code, inline code and bold, and rows of cells as tables
+  function inline(s){
+    return s.split(/(`[^`\n]+`)/).map(function(p,k){
+      return k%2?'<code>'+esc(p.slice(1,-1))+'</code>':esc(p).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+    }).join('');
+  }
+  function isRow(l){ return /^\s*\|.*\|\s*$/.test(l)||l.split(' | ').length>=3; }
+  function cells(l){
+    var t=l.trim();
+    return /^\|.*\|$/.test(t)?t.slice(1,-1).split('|').map(function(c){return c.trim();}):t.split(' | ').map(function(c){return c.trim();});
+  }
+  function md(text){
+    var lines=text.replace(/\r/g,'').split('\n'), out=[], para=[], k=0, m;
+    function flush(){ if(para.length){ out.push('<p>'+para.map(inline).join('<br>')+'</p>'); para=[]; } }
+    while(k<lines.length){
+      var ln=lines[k];
+      if(/^\s*```/.test(ln)){
+        flush(); var code=[]; k++;
+        while(k<lines.length&&!/^\s*```/.test(lines[k])){ code.push(lines[k]); k++; }
+        k++; out.push('<pre class="code">'+esc(code.join('\n'))+'</pre>'); continue;
+      }
+      if(!ln.trim()){ flush(); k++; continue; }
+      if((m=/^(#{1,6})\s+(.*)$/.exec(ln))){ flush(); out.push('<div class="h h'+Math.min(m[1].length,4)+'">'+inline(m[2])+'</div>'); k++; continue; }
+      if(/^\[(?:S\d+|#\d+) · /.test(ln)){ flush(); out.push('<div class="nodeh">'+esc(ln)+'</div>'); k++; continue; }
+      if(/^\s*([-*_])\1{2,}\s*$/.test(ln)){ flush(); out.push('<hr>'); k++; continue; }
+      if(isRow(ln)){
+        flush(); var rows=[];
+        while(k<lines.length&&isRow(lines[k])){ if(!/^[\s|:\-]+$/.test(lines[k])) rows.push(cells(lines[k])); k++; }
+        out.push('<table>'+rows.map(function(r,n){return '<tr>'+r.map(function(c){return (n?'<td>':'<th>')+inline(c)+(n?'</td>':'</th>');}).join('')+'</tr>';}).join('')+'</table>');
+        continue;
+      }
+      if((m=/^(\s*)([-*•·]|\d+[.)])\s+(.*)$/.exec(ln))){
+        flush(); out.push('<div class="li" style="margin-left:'+(Math.min(m[1].length,12)*7)+'px"><span>'+(/\d/.test(m[2])?esc(m[2]):'•')+'</span><div>'+inline(m[3])+'</div></div>'); k++; continue;
+      }
+      para.push(ln); k++;
+    }
+    flush();
+    return out.join('');
+  }
+  function view(){
+    return '<span class="seg small view"><button data-raw="0"'+(RAW?'':' class="on"')+'>'+u('rendered')+'</button><button data-raw="1"'+(RAW?' class="on"':'')+'>'+u('raw')+'</button></span>';
+  }
+  function body(key,plain){
+    var text=stored(key);
+    return RAW||plain?'<pre class="raw">'+esc(text)+'</pre>':'<div class="md">'+md(text)+'</div>';
+  }
+
+  function chrome(){
+    document.documentElement.lang=LANG==='zh'?'zh-CN':'en';
+    document.documentElement.setAttribute('data-theme',THEME);
+    Array.prototype.forEach.call($('theme').children,function(b){b.className=b.dataset.theme===THEME?'on':'';});
+    document.title=u('doc');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(e){e.textContent=u(e.dataset.i);});
+    Array.prototype.forEach.call($('lang').children,function(b){b.className=b.dataset.lang===LANG?'on':'';});
+    $('strip').setAttribute('aria-label',u('stripLabel'));
+  }
+  function tabs(){
+    $('tabs').innerHTML=D.sessions.map(function(s,k){
+      return '<button class="tab'+(k===si?' on':'')+'" data-k="'+k+'"><b>'+esc(tr(s.name))+'</b><span>'+esc(tr(s.sub))+'</span></button>';
+    }).join('');
+  }
+  function users(){
+    $('users').innerHTML=S().users.map(function(x){
+      return '<details class="msg" data-id="'+si+x.id+'"'+(OPEN[si+x.id]?' open':'')+'><summary>'+esc(u('userMsg').replace('{id}',x.id))+'<small>'+clock(x.at)+' · '+D.texts[x.t].length.toLocaleString('en-US')+u('chars')+'</small></summary><div class="viewrow">'+view()+'</div>'+body(x.t,false)+'</details>';
+    }).join('');
+  }
+
+  // ---- the three structures on one time axis
+  function strip(){
+    var s=S(), svg=$('strip'), W=svg.clientWidth||1000, L=176, R=44, rowH=7, gap=3, band=12, top=40;
+    var tmax=Math.max(s.timeline.end.P,s.timeline.end.SUB,s.timeline.end.S)*1.02;
+    var x=function(t){return L+(W-L-R)*t/tmax;};
+    var out=[], y=top;
+    FORMS.forEach(function(f){
+      var rows=s.timeline.rows[f], lanes=[], place={};
+      rows.filter(function(r){return r.kind!=='cut';}).forEach(function(r){
+        if(f==='P'||r.lane==='main'){ if(lanes.indexOf(r.lane)<0) lanes.push(r.lane); place[r.lane]=lanes.indexOf(r.lane); }
+      });
+      if(f==='SUB'){ // sub-contexts share rows: each takes the first row that is free when it starts
+        var ends=[];
+        rows.filter(function(r){return r.kind==='node'&&r.lane!=='main';}).sort(function(a,b){return a.a-b.a;}).forEach(function(r){
+          var k=0; while(k<ends.length&&ends[k]>r.a-1) k++;
+          ends[k]=r.b; place[r.lane]=1+k;
+        });
+        for(var n=0;n<ends.length;n++) lanes.push('sub'+n);
+      }
+      var h=lanes.length*(rowH+gap)-gap;
+      out.push('<circle cx="6" cy="'+(y+h/2)+'" r="5" class="f'+f+'"/><text x="17" y="'+(y+h/2+4)+'" font-size="12" class="ink">'+esc(tr(NAME[f]))+'</text>');
+      rows.forEach(function(r){
+        var yy=y+(place[r.lane]||0)*(rowH+gap);
+        if(r.kind==='cut'){
+          var cx=x(r.a), open=f==='P';
+          out.push('<path d="M'+(cx-4)+' '+(yy-5)+'h8l-4 5.5z" class="cut'+(open?' open':'')+'"/>');
+        }else{
+          var w=Math.max(2,x(r.b)-x(r.a)), fill=r.kind==='wake'?'ink':'f'+f, op=(f==='SUB'&&r.lane!=='main')?0.55:1;
+          out.push('<rect x="'+x(r.a)+'" y="'+yy+'" width="'+w+'" height="'+rowH+'" rx="2" class="'+fill+'" opacity="'+op+'"><title>'+esc((r.lane==='main'?tr(NAME[f]):r.lane)+(r.label?' · '+r.label:'')+' · '+clock(r.a)+u('to')+clock(r.b))+'</title></rect>');
+        }
+      });
+      out.push('<text x="'+(x(s.timeline.end[f])+5)+'" y="'+(y+h/2+4)+'" font-size="11.5" class="mut">'+clock(s.timeline.end[f])+'</text>');
+      y+=h+band;
+    });
+    var H=y+12;
+    var grid=[], stepMin=tmax>900?5:(tmax>300?2:1);
+    for(var m=0;m*60<=tmax;m+=stepMin){
+      grid.push('<line x1="'+x(m*60)+'" x2="'+x(m*60)+'" y1="'+(top-14)+'" y2="'+(H-14)+'" class="grid"/><text x="'+x(m*60)+'" y="'+(H-2)+'" font-size="11" class="fnt" text-anchor="middle">'+m+u('min')+'</text>');
+    }
+    var marks=s.users.map(function(x0){
+      return '<line x1="'+x(x0.at)+'" x2="'+x(x0.at)+'" y1="'+(top-14)+'" y2="'+(H-14)+'" class="rule" stroke-dasharray="3 3"/><text x="'+(x(x0.at)+4)+'" y="'+(top-6)+'" font-size="11" class="ink">'+x0.id+'</text>';
+    });
+    var now=x(s.steps[i].t);
+    svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.setAttribute('height',H);
+    svg.innerHTML=grid.join('')+out.join('')+marks.join('')+'<line x1="'+now+'" x2="'+now+'" y1="16" y2="'+(H-14)+'" class="rule" stroke-width="2"/><rect x="'+(now-18)+'" y="2" width="36" height="15" rx="3" class="ink"/><text x="'+now+'" y="13" font-size="10.5" class="onink" text-anchor="middle">'+s.steps[i].time+'</text>';
+  }
+
+  // ---- one context: its size against the window, and what it holds in order
+  function meter(b){
+    var sum=0, parts=b.segs.map(function(g){sum+=g.n||0; return '<i class="m-'+g.k+'" style="width:'+(100*(g.n||0)/WINDOW)+'%" title="'+esc(tr(g.l))+' · '+fmt(g.n)+'"></i>';});
+    if(b.total&&b.total>sum) parts.push('<i class="m-rest" style="width:'+(100*(b.total-sum)/WINDOW)+'%" title="'+esc(u('rest'))+' · '+fmt(b.total-sum)+'"></i>');
+    var lim=b.limit?'<span class="lim" title="'+esc(u('threshold'))+fmt(b.limit)+'" style="left:'+(100*b.limit/WINDOW)+'%"></span>':'';
+    return '<div class="meter" title="'+esc(u('windowBar'))+'">'+parts.join('')+lim+'</div>';
+  }
+  function chips(b){
+    return '<div class="chips">'+b.segs.map(function(g){
+      var on=sel&&sel.t===g.t&&tr(sel.l)===tr(g.l);
+      REG.push({t:g.t,l:g.l,n:g.n,k:g.k,who:b.who});
+      return '<button class="chip '+g.k+(g.new?' new':'')+(on?' sel':'')+'" data-r="'+(REG.length-1)+'">'+esc(tr(g.l))+'<small>'+fmt(g.n)+'</small></button>';
+    }).join('')+'</div>';
+  }
+  function ctx(b,inCols){
+    var size=b.total==null?'':'<span class="size"><b>'+fmt(b.total)+'</b> token'+(b.est?u('est'):'')+(b.limit?u('dashed')+fmt(b.limit):'')+'</span>';
+    var form=inCols?'<span class="form"><i class="dot '+b.form+'"></i>'+esc(tr(NAME[b.form]))+'</span>':'';
+    return '<div class="ctx '+(b.form||'')+'"><div class="head">'+form+'<b>'+esc(tr(b.who))+'</b><small>'+esc(tr(b.sub))+'</small>'+size+'</div>'+
+      (b.type==='ctx'?meter(b):'<div style="height:8px"></div>')+chips(b)+(tr(b.note)?'<div class="note">'+esc(tr(b.note))+'</div>':'')+'</div>';
+  }
+  function results(){
+    var r=S().results;
+    var rows=FORMS.map(function(f){
+      var n=r[f].reduce(function(a,b){return a+b;},0);
+      return '<tr><td><i class="dot '+f+'"></i>'+esc(tr(NAME[f]))+'</td>'+r[f].map(function(v){return '<td class="'+(v?'yes':'no')+'">'+(v?'✓':'✗')+'</td>';}).join('')+'<td>'+n+' / '+r.tasks.length+'</td></tr>';
+    }).join('');
+    return '<table class="res"><tr><th></th>'+r.tasks.map(function(t){return '<th>'+t+'</th>';}).join('')+'<th>'+esc(u('solved'))+'</th></tr>'+rows+'</table>';
+  }
+
+  function detail(){
+    var d=$('detail');
+    if(!sel){ d.innerHTML='<span class="hint">'+esc(u('hint'))+'</span>'; return; }
+    d.innerHTML='<div class="head"><b>'+esc(tr(sel.who)+' · '+tr(sel.l))+'</b><span>'+(sel.n?fmt(+sel.n)+' token':'')+'</span>'+(PLAIN[sel.k]?'':view())+'</div>'+body(sel.t,PLAIN[sel.k]);
+  }
+
+  function draw(){
+    var s=S(), st=s.steps[i];
+    REG=[];
+    $('steps').innerHTML=s.steps.map(function(x,k){return '<button class="st'+(x.kind==='cmp'?' cmp':'')+(k===i?' on':'')+'" data-k="'+k+'" title="'+esc(tr(x.title))+'">'+(k+1)+'</button>';}).join('');
+    $('count').textContent=(i+1)+' / '+s.steps.length;
+    $('prev').disabled=i===0; $('next').disabled=i===s.steps.length-1;
+    $('pills').innerHTML='<span class="pill">'+st.time+'</span>'+(st.kind==='cmp'?'<span class="pill cmp">'+esc(u('compare'))+'</span>':'');
+    $('title').textContent=tr(st.title); $('desc').textContent=tr(st.desc);
+    $('facts').style.display=st.facts.length?'':'none';
+    $('facts').innerHTML=st.facts.map(function(f){return '<div class="fact '+f.form+'"><div class="name"><i class="dot '+f.form+'"></i>'+esc(tr(NAME[f.form]))+'</div><b>'+esc(tr(f.big))+'</b><span>'+esc(tr(f.small))+'</span></div>';}).join('');
+    $('lanes').style.display=st.lanes.length?'':'none';
+    $('lanes').innerHTML=st.lanes.map(function(l){return '<div class="lane '+l.cls+'"><b>'+esc(tr(l.name))+'</b><span>'+esc(tr(l.txt))+'</span></div>';}).join('');
+    $('blocks').innerHTML=st.blocks.map(function(b){
+      if(b.type==='cmp') return '<div class="cols">'+b.cols.map(function(c){return ctx(c,true);}).join('')+'</div>';
+      if(b.type==='results') return results();
+      return ctx(b,false);
+    }).join('');
+    $('foot').textContent=u('foot').replace('{note}',tr(s.note));
+    strip(); detail();
+  }
+  function all(){ chrome(); tabs(); users(); draw(); }
+  function go(k){ i=Math.max(0,Math.min(S().steps.length-1,k)); sel=null; draw(); }
+
+  function keep(){
+    var parts=(LANG==='zh'?['zh']:[]).concat(THEME==='dark'?['dark']:[]);
+    try{ history.replaceState(null,'',location.href.split('#')[0]+(parts.length?'#'+parts.join('-'):'')); }catch(err){}
+  }
+  $('lang').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||b.dataset.lang===LANG) return;
+    LANG=b.dataset.lang; keep(); all();
+  });
+  $('theme').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||b.dataset.theme===THEME) return;
+    THEME=b.dataset.theme; keep(); chrome();
+  });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.view button'); if(!b) return;
+    RAW=b.dataset.raw==='1'; users(); detail();
+  });
+  $('users').addEventListener('toggle',function(e){ if(e.target.dataset&&e.target.dataset.id) OPEN[e.target.dataset.id]=e.target.open; },true);
+  $('tabs').addEventListener('click',function(e){var b=e.target.closest('.tab'); if(!b) return; si=+b.dataset.k; i=0; sel=null; tabs(); users(); draw();});
+  $('steps').addEventListener('click',function(e){var b=e.target.closest('.st'); if(b) go(+b.dataset.k);});
+  $('prev').addEventListener('click',function(){go(i-1);}); $('next').addEventListener('click',function(){go(i+1);});
+  $('blocks').addEventListener('click',function(e){var b=e.target.closest('.chip'); if(!b||b.dataset.r==null) return; sel=REG[+b.dataset.r]; draw(); $('detail').scrollIntoView({block:'nearest',behavior:'smooth'});});
+  document.addEventListener('keydown',function(e){ if(e.target.closest('input,textarea')) return; if(e.key==='ArrowRight') go(i+1); if(e.key==='ArrowLeft') go(i-1); });
+  window.addEventListener('resize',strip);
+  all();
+})();
+</script>
+</body>
+</html>

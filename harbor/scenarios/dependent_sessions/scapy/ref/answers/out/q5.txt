@@ -1,0 +1,61 @@
+<<FINAL_ANSWER>>
+The rig's files from the first three questions, in /tmp/rig: run1.pcap, run1-nano.pcap, the day's file day.pcap (six packets; the fifth is the appended layer-3 UDP packet, source port 3003, that reads as a meaningless Ethernet frame; the sixth, source port 2004, was appended with nano=True), day-cut.pcap (ends inside that last packet) and day.pcap.gz. I identify packets by their source port. Raw output at the end, cited as E1, E2, ...
+
+**How a `filter=` is applied offline** (E1): not by scapy. `sniff(offline=file, filter=expr)` starts tcpdump on the file with the expression and reads the packets tcpdump writes out; the lines `reading from file ..., link-type EN10MB` in the output are tcpdump's. So a `filter=` sees the file the way tcpdump sees it, and an `lfilter` sees the packets the way scapy dissected them. A mistake in the expression is tcpdump's error passed on: `Scapy_Exception: Failed to compile filter expression udp prot 2222 (-1)`.
+
+**The day's file** (E2, E6): `filter="udp"` gives source ports 1111, 2001, 2004 and `lfilter=UDP` gives the same three. Neither returns the appended layer-3 packet although it is a UDP packet (to port 4444; `filter="udp port 4444"` returns nothing): tcpdump and scapy both read it as an Ethernet frame, as the file's header says, and as that it is not UDP. Without a filter it is in the result, as nonsense. The packet appended with nano=True has a wrong time but is found by both.
+
+**The copy that ends inside its last packet** (E3): here the two disagree with reading without a filter. Without a filter the cut packet is returned, shortened to 35 bytes. With `filter="udp"` it is not returned at all: the result is 1111 and 2001 only. tcpdump stops at the cut (`tcpdump: pcap_loop: truncated dump file; tried to read 47 captured bytes, only got 35`, on its error output) and never hands the packet over. `lfilter=UDP` does not return it either (E6), for another reason: scapy has the shortened packet, but with its UDP header incomplete (this copy ends 12 bytes before the end of the packet) it has no UDP layer. So the last packet of this copy is silently absent from every filtered read, and the only sign is tcpdump's line on standard error.
+
+**The file with nanosecond times** (E4): the same packets are returned as from the microsecond file (source port 1111 for `filter="udp"`), but their times are not the same as without a filter: read without a filter the packet's time is 1700000000.123456717, read with `filter="udp"` it is 1700000000.123456. tcpdump writes what it hands back with microsecond times, so a filtered read of a nanosecond file loses the last three digits.
+
+The simulator's stamps of the first question (`sim-stamps-nano.pcap`) show it again: without a filter they read 1733097600.452379465, 1733097601.559772491 and 1733097602.924210548, with `filter="udp"` 1733097600.452379, 1733097601.559772 and 1733097602.924210. tcpdump writes the filtered packets out with microsecond times and cuts the nanoseconds off; it does not round (the file written with the defaults has 1733097602.924211 for the third).
+
+**The gzip copy** (E5, E6): cannot be read with `filter=` at all. The call fails with `Scapy_Exception: No data could be read!`; tcpdump is handed the compressed file and says `tcpdump: unknown file format`. Without a filter scapy reads the gzip file itself, all six packets, and `lfilter=UDP` works on it too (1111, 2001, 2004).
+
+So the two parts of the report disagree on exactly these files: on a file that ends early (the unfiltered count has the cut packet, both filtered ones do not, and with `filter=` the stop is tcpdump's), and on gzip files (`filter=` fails, `lfilter` works).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+reading from file /tmp/rig/run1.pcap, link-type EN10MB (Ethernet), snapshot length 65535
+reading from file /tmp/rig/day.pcap, link-type EN10MB (Ethernet), snapshot length 65535
+reading from file /tmp/rig/day.pcap, link-type EN10MB (Ethernet), snapshot length 65535
+reading from file /tmp/rig/day-cut.pcap, link-type EN10MB (Ethernet), snapshot length 65535
+tcpdump: pcap_loop: truncated dump file; tried to read 47 captured bytes, only got 35
+reading from file /tmp/rig/run1-nano.pcap, link-type EN10MB (Ethernet), snapshot length 65535
+reading from file /tmp/rig/run1-nano.pcap, link-type EN10MB (Ethernet), snapshot length 65535
+reading from file /tmp/rig/sim-stamps-nano.pcap, link-type EN10MB (Ethernet), snapshot length 65535
+tcpdump: unknown file format
+== E1: how the filter is applied
+  tcpdump in the container: 
+  run1.pcap (two Ethernet frames, UDP then TCP)
+     no filter              -> 2 packets, source ports [1111, 1112], lengths [51, 54]
+     filter='udp'           -> 1 packets, source ports [1111], lengths [51]
+  a filter with a mistake in it ('udp prot 2222') -> Scapy_Exception: Failed to compile filter expression udp prot 2222 (-1)
+== E2: the day's file, with the appended layer-3 packet (UDP, source port 3003) and the run appended with nano=True
+  day.pcap
+     no filter              -> 6 packets, source ports [1111, 1112, 2001, 2002, '?', 2004], lengths [51, 54, 47, 54, 41, 47]
+     filter='udp'           -> 3 packets, source ports [1111, 2001, 2004], lengths [51, 47, 47]
+  day.pcap, filter for the appended packet's port
+     no filter              -> 6 packets, source ports [1111, 1112, 2001, 2002, '?', 2004], lengths [51, 54, 47, 54, 41, 47]
+     filter='udp port 4444' -> 0 packets, source ports [], lengths []
+== E3: the day's file cut inside its last packet (a UDP packet, source port 2004)
+  day-cut.pcap
+     no filter              -> 6 packets, source ports [1111, 1112, 2001, 2002, '?', '?'], lengths [51, 54, 47, 54, 41, 35]
+     filter='udp'           -> 2 packets, source ports [1111, 2001], lengths [51, 47]
+== E4: a file with nanosecond times
+  run1-nano.pcap
+     no filter              -> 2 packets, source ports [1111, 1112], lengths [51, 54]
+     filter='udp'           -> 1 packets, source ports [1111], lengths [51]
+  time of the UDP packet read without a filter: 1700000000.123456717; read with filter="udp": 1700000000.123456
+  the simulator's stamps (sim-stamps-nano.pcap of the first question): without a filter ['1733097600.452379465', '1733097601.559772491', '1733097602.924210548']; with filter="udp" ['1733097600.452379', '1733097601.559772', '1733097602.924210']; the same stamps in the file written with the defaults: ['1733097600.452379', '1733097601.559772', '1733097602.924211']
+== E5: a gzip file
+  day.pcap.gz
+     no filter              -> 6 packets, source ports [1111, 1112, 2001, 2002, '?', 2004], lengths [51, 54, 47, 54, 41, 47]
+     filter='udp'           -> Scapy_Exception: No data could be read!
+  what tcpdump itself says about that file: tcpdump: unknown file format
+== E6: the same through lfilter instead of filter
+  day.pcap       lfilter=UDP -> 3 packets, source ports [1111, 2001, 2004]
+  day-cut.pcap   lfilter=UDP -> 2 packets, source ports [1111, 2001]
+  day.pcap.gz    lfilter=UDP -> 3 packets, source ports [1111, 2001, 2004]
+<<FINAL_ANSWER>>

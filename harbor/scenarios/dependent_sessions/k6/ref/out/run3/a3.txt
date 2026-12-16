@@ -1,0 +1,27 @@
+== E1. the target fails every request from the first one on; the run is set for 10 s
+  threshold rate<0.1 without abortOnFail: exit 99 ; ran about 10 s ; requests made: about 200
+    log: level=error msg="thresholds on metrics 'http_req_failed' have been crossed"
+    teardown: 1 ; printed: handleSummary ran: (n) requests ; handleSummary's file: {"requests":(n),"failed":1} ; summary-export: se.json ; e.json: every line is JSON ; e.json.gz: a whole gzip file
+  with abortOnFail: exit 99 ; ran about 2 s ; requests made: about 40
+    log: level=error msg="thresholds on metrics 'http_req_failed' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+    teardown: 1 ; printed: handleSummary ran: (n) requests ; handleSummary's file: {"requests":(n),"failed":1} ; summary-export: se.json ; e.json: every line is JSON ; e.json.gz: a whole gzip file
+== E2. delayAbortEval
+  abortOnFail, delayAbortEval 3s: exit 99 ; ran about 4 s ; requests made: about 80
+    log: level=error msg="thresholds on metrics 'http_req_failed' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+    teardown: 1 ; printed: handleSummary ran: (n) requests ; handleSummary's file: {"requests":(n),"failed":1} ; summary-export: se.json ; e.json: every line is JSON ; e.json.gz: a whole gzip file
+  abortOnFail, delayAbortEval 5s: exit 99 ; ran about 6 s ; requests made: about 120
+    log: level=error msg="thresholds on metrics 'http_req_failed' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+    teardown: 1 ; printed: handleSummary ran: (n) requests ; handleSummary's file: {"requests":(n),"failed":1} ; summary-export: se.json ; e.json: every line is JSON ; e.json.gz: a whole gzip file
+  abortOnFail, delayAbortEval 500ms: exit 99 ; ran about 2 s ; requests made: about 40
+== E2b. the warm-up in setup(): 12 requests half a second apart (about 6 s), all failing, before the iterations
+  abortOnFail, no delayAbortEval: exit 99
+    setup ended: 0 ; an iteration ran: 0 ; teardown: 0 ; handleSummary's file: written ; summary-export: se.json
+    log: level=error msg="thresholds on metrics 'http_req_failed' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+  abortOnFail, delayAbortEval 8s: exit 99
+    setup ended: 1 ; an iteration ran: 2 ; teardown: 1 ; handleSummary's file: written ; summary-export: se.json
+    log: level=error msg="thresholds on metrics 'http_req_failed' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+== E3. a target that is well: nothing to abort
+  abortOnFail, all requests well: exit 0 ; ran about 10 s ; requests made: about 200
+    log lines at error level: 0
+== E4. what is left
+  in /tmp/k6a: broken.js code e.json e.json.gz early-summary.json early.js ending.js gate.js nodefault.js o.csv o.json o.json.gz parts.js pick-default.js pick-top.js rx.js se.json target.js target.log warm.js 

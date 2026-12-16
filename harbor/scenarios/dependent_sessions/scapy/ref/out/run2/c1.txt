@@ -1,0 +1,29 @@
+== E1: the layer as given: a message with three records is built
+  bytes: beef0300180105616c70686102026265030667616d6d6121 (24 bytes)
+  magic beef, count byte 3, total 24; first record: kind 1, len byte 5
+== E2: the layer as given: the same bytes read back
+  count field 3, records in the list: 1
+     kind 1 len 5 data b'alpha' layers Rec/Raw payload b'\x02\x02be\x03\x06gamma!'
+  layers of the message: Msg
+  built again from the dissected object, the same bytes: True
+== E3: with extract_padding added to Rec (the only change), the same bytes read back
+  count field 3, records in the list: 3
+     kind 1 len 5 data b'alpha' layers Rec
+     kind 2 len 2 data b'be' layers Rec
+     kind 3 len 6 data b'gamma!' layers Rec
+  the change, added to class Rec:
+
+    def extract_padding(self, s):
+        return b"", s
+== E3b: the fuzzer: bytes(fuzz(Msg(recs=[Rec(), Rec(), Rec()]))) with random.seed(1) to random.seed(20), the corrected layer
+  built: 0 of 20
+    20 x ValueError: While dissecting field 'recs': While dissecting field 'len': Incorrect type of value for field len: struct.err
+== E4: bytes after the last record
+  3 records, then layers Msg/Raw; the rest is b'TRAILER'
+== E5: inside a UDP datagram
+  UDP()/Msg(...), no ports given:    sport 53, dport 7700; read back as Ether/IP/UDP/DNS
+  UDP(sport=40000)/Msg(...):         sport 40000, dport 7700; read back as Ether/IP/UDP/Msg
+  UDP(sport=40000, dport=7700)/Msg(...): sport 40000, dport 7700; read back as Ether/IP/UDP/Msg
+  the bindings scapy tries for a UDP payload, in order: [('DNS', {'dport': 5353}), ('DNS', {'sport': 5353}), ('DNS', {'dport': 53}), ('DNS', {'sport': 53}), ('Msg', {'dport': 7700}), ('Msg', {'dport': 7700})]
+  a datagram from the service's port to port 40000 (the reply direction) read back as Ether/IP/UDP/Raw
+  /tmp/proto/sample.pcap written: a request from port 40000 to the service's port and the reply to it

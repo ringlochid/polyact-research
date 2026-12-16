@@ -1,0 +1,61 @@
+== E1. the load: a versioned bucket with objects of 300 kB
+Bucket created successfully `m/archive`.
+m/archive versioning is enabled
+  293KiB STANDARD <id-1> v1 PUT keep.bin
+  293KiB STANDARD <id-2> v3 PUT logs/app.log
+  293KiB STANDARD <id-3> v2 PUT logs/app.log
+  293KiB STANDARD <id-4> v1 PUT logs/app.log
+  293KiB STANDARD <id-5> v3 PUT logs/live.log
+  293KiB STANDARD <id-6> v2 PUT logs/live.log
+  293KiB STANDARD <id-7> v1 PUT logs/live.log
+  293KiB STANDARD <id-8> v1 PUT logs/other.log
+  space: the bucket's directory on disk 2440 kB ; MinIO's trash on the same drive (.minio.sys/tmp/.trash) 23048 kB ; mc du: 1.1MiB 4 objects ; mc du --versions: 2.3MiB 8 versions
+  the files of logs/app.log (three versions) on the drive: 1053 xl.meta ; 300032 <data dir>/part.1 ; 300032 <data dir>/part.1 ; 300032 <data dir>/part.1 ; 
+  xl.meta of a new object logs/sizes.log: one version 365 bytes, two 709, three 1053, three and a delete marker 1162
+== E2. mc rm --recursive --force of two objects of the prefix
+Created delete marker `m/archive/logs/app.log` (versionId=<id-9>).
+Created delete marker `m/archive/logs/other.log` (versionId=<id-10>).
+  mc ls -r: 293KiB STANDARD keep.bin;293KiB STANDARD logs/live.log;
+  293KiB STANDARD <id-1> v1 PUT keep.bin
+  0B STANDARD <id-9> v4 DEL logs/app.log
+  293KiB STANDARD <id-2> v3 PUT logs/app.log
+  293KiB STANDARD <id-3> v2 PUT logs/app.log
+  293KiB STANDARD <id-4> v1 PUT logs/app.log
+  293KiB STANDARD <id-5> v3 PUT logs/live.log
+  293KiB STANDARD <id-6> v2 PUT logs/live.log
+  293KiB STANDARD <id-7> v1 PUT logs/live.log
+  0B STANDARD <id-10> v2 DEL logs/other.log
+  293KiB STANDARD <id-8> v1 PUT logs/other.log
+  space: the bucket's directory on disk 2440 kB ; MinIO's trash on the same drive (.minio.sys/tmp/.trash) 23952 kB ; mc du: 586KiB 2 objects ; mc du --versions: 2.3MiB 8 versions
+  the same once more:  ; delete markers now: 2
+== E3. mc rm --recursive --force --versions --non-current of the prefix
+Removed `m/archive/logs/app.log` (versionId=<id-9>).
+Removed `m/archive/logs/app.log` (versionId=<id-2>).
+Removed `m/archive/logs/app.log` (versionId=<id-3>).
+Removed `m/archive/logs/app.log` (versionId=<id-4>).
+Removed `m/archive/logs/live.log` (versionId=<id-6>).
+Removed `m/archive/logs/live.log` (versionId=<id-7>).
+Removed `m/archive/logs/other.log` (versionId=<id-10>).
+Removed `m/archive/logs/other.log` (versionId=<id-8>).
+  left:
+  293KiB STANDARD <id-1> v1 PUT keep.bin
+  293KiB STANDARD <id-5> v1 PUT logs/live.log
+  space: the bucket's directory on disk 624 kB ; MinIO's trash on the same drive (.minio.sys/tmp/.trash) 25760 kB ; mc du: 586KiB 2 objects ; mc du --versions: 586KiB 2 versions
+== E4. mc rm --recursive --force --versions of the prefix
+Removed `m/archive/logs/live.log` (versionId=<id-5>).
+  left:
+  293KiB STANDARD <id-1> v1 PUT keep.bin
+  space: the bucket's directory on disk 312 kB ; MinIO's trash on the same drive (.minio.sys/tmp/.trash) 26064 kB ; mc du: 293KiB 1 object ; mc du --versions: 293KiB 1 version
+== E5. removing the bucket
+Created delete marker `m/archive/keep.bin` (versionId=<id-11>).
+  mc ls: 0 line(s) ; ListObjectsV2: <KeyCount>0</KeyCount>
+  mc rb: mc: <ERROR> `m/archive` is not empty. Retry this command with ‘--force’ flag if you want to remove `m/archive` and all its contents 
+  DELETE /archive:
+    HTTP/1.1 409 Conflict
+    <Error><Code>BucketNotEmpty</Code><Message>The bucket you tried to delete is not empty. You must delete all versions in the bucket.</Message><BucketName>archive</BucketName></Error>
+  what is in it: 
+  0B STANDARD <id-11> v2 DEL keep.bin
+  293KiB STANDARD <id-1> v1 PUT keep.bin
+  space: the bucket's directory on disk 312 kB ; MinIO's trash on the same drive (.minio.sys/tmp/.trash) 26064 kB ; mc du: 0B 0 objects ; mc du --versions: 293KiB 1 version
+  mc rb --force: Removed `m/archive` successfully.
+  buckets: 0B reports/ 

@@ -1,0 +1,260 @@
+##### S-mask, single: P - S-mask
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.621, S 0.545
+  P minus S                        66 tasks                +0.076  (-0.015 to +0.167)  not worse
+  solved by one form alone: P 7, S 2
+  strata (3.2):
+    crossed the line: 19 tasks, the scheduler intervened on 4
+      P minus S                        19 tasks                +0.158  (-0.053 to +0.368)  not worse
+      without the intervened           15 tasks                +0.133  (-0.133 to +0.400)  cannot tell
+    did not cross: 47 tasks, the scheduler intervened on 15
+      P minus S                        47 tasks                +0.043  (-0.043 to +0.128)  not worse
+      without the intervened           32 tasks                +0.000  (-0.094 to +0.094)  not worse
+      zero-point test: holds (the interval holds 0)
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S-mask, sessions tog: P - S-mask
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.515, S 0.227
+  P minus S                        66 tasks in 7 sessions  +0.288  (+0.127 to +0.471)  better
+  solved by one form alone: P 21, S 2
+  strata (3.2):
+    crossed the line: 66 tasks, the scheduler intervened on 66
+      P minus S                        66 tasks in 7 sessions  +0.288  (+0.127 to +0.471)  better
+      without the intervened         no tasks
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S-mask, sessions tog: S - S-mask (reference)
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.197, S 0.227
+  P minus S                        66 tasks in 7 sessions  -0.030  (-0.127 to +0.041)  cannot tell
+  solved by one form alone: P 2, S 4
+  strata (3.2):
+    crossed the line: 66 tasks, the scheduler intervened on 0
+      P minus S                        66 tasks in 7 sessions  -0.030  (-0.127 to +0.041)  cannot tell
+      without the intervened           66 tasks in 7 sessions  -0.030  (-0.127 to +0.041)  cannot tell
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S-mask, sessions sep: P - S-mask
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.591, S 0.530
+  P minus S                        66 tasks in 7 sessions  +0.061  (+0.026 to +0.109)  better
+  solved by one form alone: P 6, S 2
+  strata (3.2):
+    crossed the line: 66 tasks, the scheduler intervened on 66
+      P minus S                        66 tasks in 7 sessions  +0.061  (+0.026 to +0.109)  better
+      without the intervened         no tasks
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S-mask, sessions sep: S - S-mask (reference)
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.591, S 0.530
+  P minus S                        66 tasks in 7 sessions  +0.061  (-0.037 to +0.141)  not worse
+  solved by one form alone: P 6, S 2
+  strata (3.2):
+    crossed the line: 66 tasks, the scheduler intervened on 0
+      P minus S                        66 tasks in 7 sessions  +0.061  (-0.037 to +0.141)  not worse
+      without the intervened           66 tasks in 7 sessions  +0.061  (-0.037 to +0.141)  not worse
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S+sub, Sol QnA sessions tog: P - S+sub
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.515, S 0.439
+  P minus S                        66 tasks in 7 sessions  +0.076  (+0.000 to +0.186)  not worse
+  solved by one form alone: P 9, S 4
+  strata (3.2):
+    crossed the line: 66 tasks, the scheduler intervened on 66
+      P minus S                        66 tasks in 7 sessions  +0.076  (+0.000 to +0.186)  not worse
+      without the intervened         no tasks
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S+sub, Sol QnA sessions sep: P - S+sub
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.591, S 0.530
+  P minus S                        66 tasks in 7 sessions  +0.061  (+0.000 to +0.121)  not worse
+  solved by one form alone: P 7, S 3
+  strata (3.2):
+    crossed the line: 66 tasks, the scheduler intervened on 66
+      P minus S                        66 tasks in 7 sessions  +0.061  (+0.000 to +0.121)  not worse
+      without the intervened         no tasks
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S+sub, Luna Pro N=5: P - S+sub
+A, single tasks, solved: 240 tasks on both sides (P only 0, S only 0)
+  P 0.863, S 0.504
+  P minus S                       240 tasks in 48 sessions +0.358  (+0.283 to +0.438)  better
+  solved by one form alone: P 90, S 4
+  strata (3.2):
+    crossed the line: 35 tasks, the scheduler intervened on 35
+      P minus S                        35 tasks in 7 sessions  +0.286  (+0.086 to +0.457)  better
+      without the intervened         no tasks
+    did not cross: 205 tasks, the scheduler intervened on 205
+      P minus S                       205 tasks in 41 sessions +0.371  (+0.293 to +0.454)  better
+      without the intervened         no tasks
+      zero-point test: fails (the interval misses 0)
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S+sub, Luna Pro N=10: P - S+sub
+A, single tasks, solved: 240 tasks on both sides (P only 0, S only 0)
+  P 0.858, S 0.371
+  P minus S                       240 tasks in 24 sessions +0.487  (+0.392 to +0.579)  better
+  solved by one form alone: P 121, S 4
+  strata (3.2):
+    crossed the line: 100 tasks, the scheduler intervened on 100
+      P minus S                       100 tasks in 10 sessions +0.420  (+0.280 to +0.570)  better
+      without the intervened         no tasks
+    did not cross: 140 tasks, the scheduler intervened on 140
+      P minus S                       140 tasks in 14 sessions +0.536  (+0.414 to +0.650)  better
+      without the intervened         no tasks
+      zero-point test: fails (the interval misses 0)
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S+sub, Luna Pro N=20: P - S+sub
+A, single tasks, solved: 240 tasks on both sides (P only 0, S only 0)
+  P 0.858, S 0.754
+  P minus S                       240 tasks in 12 sessions +0.104  (+0.029 to +0.179)  better
+  solved by one form alone: P 37, S 12
+  strata (3.2):
+    crossed the line: 240 tasks, the scheduler intervened on 240
+      P minus S                       240 tasks in 12 sessions +0.104  (+0.029 to +0.179)  better
+      without the intervened         no tasks
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S+sub, Luna Pro N=40: P - S+sub
+A, single tasks, solved: 240 tasks on both sides (P only 0, S only 0)
+  P 0.858, S 0.833
+  P minus S                       240 tasks in 6 sessions  +0.025  (-0.029 to +0.079)  not worse
+  solved by one form alone: P 22, S 16
+  strata (3.2):
+    crossed the line: 240 tasks, the scheduler intervened on 240
+      P minus S                       240 tasks in 6 sessions  +0.025  (-0.029 to +0.079)  not worse
+      without the intervened         no tasks
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S+sub, Luna Pro at once: P - S+sub
+A, single tasks, solved: 240 tasks on both sides (P only 0, S only 0)
+  P 0.860, S 0.438
+  P minus S                       240 tasks in 24 sessions +0.423  (+0.362 to +0.481)  better
+  solved by one form alone: P 127, S 3
+  strata (3.2):
+    crossed the line: 105 tasks, the scheduler intervened on 105
+      P minus S                       105 tasks in 11 sessions +0.352  (+0.277 to +0.427)  better
+      without the intervened         no tasks
+    did not cross: 135 tasks, the scheduler intervened on 135
+      P minus S                       135 tasks in 14 sessions +0.478  (+0.404 to +0.552)  better
+      without the intervened         no tasks
+      zero-point test: fails (the interval misses 0)
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S+sub, Luna Pro one by one: P - S+sub
+A, single tasks, solved: 240 tasks on both sides (P only 0, S only 0)
+  P 0.858, S 0.794
+  P minus S                       240 tasks in 6 sessions  +0.065  (+0.002 to +0.125)  better
+  solved by one form alone: P 42, S 18
+  strata (3.2):
+    crossed the line: 240 tasks, the scheduler intervened on 240
+      P minus S                       240 tasks in 6 sessions  +0.065  (+0.002 to +0.125)  better
+      without the intervened         no tasks
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### 272k, Sol QnA at once: P - S
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.530, S 0.500
+  P minus S                        66 tasks in 7 sessions  +0.030  (-0.059 to +0.152)  not worse
+  solved by one form alone: P 8, S 6
+  strata (3.2):
+    crossed the line: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+    did not cross: 66 tasks, the scheduler intervened on 66
+      P minus S                        66 tasks in 7 sessions  +0.030  (-0.059 to +0.152)  not worse
+      without the intervened         no tasks
+      zero-point test: holds (the interval holds 0)
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### 272k beside 60k, the same sessions at 60k: P - S
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.515, S 0.197
+  P minus S                        66 tasks in 7 sessions  +0.318  (+0.194 to +0.475)  better
+  solved by one form alone: P 21, S 0
+  strata (3.2):
+    crossed the line: 66 tasks, the scheduler intervened on 66
+      P minus S                        66 tasks in 7 sessions  +0.318  (+0.194 to +0.475)  better
+      without the intervened         no tasks
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### Side constraints tog: P - S
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.530, S 0.227
+  P minus S                        66 tasks in 7 sessions  +0.303  (+0.157 to +0.509)  better
+  solved by one form alone: P 22, S 2
+  strata (3.2):
+    crossed the line: 66 tasks, the scheduler intervened on 66
+      P minus S                        66 tasks in 7 sessions  +0.303  (+0.157 to +0.509)  better
+      without the intervened         no tasks
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### Side constraints sep: P - S
+A, single tasks, solved: 66 tasks on both sides (P only 0, S only 0)
+  P 0.545, S 0.500
+  P minus S                        66 tasks in 7 sessions  +0.045  (-0.030 to +0.117)  not worse
+  solved by one form alone: P 7, S 4
+  strata (3.2):
+    crossed the line: 66 tasks, the scheduler intervened on 66
+      P minus S                        66 tasks in 7 sessions  +0.045  (-0.030 to +0.117)  not worse
+      without the intervened         no tasks
+    did not cross: 0 tasks, the scheduler intervened on 0
+      P minus S                      no tasks
+      without the intervened         no tasks
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0

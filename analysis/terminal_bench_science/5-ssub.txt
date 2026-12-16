@@ -1,0 +1,56 @@
+##### S+sub, Science: P - S+sub
+A, single tasks, solved: 59 tasks on both sides (P only 0, S only 0)
+  P 0.305, S 0.390
+  P minus S                        59 tasks                -0.085  (-0.220 to +0.051)  cannot tell
+  solved by one form alone: P 6, S 11
+  strata (3.2):
+    crossed the line: 51 tasks, the scheduler intervened on 35
+      P minus S                        51 tasks                -0.078  (-0.235 to +0.078)  cannot tell
+      without the intervened           16 tasks                +0.062  (-0.188 to +0.312)  cannot tell
+    did not cross: 8 tasks, the scheduler intervened on 5
+      P minus S                         8 tasks                -0.125  (-0.375 to +0.000)  cannot tell
+      without the intervened            3 tasks                -0.333  (-1.000 to +0.000)  cannot tell
+      zero-point test: holds (the interval holds 0)
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### S+sub Science: S+sub -- P
+left:  e-sol-tbs-ssub-r1-c1 e-sol-tbs-ssub-r1-c2 e-sol-tbs-ssub-r1-c4
+right: e-sol-tbs-p-r1-q1 e-sol-tbs-p-r1-q2 e-sol-tbs-p-r1-q3 e-sol-tbs-p-r1-q4
+tasks on both sides: 59 (left only 0, right only 0)
+solved   left      23.0   right      18.0   right / left 0.78
+score    left     23.00   right     18.00   right / left 0.78
+fine     left     23.00   right     18.00   right / left 0.78
+calls    left     10948   right      6879   right / left 0.63
+usd      left    115.76   right     64.15   right / left 0.55
+seconds  left    128982   right     69694   right / left 0.54
+wall     left    288788   right    207484   right / left 0.72
+largest  left     40283   right     40872   right / left 1.01
+tasks where right solved more: 6, where left solved more: 11
+95% intervals, 10000 draws of the tasks:
+  solved   right minus left, per task: -0.085  (-0.220 to +0.051)
+  score    right minus left, per task: -0.085  (-0.220 to +0.051)
+  fine     right minus left, per task: -0.085  (-0.220 to +0.051)
+  calls    right / left: 0.63  (0.53 to 0.74)
+  usd      right / left: 0.55  (0.46 to 0.67)
+  wall     right / left: 0.72  (0.55 to 0.89)
+##### S+sub Science: S -- S+sub
+left:  e-sol-tbs-s-r1-q1 e-sol-tbs-s-r1-q2 e-sol-tbs-s-r1-q3 e-sol-tbs-s-r1-q4
+right: e-sol-tbs-ssub-r1-c1 e-sol-tbs-ssub-r1-c2 e-sol-tbs-ssub-r1-c4
+tasks on both sides: 59 (left only 0, right only 0)
+solved   left      21.0   right      23.0   right / left 1.10
+score    left     21.00   right     23.00   right / left 1.10
+fine     left     21.00   right     23.00   right / left 1.10
+calls    left      4388   right     10948   right / left 2.49
+usd      left     60.82   right    115.76   right / left 1.90
+seconds  left     56602   right    128982   right / left 2.28
+wall     left    180916   right    288788   right / left 1.60
+largest  left     39663   right     40283   right / left 1.02
+tasks where right solved more: 9, where left solved more: 7
+95% intervals, 10000 draws of the tasks:
+  solved   right minus left, per task: +0.034  (-0.102 to +0.169)
+  score    right minus left, per task: +0.034  (-0.102 to +0.169)
+  fine     right minus left, per task: +0.034  (-0.102 to +0.169)
+  calls    right / left: 2.49  (2.04 to 3.00)
+  usd      right / left: 1.90  (1.33 to 2.58)
+  wall     right / left: 1.60  (1.28 to 2.06)

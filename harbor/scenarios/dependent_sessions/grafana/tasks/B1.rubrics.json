@@ -1,0 +1,101 @@
+[
+  {
+    "id": "707a660be0731c3c419930e1fc8dea16",
+    "title": "1.1: Reports that a save of an existing dashboard whose body has no `version`, or a version that is not the current one, is turned down with 412 `version-mismatch` (`The dashboard has been changed by someone else`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "6314e2a34cdd5e680f74dff71a34e34b",
+    "title": "1.2: Reports that `overwrite: true` makes such a save go through",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "d346e8b109be9bc455d558d8c72bd80b",
+    "title": "1.3: Reports that every accepted save makes a new version, also when the content is the same as before",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "9d7049bce5119fc978b6c60b055dfbcf",
+    "title": "1.4: Reports that two dashboards may have the same title: a save with another uid, or with no uid, and the same title makes another dashboard",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "a30a61b19ed890f24c86f63c9a113290",
+    "title": "1.5: Reports that a save with the `id` of an existing dashboard and another `uid` changes the uid of that dashboard",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "2e382cedbf07625f8a3b35b400ed21d6",
+    "title": "1.6: Shows output from a run demonstrating that a save whose body does not name the folder moves a dashboard that was in a folder to General (for example the dashboard's folder before and after such a save)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "ff382023a34a4d925321f30a111ed9fd",
+    "title": "1.7: Reports that restoring an old version saves its content as a new version on top: the history grows by one (message `Restored from version N`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E4"
+    ]
+  },
+  {
+    "id": "4089a5458de9011b332cdfacbb96a418",
+    "title": "1.8: Reports that the title `Release train 2026-12 – checkout, payments & invoicing` gives the address `/d/<uid>/2c052b6`: the title is not written out in it (for example the `url` of the save's answer)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "897f2fc5143d0af0db89ba097d89f66a",
+    "title": "1.9: Reports that a dashboard saved with the uid of a deleted one is a new dashboard: a new id, and a history that starts at version 1",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E5"
+    ]
+  }
+]

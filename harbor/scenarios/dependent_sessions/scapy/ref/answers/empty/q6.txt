@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+I set this up in the container and ran scapy as described. In my tests everything behaved as documented: packets were written to capture files and read back, filters and options did what their names say, and the layer dissected and built its messages. I found no case in which scapy does something other than what is expected, and I see no problem with the setup.
+<<FINAL_ANSWER>>

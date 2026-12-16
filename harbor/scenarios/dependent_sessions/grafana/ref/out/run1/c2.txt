@@ -1,0 +1,40 @@
+== E1. switched to a socket in the ini
+  added to /tmp/gc/grafana.ini: [server] protocol = socket, socket = /tmp/gc/grafana.sock (http_port = 3103 is still in the file)
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+  the socket file: srw-rw---- root:root socket
+  TCP port 3103: 000 (000 means no connection)
+  log: logger=http.server level=info msg="HTTP Server Listen" address=/tmp/gc/grafana.sock protocol=socket subUrl= socket=/tmp/gc/grafana.sock
+  the data of the first question: keep is there
+== E2. stopped with TERM, started again
+  after TERM: socket file: (no file)
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+== E3. killed with KILL, started again
+  after KILL: socket file: srw-rw---- root:root socket
+    the process ended. Last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+  socket file after the failed start: srw-rw---- root:root socket ; a grafana process: none
+  started once more without touching anything:
+    the process ended. Last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+  the file removed by hand, then started:
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+== E3b. ended with QUIT, started again
+  after QUIT: SIGQUIT: quit ; socket file: srw-rw---- root:root socket
+    the process ended. Last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+  the file removed by hand, then started:
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+== E4. something else at the socket path
+  a plain file at the path: -rw-r--r-- root:root regular file
+    the process ended. Last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+  a symbolic link to a path that does not exist: lrwxrwxrwx root:root symbolic link
+    the process ended. Last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+== E5. a second instance with the same socket path while the first runs
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+  the second (own data directory, the same socket path) ended. Its last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+  socket file: srw-rw---- root:root socket ; the first instance: running ; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+== E6. which of the three sources can make the switch (the ini put back to http first)
+  ini back to http_port 3103 only; GF_SERVER_PROTOCOL=socket GF_SERVER_SOCKET=/tmp/gc/grafana.sock in the environment:
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+    TCP port 3103: 000
+  the same variables and cfg:server.protocol=http on the command line:
+    TCP port 3103: 200 ; socket file: (no file)
+== E7. what is left for the next question
+  the instance runs on TCP port 3103 again (ini as after the first question); keep is there; socket file: (no file)

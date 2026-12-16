@@ -1,0 +1,33 @@
+== E1. a plain run with every output
+  --out json=o.json --out csv=o.csv --summary-export=se.json: exit 0
+  files: o.csv o.json se.json 
+  o.json: one JSON object per line; types: 2 kinds: ['Metric', 'Point']
+  a Metric line: {"type": "Metric", "data": {"name": "http_reqs", "type": "counter", "contains": "default", "thresholds": [], "submetrics": null}, "metric": "http_reqs"}
+  a Point line:  {"metric": "http_reqs", "type": "Point", "data": {"time": "(time)", "value": 1, "tags": {"expected_response": "true", "group": "", "method": "GET", "name": "http://127.0.0.1:8302/ok", "proto": "HTTP/1.1", "scenario": "default", "status": "200", "url": "http://127.0.0.1:8302/ok"}}}
+  Point lines of http_reqs: 10 (the run made 10 requests)
+  se.json: keys ['metrics', 'root_group'] ; metrics: 15 ; http_reqs: {'count': 10, 'rate': '(a rate)'} ; checks in root_group: {'is 200': {'passes': 10, 'fails': 0}}
+  o.csv: header: metric_name,timestamp,metric_value,check,error,error_code,expected_response,group,method,name,proto,scenario,service,status,subproto,tls_version,url,e ; rows for http_reqs: 10
+  the summary on standard output begins:  ✓ is 200
+== E2. a name that ends in .gz
+  --out json=o.json.gz --out csv=o.csv.gz: exit 0 ; o.json.gz is a gzip file with 154 lines ; o.csv.gz is a gzip file with 10 http_reqs rows
+== E3. an output that cannot be written
+  --out json=nodir/o.json: exit 255
+    log: level=error msg="open nodir/o.json: no such file or directory"
+    standard output: 3 bytes
+  --summary-export=nodir/se.json: exit 0
+    log: level=error msg="failed to handle the end-of-test summary" error="Could not save some summary information:\n\t- could not open 'nodir/se.json': open nodir/se.json: no such file or directory"
+    summary printed: 1 line(s) with http_reqs
+== E3b. numbers formatted for people in handleSummary()
+  with toLocaleString(): exit 0 ; chat.txt: requests: 20, a month at this rate: 172800 (172.8 thousand)
+  with Intl.NumberFormat as well: exit 0 ; chat.txt: not written ; standard output: 1 line(s) with http_reqs
+    log: level=error msg="ReferenceError: Intl is not defined\n\tat handleSummary (file:///tmp/k6b/fmt.js:7:59(40))\n" hint="script exception"
+== E4. handleSummary()
+  returns text for stdout and a file: exit 0 ; standard output: [text from handleSummary: 5 requests ] ; hs.json: {"keys":["metrics","options","root_group","setup_data","state"]}
+  returns only a file: exit 0 ; standard output: 0 bytes ; hs.json: {"requests":5}
+  returns nothing: exit 0 ; standard output: the built-in summary, with 1 line(s) with http_reqs ; log lines: 0
+  throws: exit 0 ; standard output: 16 lines, with the built-in summary: 1 line(s) with http_reqs
+    log: level=error msg="Error: summary broke\n\tat handleSummary (file:///tmp/k6b/hs.js:6:36(8))\n" hint="script exception"
+  names a file in a directory that does not exist: exit 0 ; standard output: [text from handleSummary ]
+    log: level=error msg="failed to handle the end-of-test summary" error="Could not save some summary information:\n\t- could not open 'nodir/hs.json': open nodir/hs.json: no such file or directory"
+  with --summary-export=se2.json as well: exit 0 ; files: hs.json se2.json 
+  with --no-summary: exit 0 ; standard output: 0 bytes ; hs.json: not written

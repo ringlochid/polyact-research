@@ -1,0 +1,47 @@
+
+=== A1.E1 the customer's keys, made with the container's gpg, and what happens when each is saved for a mailbox
+gpg (GnuPG) 2.2.40
+mailbox 1: pub rsa2048 [SCEA];sub rsa2048 [SEA];
+   save 1: accepted, fingerprint <fingerprint>
+mailbox 2: pub ed25519 [SCA];sub cv25519 [E];
+   save 2: accepted, fingerprint <fingerprint>
+mailbox 3: pub rsa2048 [SC];
+   save 3: REFUSED (Encryption fails with the key)
+mailbox 5: pub rsa2048 [SCEA] [expired:];
+   save 5: REFUSED (Encryption fails with the key)
+
+=== A1.E2 mail to the two mailboxes whose keys were taken, read with the customer's private keys
+Quarterly figures: reply after about 1 s: 250 (accepted)
+Quarterly figures: reply after about 1 s: 250 (accepted)
+001.eml to=box1@mailbox-pgp.test subject='Quarterly figures' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of Quarterly figures.'
+002.eml to=box2@mailbox-pgp.test subject='Quarterly figures' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of Quarterly figures.'
+
+=== A1.E3 the message for mailbox 1 as it is on the wire: what is readable without the key
+   Subject: Quarterly figures
+   From: "Sender - buyer at example.org" <<reverse alias>@sl.local>
+   To: pgp1@sl.local
+   Content-Type: multipart/encrypted; protocol=application/pgp-encrypted
+   part application/pgp-encrypted: 'Version: 1'
+   part application/octet-stream: '-----BEGIN PGP MESSAGE-----'
+   the words of the body ('Body of') appear in the clear: no
+
+=== A1.E4 the same with the mailbox's generic subject set to 'Encrypted message' (the corrected requirement)
+subject: mailbox 1 now has the generic subject 'Encrypted message'
+Quarterly figures: reply after about 1 s: 250 (accepted)
+   Subject: Encrypted message
+   From: "Sender - buyer at example.org" <<reverse alias>@sl.local>
+   To: pgp1@sl.local
+   Content-Type: multipart/encrypted; protocol=application/pgp-encrypted
+   part application/pgp-encrypted: 'Version: 1'
+   part application/octet-stream: '-----BEGIN PGP MESSAGE-----'
+   the words of the body ('Body of') appear in the clear: no
+003.eml to=box1@mailbox-pgp.test subject='Encrypted message' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Forwarded by SimpleLogin to pgp1@sl.loca'
+      inside: Forwarded by SimpleLogin to pgp1@sl.local from "Sender <buyer@example.org>" with "Quarterly figures" as subject
+      inside: ------------------------------
+      inside: Body of Quarterly figures.
+
+=== A1.E5 how long the handler takes over a message: a mailbox without a key, and one with
+plain: reply at once: 250 (accepted)
+encrypted: reply after about 1 s: 250 (accepted)
+   handler: ['pgp8@sl.local'] took under half a second
+   handler: ['pgp1@sl.local'] took 1.0 to 1.5 s

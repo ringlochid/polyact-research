@@ -1,0 +1,37 @@
+== E1. saving the same dashboard again
+  create (uid web): 200  {"folderUid":"","id":1,"slug":"web","status":"success","uid":"web","url":"/d/web/web","version":1}
+  again, no version field: 412  {"message":"The dashboard has been changed by someone else","status":"version-mismatch"}
+  again, version 1 (the current one): 200  {"folderUid":"","id":1,"slug":"web","status":"success","uid":"web","url":"/d/web/web","version":2}
+  again, version 1 (now stale): 412  {"message":"The dashboard has been changed by someone else","status":"version-mismatch"}
+  a version that is ahead (9): 412  {"message":"The dashboard has been changed by someone else","status":"version-mismatch"}
+  the stale one with overwrite: true: 200  {"folderUid":"","id":1,"slug":"web","status":"success","uid":"web","url":"/d/web/web","version":3}
+  the same content once more, current version: 200  {"folderUid":"","id":1,"slug":"web","status":"success","uid":"web","url":"/d/web/web","version":4}
+  now: {"id":1,"uid":"web","version":4,"tags":["b"],"folder":"General"} ; versions: 4 "" ; 3 "" ; 2 "tag a" ; 1 "Initial save"
+== E2. titles, uids and ids
+  another uid, the same title: 200  {"folderUid":"","id":2,"slug":"web","status":"success","uid":"web2","url":"/d/web2/web","version":1}
+  no uid, the same title: 200  {"folderUid":"","id":3,"slug":"web","status":"success","uid":"(generated)","url":"/d/(generated)/web","version":1}
+  an id that does not exist: 404  {"message":"Dashboard not found","status":"not-found"}
+  the id of web (1) with another uid, overwrite: 200  {"folderUid":"","id":1,"slug":"web","status":"success","uid":"web-new","url":"/d/web-new/web","version":5}
+    /api/dashboards/uid/web now: 404  {"message":"Dashboard not found"} ; uid web-new: {"id":1,"uid":"web-new","version":5,"folder":"General"}
+  addresses in the answer of a save, for some titles:
+    Überblick – Köln/Ost -> /d/<uid>/ueberblick-e28093-koln-ost (slug ueberblick-e28093-koln-ost)
+    Release train 2026-12 – checkout, payments & invoicing -> /d/<uid>/2c052b6 (slug 2c052b6)
+== E3. folders
+  folder: uid ops title Ops
+  create in the folder (folderUid ops): 200  {"folderUid":"ops","id":7,"slug":"db","status":"success","uid":"db","url":"/d/db/db","version":1}
+    it is in: {"id":7,"uid":"db","version":1,"folder":"Ops"}
+  save it again, the body without folderUid: 200  {"folderUid":"","id":7,"slug":"db","status":"success","uid":"db","url":"/d/db/db","version":2}
+    it is in: {"id":7,"uid":"db","version":2,"tags":["x"],"folder":"General"}
+  save it again with folderUid ops: 200  {"folderUid":"ops","id":7,"slug":"db","status":"success","uid":"db","url":"/d/db/db","version":3}
+    it is in: {"id":7,"uid":"db","version":3,"tags":["x"],"folder":"Ops"}
+  a folderUid that does not exist: 400  {"message":"folder not found"}
+== E4. versions and restoring
+  versions of web-new: 5 "" ; 4 "" ; 3 "" ; 2 "tag a" ; 1 "Initial save"
+  restore version 2: 200  {"folderUid":"","id":1,"slug":"web","status":"success","uid":"web-new","url":"/d/web-new/web","version":6}
+    now: {"id":1,"uid":"web-new","version":6,"tags":["a"],"folder":"General"} ; versions: 6 "Restored from version 2" ; 5 "" ; 4 "" ; 3 "" ; 2 "tag a" ; 1 "Initial save"
+  restore a version that does not exist: 404  {"message":"Dashboard version not found"}
+== E5. deleting
+  delete web-new: 200  {"message":"Dashboard Web deleted","title":"Web","uid":"web-new"}
+  create a dashboard with the uid web-new again: 200  {"folderUid":"","id":8,"slug":"web","status":"success","uid":"web-new","url":"/d/web-new/web","version":1}
+    versions: 1 "Initial save"
+  delete the folder Ops, with db in it: 200  {"message":"Folder deleted"} ; db now: 404  {"message":"Dashboard not found"}

@@ -1,0 +1,77 @@
+== E1: the user is at the prompt, in a directory reached through a link (cd /tmp/helper/link/sub)
+   the user window: at_prompt True ; foreground processes: [('/tmp/helper/real/sub', '/bin/bash --posix')]
+   --cwd=current -> pwd: /tmp/helper/link/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=last_reported -> pwd: /tmp/helper/link/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=oldest -> pwd: /tmp/helper/link/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=root -> pwd: /tmp/helper/link/sub   pwd -P: /tmp/helper/real/sub
+== E2: a program runs in that directory (sleep 600)
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/real/sub', 'sleep 600')]
+   --cwd=current -> pwd: /tmp/helper/real/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=last_reported -> pwd: /tmp/helper/link/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=oldest -> pwd: /tmp/helper/real/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=root -> pwd: /tmp/helper/real/sub   pwd -P: /tmp/helper/real/sub
+== E3: a program runs that started its child in another directory (parent in /tmp/helper/a, child in /tmp/helper/b)
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/a', 'python3 -c import subprocess; subproce'), ('/tmp/helper/b', 'sleep 600')]
+   --cwd=current -> pwd: /tmp/helper/b   pwd -P: /tmp/helper/b
+   --cwd=last_reported -> pwd: /tmp/helper/a   pwd -P: /tmp/helper/a
+   --cwd=oldest -> pwd: /tmp/helper/a   pwd -P: /tmp/helper/a
+   --cwd=root -> pwd: /tmp/helper/b   pwd -P: /tmp/helper/b
+== E4: the user is at the prompt in /tmp/helper/old; the directory is renamed to /tmp/helper/new from outside
+   the user window: at_prompt True ; foreground processes: [('/tmp/helper/new', '/bin/bash --posix')]
+   --cwd=current -> pwd: /   pwd -P: /
+   --cwd=last_reported -> pwd: /   pwd -P: /
+   --cwd=oldest -> pwd: /   pwd -P: /
+   --cwd=root -> pwd: /   pwd -P: /
+== E5: a program runs in the renamed directory (sleep 600)
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/new', 'sleep 600')]
+   --cwd=current -> pwd: /tmp/helper/new   pwd -P: /tmp/helper/new
+   --cwd=last_reported -> pwd: /   pwd -P: /
+   --cwd=oldest -> pwd: /tmp/helper/new   pwd -P: /tmp/helper/new
+   --cwd=root -> pwd: /tmp/helper/new   pwd -P: /tmp/helper/new
+== E6: the user is at the prompt in /tmp/helper/gone; the directory is removed from outside
+   the user window: at_prompt True ; foreground processes: [('/tmp/helper/gone (deleted)', '/bin/bash --posix')]
+   --cwd=current -> pwd: /   pwd -P: /
+   --cwd=last_reported -> pwd: /   pwd -P: /
+   --cwd=oldest -> pwd: /   pwd -P: /
+   --cwd=root -> pwd: /   pwd -P: /
+== E7: a program runs in the removed directory (sleep 600)
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/gone (deleted)', 'sleep 600')]
+   --cwd=current -> pwd: /   pwd -P: /
+   --cwd=last_reported -> pwd: /   pwd -P: /
+   --cwd=oldest -> pwd: /   pwd -P: /
+   --cwd=root -> pwd: /   pwd -P: /
+== E6b: the user is at the prompt in /tmp/helper/app, a link to /tmp/helper/store/rel1; the link is pointed at /tmp/helper/store/rel2 from outside
+   the link now: /tmp/helper/app -> /tmp/helper/store/rel2; the user's shell is in: /tmp/helper/store/rel1
+   the user window: at_prompt True ; foreground processes: [('/tmp/helper/store/rel1', '/bin/bash --posix')]
+   --cwd=current -> pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2
+   --cwd=last_reported -> pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2
+   --cwd=oldest -> pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2
+   --cwd=root -> pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2
+   a program runs there now (sleep 600):
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/store/rel1', 'sleep 600')]
+   --cwd=current -> pwd: /tmp/helper/store/rel1   pwd -P: /tmp/helper/store/rel1
+   --cwd=last_reported -> pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2
+   --cwd=oldest -> pwd: /tmp/helper/store/rel1   pwd -P: /tmp/helper/store/rel1
+   --cwd=root -> pwd: /tmp/helper/store/rel1   pwd -P: /tmp/helper/store/rel1
+== E6c: the user is at the prompt in /tmp/helper/anew; the directory is removed and made anew under the same name from outside
+   the user's shell is in: /tmp/helper/anew (deleted)
+   the user window: at_prompt True ; foreground processes: [('/tmp/helper/anew (deleted)', '/bin/bash --posix')]
+   --cwd=current -> pwd: /tmp/helper/anew   pwd -P: /tmp/helper/anew
+   --cwd=last_reported -> pwd: /tmp/helper/anew   pwd -P: /tmp/helper/anew
+   --cwd=oldest -> pwd: /tmp/helper/anew   pwd -P: /tmp/helper/anew
+   --cwd=root -> pwd: /tmp/helper/anew   pwd -P: /tmp/helper/anew
+   a program runs there now (sleep 600):
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/anew (deleted)', 'sleep 600')]
+   --cwd=current -> pwd: /   pwd -P: /
+   --cwd=last_reported -> pwd: /tmp/helper/anew   pwd -P: /tmp/helper/anew
+   --cwd=oldest -> pwd: /   pwd -P: /
+   --cwd=root -> pwd: /   pwd -P: /
+== E6d: from the prompt in /tmp/helper, one command line: cd /tmp/helper/b && sleep 600
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/b', 'sleep 600')]
+   --cwd=current -> pwd: /tmp/helper/b   pwd -P: /tmp/helper/b
+   --cwd=last_reported -> pwd: /tmp/helper   pwd -P: /tmp/helper
+   --cwd=oldest -> pwd: /tmp/helper/b   pwd -P: /tmp/helper/b
+   --cwd=root -> pwd: /tmp/helper/b   pwd -P: /tmp/helper/b
+== E8: what kitty printed during all this
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.136] Failed to open systemd user bus with error: No medium found

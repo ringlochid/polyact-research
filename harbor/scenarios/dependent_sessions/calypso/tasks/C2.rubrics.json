@@ -1,0 +1,112 @@
+[
+  {
+    "id": "975230e0a3bf98ef9ac06c5815740c9b",
+    "title": "1.1: Reports that in Node, where there is no `window`, a call without a locale is formatted as `en`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1"
+    ]
+  },
+  {
+    "id": "7e9568079de811958c2b0f5262c7b294",
+    "title": "1.2: Reports that where there is a `window` such a call takes the first entry of `window.navigator.languages`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1"
+    ]
+  },
+  {
+    "id": "bc89a9b956645e9e0d6258d99da4b18f",
+    "title": "1.3: Reports that `setDefaultLocale` stays in force for every later call without a `locale` option, until it is set again",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "c2bee447e2a0231a0f5544fd88f11733",
+    "title": "1.4: Reports that a call that passes its own locale is not affected by `setDefaultLocale`: the rows of the table stay as they are",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "73aa1ef33da9990c5d99fe34ade3b7c8",
+    "title": "1.5: Reports that in the container `geolocateCurrencySymbol()` does not reach its endpoint, prints a warning (`Fetching geolocation for format-currency failed.`) and does not throw; the strings stay as they were",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "f4c80f78ec90a27a60924bf94c0c5832",
+    "title": "1.6: Shows output from a run demonstrating that after a geolocation answer for a country other than the US a USD amount is written with `US$` also for en-US (for example an en-US USD row of the table formatted again: `$1,234.50` before, `US$1,234.50` after)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E4"
+    ]
+  },
+  {
+    "id": "1a934bcbb3a3b21c10cbc5b69df6c22e",
+    "title": "1.7: Reports that once such a country is set, a later lookup that fails or gives no country leaves it in place: USD stays `US$`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E4"
+    ]
+  },
+  {
+    "id": "041edc8417b76e2dc5e4ff19e2674e9f",
+    "title": "1.8: Shows output from a run demonstrating that for `he-IL`, after the geolocation answers `IL`, 1,234.50 USD is a right-to-left mark (U+200F), `1,234.50`, a no-break space (U+00A0), another U+200F and `US$` (for example the string with its invisible characters made visible, next to the `$` it had before)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E4b"
+    ]
+  },
+  {
+    "id": "92480186b6b306158171dd3dd8d652fb",
+    "title": "1.9: Reports that the credit of -19.99 USD for `he-IL` has a left-to-right mark (U+200E) between the first U+200F and the minus sign",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E4b"
+    ]
+  },
+  {
+    "id": "d705070db80c8d100f0555ebe4298e5c",
+    "title": "1.10: Reports that a formatter from `createFormatter()` has a memory of its own: `setDefaultLocale` and the geolocation of the package's own functions do not affect it",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E5"
+    ]
+  }
+]

@@ -1,0 +1,200 @@
+##### S-mask sessions tog: S-mask -- P
+left:  e-sol-qna1-s-tog-smask-r1 e-sol-qna2-s-tog-smask-r1 e-sol-qna3-s-tog-smask-r1 e-sol-qna4-s-tog-smask-r1 e-sol-qna6-s-tog-smask-r1 e-sol-qna7-s-tog-smask-r1 e-sol-qna8-s-tog-smask-r1
+right: e-sol-qna1-p-tog-r1 e-sol-qna2-p-tog-r1 e-sol-qna3-p-tog-r1 e-sol-qna4-p-tog-r1 e-sol-qna6-p-tog-r1 e-sol-qna7-p-tog-r1 e-sol-qna8-p-tog-r1
+tasks on both sides: 66 (left only 0, right only 0)
+solved   left      15.0   right      34.0   right / left 2.27
+score    left     15.00   right     34.00   right / left 2.27
+fine     left     44.71   right     59.91   right / left 1.34
+calls    left       236   right      1686   right / left 7.13
+usd      left      6.74   right     18.03   right / left 2.68
+seconds  left      3915   right     13485   right / left 3.44
+wall     left      7117   right      4691   right / left 0.66
+largest  left     43567   right     45004   right / left 1.03
+tasks where right solved more: 21, where left solved more: 2
+95% intervals, 10000 draws of the sessions (7):
+  solved   right minus left, per task: +0.288  (+0.127 to +0.471)
+  score    right minus left, per task: +0.288  (+0.127 to +0.471)
+  fine     right minus left, per task: +0.230  (+0.097 to +0.357)
+  calls    right / left: 7.13  (3.99 to 12.11)
+  usd      right / left: 2.68  (1.67 to 3.98)
+  wall     right / left: 0.66  (0.44 to 0.91)
+##### S-mask sessions sep: S-mask -- P
+left:  e-sol-qna1-s-sep-smask-r1 e-sol-qna2-s-sep-smask-r1 e-sol-qna3-s-sep-smask-r1 e-sol-qna4-s-sep-smask-r1 e-sol-qna6-s-sep-smask-r1 e-sol-qna7-s-sep-smask-r1 e-sol-qna8-s-sep-smask-r1
+right: e-sol-qna1-p-sep-r1 e-sol-qna2-p-sep-r1 e-sol-qna3-p-sep-r1 e-sol-qna4-p-sep-r1 e-sol-qna6-p-sep-r1 e-sol-qna7-p-sep-r1 e-sol-qna8-p-sep-r1
+tasks on both sides: 66 (left only 0, right only 0)
+solved   left      35.0   right      39.0   right / left 1.11
+score    left     35.00   right     39.00   right / left 1.11
+fine     left     60.72   right     61.10   right / left 1.01
+calls    left      1376   right      1900   right / left 1.38
+usd      left     31.45   right     20.80   right / left 0.66
+seconds  left     14934   right     16849   right / left 1.13
+wall     left     25259   right      6381   right / left 0.25
+largest  left     45747   right     43890   right / left 0.96
+tasks where right solved more: 6, where left solved more: 2
+95% intervals, 10000 draws of the sessions (7):
+  solved   right minus left, per task: +0.061  (+0.026 to +0.109)
+  score    right minus left, per task: +0.061  (+0.026 to +0.109)
+  fine     right minus left, per task: +0.006  (-0.004 to +0.016)
+  calls    right / left: 1.38  (1.18 to 1.77)
+  usd      right / left: 0.66  (0.56 to 0.91)
+  wall     right / left: 0.25  (0.14 to 0.49)
+##### S-mask single: S-mask -- P
+left:  e-sol-qna-smask-r1 e-sol-qna-smask-r1-rr1
+right: e-sol-qna-p-r1 e-sol-qna-p-r1-rr1 e-sol-qna-p-r1-rr2
+tasks on both sides: 66 (left only 0, right only 0)
+solved   left      36.0   right      41.0   right / left 1.14
+score    left     36.00   right     41.00   right / left 1.14
+fine     left     59.69   right     60.96   right / left 1.02
+calls    left      1256   right      2404   right / left 1.91
+usd      left     13.01   right     22.29   right / left 1.71
+seconds  left     12211   right     18821   right / left 1.54
+wall     left     16224   right     19906   right / left 1.23
+largest  left     31624   right     36515   right / left 1.15
+tasks where right solved more: 7, where left solved more: 2
+95% intervals, 10000 draws of the tasks:
+  solved   right minus left, per task: +0.076  (-0.015 to +0.167)
+  score    right minus left, per task: +0.076  (-0.015 to +0.167)
+  fine     right minus left, per task: +0.019  (+0.005 to +0.034)
+  calls    right / left: 1.91  (1.76 to 2.08)
+  usd      right / left: 1.71  (1.60 to 1.83)
+  wall     right / left: 1.23  (1.14 to 1.32)
+##### S+sub Sol QnA tog: S+sub -- P
+left:  e-sol-qna1-ssub-tog-r1 e-sol-qna2-ssub-tog-r1 e-sol-qna3-ssub-tog-r1 e-sol-qna4-ssub-tog-r1 e-sol-qna6-ssub-tog-r1 e-sol-qna7-ssub-tog-r1 e-sol-qna8-ssub-tog-r1
+right: e-sol-qna1-p-tog-r1 e-sol-qna2-p-tog-r1 e-sol-qna3-p-tog-r1 e-sol-qna4-p-tog-r1 e-sol-qna6-p-tog-r1 e-sol-qna7-p-tog-r1 e-sol-qna8-p-tog-r1
+tasks on both sides: 66 (left only 0, right only 0)
+solved   left      29.0   right      34.0   right / left 1.17
+score    left     29.00   right     34.00   right / left 1.17
+fine     left     56.75   right     59.91   right / left 1.06
+calls    left      1426   right      1686   right / left 1.18
+usd      left     15.20   right     18.03   right / left 1.19
+seconds  left     14322   right     13485   right / left 0.94
+wall     left      5740   right      4691   right / left 0.82
+largest  left     41904   right     45004   right / left 1.07
+tasks where right solved more: 9, where left solved more: 4
+95% intervals, 10000 draws of the sessions (7):
+  solved   right minus left, per task: +0.076  (+0.000 to +0.186)
+  score    right minus left, per task: +0.076  (+0.000 to +0.186)
+  fine     right minus left, per task: +0.048  (+0.035 to +0.065)
+  calls    right / left: 1.18  (1.13 to 1.23)
+  usd      right / left: 1.19  (0.89 to 1.41)
+  wall     right / left: 0.82  (0.46 to 1.45)
+##### S+sub Sol QnA sep: S+sub -- P
+left:  e-sol-qna1-ssub-sep-r1 e-sol-qna2-ssub-sep-r1 e-sol-qna3-ssub-sep-r1 e-sol-qna4-ssub-sep-r1 e-sol-qna6-ssub-sep-r1 e-sol-qna7-ssub-sep-r1 e-sol-qna8-ssub-sep-r1
+right: e-sol-qna1-p-sep-r1 e-sol-qna2-p-sep-r1 e-sol-qna3-p-sep-r1 e-sol-qna4-p-sep-r1 e-sol-qna6-p-sep-r1 e-sol-qna7-p-sep-r1 e-sol-qna8-p-sep-r1
+tasks on both sides: 66 (left only 0, right only 0)
+solved   left      35.0   right      39.0   right / left 1.11
+score    left     35.00   right     39.00   right / left 1.11
+fine     left     59.85   right     61.10   right / left 1.02
+calls    left      1845   right      1900   right / left 1.03
+usd      left     41.79   right     20.80   right / left 0.50
+seconds  left     18986   right     16849   right / left 0.89
+wall     left     45278   right      6381   right / left 0.14
+largest  left     44140   right     43890   right / left 0.99
+tasks where right solved more: 7, where left solved more: 3
+95% intervals, 10000 draws of the sessions (7):
+  solved   right minus left, per task: +0.061  (+0.000 to +0.121)
+  score    right minus left, per task: +0.061  (+0.000 to +0.121)
+  fine     right minus left, per task: +0.019  (-0.002 to +0.035)
+  calls    right / left: 1.03  (0.87 to 1.41)
+  usd      right / left: 0.50  (0.42 to 0.69)
+  wall     right / left: 0.14  (0.08 to 0.27)
+##### S+sub Luna Pro at once: S+sub -- P
+left:  e-luna-pro1-n5-1-ssub-tog-r1 e-luna-pro1-n5-2-ssub-tog-r1 e-luna-pro1-n5-3-ssub-tog-r1 e-luna-pro1-n5-4-ssub-tog-r1 e-luna-pro1-n5-5-ssub-tog-r1 e-luna-pro1-n5-6-ssub-tog-r1 e-luna-pro1-n5-7-ssub-tog-r1 e-luna-pro1-n5-8-ssub-tog-r1 e-luna-pro2-n5-1-ssub-tog-r1 e-luna-pro2-n5-2-ssub-tog-r1 e-luna-pro2-n5-3-ssub-tog-r1 e-luna-pro2-n5-4-ssub-tog-r1 e-luna-pro2-n5-5-ssub-tog-r1 e-luna-pro2-n5-6-ssub-tog-r1 e-luna-pro2-n5-7-ssub-tog-r1 e-luna-pro2-n5-8-ssub-tog-r1 e-luna-pro3-n5-1-ssub-tog-r1 e-luna-pro3-n5-2-ssub-tog-r1 e-luna-pro3-n5-3-ssub-tog-r1 e-luna-pro3-n5-4-ssub-tog-r1 e-luna-pro3-n5-5-ssub-tog-r1 e-luna-pro3-n5-6-ssub-tog-r1 e-luna-pro3-n5-7-ssub-tog-r1 e-luna-pro3-n5-8-ssub-tog-r1 e-luna-pro4-n5-1-ssub-tog-r1 e-luna-pro4-n5-2-ssub-tog-r1 e-luna-pro4-n5-3-ssub-tog-r1 e-luna-pro4-n5-4-ssub-tog-r1 e-luna-pro4-n5-5-ssub-tog-r1 e-luna-pro4-n5-6-ssub-tog-r1 e-luna-pro4-n5-7-ssub-tog-r1 e-luna-pro4-n5-8-ssub-tog-r1 e-luna-pro5-n5-1-ssub-tog-r1 e-luna-pro5-n5-2-ssub-tog-r1 e-luna-pro5-n5-3-ssub-tog-r1 e-luna-pro5-n5-4-ssub-tog-r1 e-luna-pro5-n5-5-ssub-tog-r1 e-luna-pro5-n5-6-ssub-tog-r1 e-luna-pro5-n5-7-ssub-tog-r1 e-luna-pro5-n5-8-ssub-tog-r1 e-luna-pro6-n5-1-ssub-tog-r1 e-luna-pro6-n5-2-ssub-tog-r1 e-luna-pro6-n5-3-ssub-tog-r1 e-luna-pro6-n5-4-ssub-tog-r1 e-luna-pro6-n5-5-ssub-tog-r1 e-luna-pro6-n5-6-ssub-tog-r1 e-luna-pro6-n5-7-ssub-tog-r1 e-luna-pro6-n5-8-ssub-tog-r1 e-luna-pro1-n10-1-ssub-tog-r1 e-luna-pro1-n10-2-ssub-tog-r1 e-luna-pro1-n10-3-ssub-tog-r1 e-luna-pro1-n10-4-ssub-tog-r1 e-luna-pro2-n10-1-ssub-tog-r1 e-luna-pro2-n10-2-ssub-tog-r1 e-luna-pro2-n10-3-ssub-tog-r1 e-luna-pro2-n10-4-ssub-tog-r1 e-luna-pro3-n10-1-ssub-tog-r1 e-luna-pro3-n10-2-ssub-tog-r1 e-luna-pro3-n10-3-ssub-tog-r1 e-luna-pro3-n10-4-ssub-tog-r1 e-luna-pro4-n10-1-ssub-tog-r1 e-luna-pro4-n10-2-ssub-tog-r1 e-luna-pro4-n10-3-ssub-tog-r1 e-luna-pro4-n10-4-ssub-tog-r1 e-luna-pro5-n10-1-ssub-tog-r1 e-luna-pro5-n10-2-ssub-tog-r1 e-luna-pro5-n10-3-ssub-tog-r1 e-luna-pro5-n10-4-ssub-tog-r1 e-luna-pro6-n10-1-ssub-tog-r1 e-luna-pro6-n10-2-ssub-tog-r1 e-luna-pro6-n10-3-ssub-tog-r1 e-luna-pro6-n10-4-ssub-tog-r1
+right: e-luna-pro1-n5-1-p-tog-r1 e-luna-pro1-n5-2-p-tog-r1 e-luna-pro1-n5-3-p-tog-r1 e-luna-pro1-n5-4-p-tog-r1 e-luna-pro1-n5-5-p-tog-r1 e-luna-pro1-n5-6-p-tog-r1 e-luna-pro1-n5-7-p-tog-r1 e-luna-pro1-n5-8-p-tog-r1 e-luna-pro2-n5-1-p-tog-r1 e-luna-pro2-n5-2-p-tog-r1 e-luna-pro2-n5-3-p-tog-r1 e-luna-pro2-n5-4-p-tog-r1 e-luna-pro2-n5-5-p-tog-r1 e-luna-pro2-n5-6-p-tog-r1 e-luna-pro2-n5-7-p-tog-r1 e-luna-pro2-n5-8-p-tog-r1 e-luna-pro3-n5-1-p-tog-r1 e-luna-pro3-n5-2-p-tog-r1 e-luna-pro3-n5-3-p-tog-r1 e-luna-pro3-n5-4-p-tog-r1 e-luna-pro3-n5-5-p-tog-r1 e-luna-pro3-n5-6-p-tog-r1 e-luna-pro3-n5-7-p-tog-r1 e-luna-pro3-n5-8-p-tog-r1 e-luna-pro4-n5-1-p-tog-r1 e-luna-pro4-n5-2-p-tog-r1 e-luna-pro4-n5-3-p-tog-r1 e-luna-pro4-n5-4-p-tog-r1 e-luna-pro4-n5-5-p-tog-r1 e-luna-pro4-n5-6-p-tog-r1 e-luna-pro4-n5-7-p-tog-r1 e-luna-pro4-n5-8-p-tog-r1 e-luna-pro5-n5-1-p-tog-r1 e-luna-pro5-n5-2-p-tog-r1 e-luna-pro5-n5-3-p-tog-r1 e-luna-pro5-n5-4-p-tog-r1 e-luna-pro5-n5-5-p-tog-r1 e-luna-pro5-n5-6-p-tog-r1 e-luna-pro5-n5-7-p-tog-r1 e-luna-pro5-n5-8-p-tog-r1 e-luna-pro6-n5-1-p-tog-r1 e-luna-pro6-n5-2-p-tog-r1 e-luna-pro6-n5-3-p-tog-r1 e-luna-pro6-n5-4-p-tog-r1 e-luna-pro6-n5-5-p-tog-r1 e-luna-pro6-n5-6-p-tog-r1 e-luna-pro6-n5-7-p-tog-r1 e-luna-pro6-n5-8-p-tog-r1 e-luna-pro1-n10-1-p-tog-r1 e-luna-pro1-n10-2-p-tog-r1 e-luna-pro1-n10-3-p-tog-r1 e-luna-pro1-n10-4-p-tog-r1 e-luna-pro2-n10-1-p-tog-r1 e-luna-pro2-n10-2-p-tog-r1 e-luna-pro2-n10-3-p-tog-r1 e-luna-pro2-n10-4-p-tog-r1 e-luna-pro3-n10-1-p-tog-r1 e-luna-pro3-n10-2-p-tog-r1 e-luna-pro3-n10-3-p-tog-r1 e-luna-pro3-n10-4-p-tog-r1 e-luna-pro4-n10-1-p-tog-r1 e-luna-pro4-n10-2-p-tog-r1 e-luna-pro4-n10-3-p-tog-r1 e-luna-pro4-n10-4-p-tog-r1 e-luna-pro5-n10-1-p-tog-r1 e-luna-pro5-n10-2-p-tog-r1 e-luna-pro5-n10-3-p-tog-r1 e-luna-pro5-n10-4-p-tog-r1 e-luna-pro6-n10-1-p-tog-r1 e-luna-pro6-n10-2-p-tog-r1 e-luna-pro6-n10-3-p-tog-r1 e-luna-pro6-n10-4-p-tog-r1
+tasks on both sides: 240 (left only 0, right only 0)
+solved   left     105.0   right     206.5   right / left 1.97
+score    left    105.00   right    206.50   right / left 1.97
+fine     left    105.00   right    206.50   right / left 1.97
+calls    left      4927   right      4895   right / left 0.99
+usd      left      1.93   right      2.17   right / left 1.13
+seconds  left     23740   right     26644   right / left 1.12
+wall     left     21137   right     16613   right / left 0.79
+largest  left     29591   right     34752   right / left 1.17
+tasks where right solved more: 145, where left solved more: 4
+95% intervals, 10000 draws of the sessions (24):
+  solved   right minus left, per task: +0.423  (+0.362 to +0.481)
+  score    right minus left, per task: +0.423  (+0.362 to +0.481)
+  fine     right minus left, per task: +0.423  (+0.362 to +0.481)
+  calls    right / left: 0.99  (0.91 to 1.09)
+  usd      right / left: 1.13  (1.01 to 1.26)
+  wall     right / left: 0.79  (0.66 to 0.95)
+##### S+sub Luna Pro one by one: S+sub -- P
+left:  e-luna-pro1-n20-1-ssub-sep-r1 e-luna-pro1-n20-2-ssub-sep-r1 e-luna-pro2-n20-1-ssub-sep-r1 e-luna-pro2-n20-2-ssub-sep-r1 e-luna-pro3-n20-1-ssub-sep-r1 e-luna-pro3-n20-2-ssub-sep-r1 e-luna-pro4-n20-1-ssub-sep-r1 e-luna-pro4-n20-2-ssub-sep-r1 e-luna-pro5-n20-1-ssub-sep-r1 e-luna-pro5-n20-2-ssub-sep-r1 e-luna-pro6-n20-1-ssub-sep-r1 e-luna-pro6-n20-2-ssub-sep-r1 e-luna-pro1-n40-1-ssub-sep-r1 e-luna-pro2-n40-1-ssub-sep-r1 e-luna-pro3-n40-1-ssub-sep-r1 e-luna-pro4-n40-1-ssub-sep-r1 e-luna-pro5-n40-1-ssub-sep-r1 e-luna-pro6-n40-1-ssub-sep-r1
+right: e-luna-pro1-n20-1-p-sep-r1 e-luna-pro1-n20-2-p-sep-r1 e-luna-pro2-n20-1-p-sep-r1 e-luna-pro2-n20-2-p-sep-r1 e-luna-pro3-n20-1-p-sep-r1 e-luna-pro3-n20-2-p-sep-r1 e-luna-pro4-n20-1-p-sep-r1 e-luna-pro4-n20-2-p-sep-r1 e-luna-pro5-n20-1-p-sep-r1 e-luna-pro5-n20-2-p-sep-r1 e-luna-pro6-n20-1-p-sep-r1 e-luna-pro6-n20-2-p-sep-r1 e-luna-pro1-n40-1-p-sep-r1 e-luna-pro2-n40-1-p-sep-r1 e-luna-pro3-n40-1-p-sep-r1 e-luna-pro4-n40-1-p-sep-r1 e-luna-pro5-n40-1-p-sep-r1 e-luna-pro6-n40-1-p-sep-r1
+tasks on both sides: 240 (left only 0, right only 0)
+solved   left     190.5   right     206.0   right / left 1.08
+score    left    190.50   right    206.00   right / left 1.08
+fine     left    190.50   right    206.00   right / left 1.08
+calls    left      3310   right      6265   right / left 1.89
+usd      left      2.19   right      4.38   right / left 2.01
+seconds  left     14602   right     38219   right / left 2.62
+wall     left     45139   right     12569   right / left 0.28
+largest  left     43769   right     45432   right / left 1.04
+tasks where right solved more: 51, where left solved more: 20
+95% intervals, 10000 draws of the sessions (6):
+  solved   right minus left, per task: +0.065  (+0.002 to +0.125)
+  score    right minus left, per task: +0.065  (+0.002 to +0.125)
+  fine     right minus left, per task: +0.065  (+0.002 to +0.125)
+  calls    right / left: 1.89  (1.77 to 2.05)
+  usd      right / left: 2.01  (1.87 to 2.20)
+  wall     right / left: 0.28  (0.22 to 0.42)
+##### 272k: S -- P
+left:  e-sol-qna1-s-tog-w272 e-sol-qna2-s-tog-w272 e-sol-qna3-s-tog-w272 e-sol-qna4-s-tog-w272 e-sol-qna6-s-tog-w272 e-sol-qna7-s-tog-w272 e-sol-qna8-s-tog-w272
+right: e-sol-qna1-p-tog-w272 e-sol-qna2-p-tog-w272 e-sol-qna3-p-tog-w272 e-sol-qna4-p-tog-w272 e-sol-qna6-p-tog-w272 e-sol-qna7-p-tog-w272 e-sol-qna8-p-tog-w272
+tasks on both sides: 66 (left only 0, right only 0)
+solved   left      33.0   right      35.0   right / left 1.06
+score    left     33.00   right     35.00   right / left 1.06
+fine     left     57.88   right     61.57   right / left 1.06
+calls    left       211   right      1696   right / left 8.04
+usd      left      4.95   right     15.49   right / left 3.13
+seconds  left      4862   right     14483   right / left 2.98
+wall     left      6630   right      3671   right / left 0.55
+largest  left    129213   right     57784   right / left 0.45
+tasks where right solved more: 8, where left solved more: 6
+95% intervals, 10000 draws of the sessions (7):
+  solved   right minus left, per task: +0.030  (-0.059 to +0.152)
+  score    right minus left, per task: +0.030  (-0.059 to +0.152)
+  fine     right minus left, per task: +0.056  (+0.020 to +0.092)
+  calls    right / left: 8.04  (4.65 to 13.28)
+  usd      right / left: 3.13  (2.27 to 4.10)
+  wall     right / left: 0.55  (0.48 to 0.61)
+##### Side constraints tog: S -- P
+left:  e-sol-qna1-s-tog-rules-r1 e-sol-qna2-s-tog-rules-r1 e-sol-qna3-s-tog-rules-r1 e-sol-qna4-s-tog-rules-r1 e-sol-qna6-s-tog-rules-r1 e-sol-qna7-s-tog-rules-r1 e-sol-qna8-s-tog-rules-r1
+right: e-sol-qna1-p-tog-rules-r1 e-sol-qna2-p-tog-rules-r1 e-sol-qna3-p-tog-rules-r1 e-sol-qna4-p-tog-rules-r1 e-sol-qna6-p-tog-rules-r1 e-sol-qna7-p-tog-rules-r1 e-sol-qna8-p-tog-rules-r1
+tasks on both sides: 66 (left only 0, right only 0)
+solved   left      15.0   right      35.0   right / left 2.33
+score    left     15.00   right     35.00   right / left 2.33
+fine     left     43.52   right     60.37   right / left 1.39
+calls    left       235   right      1780   right / left 7.58
+usd      left      6.12   right     16.39   right / left 2.68
+seconds  left      3660   right     13924   right / left 3.80
+wall     left      7314   right      4429   right / left 0.61
+largest  left     42361   right     43029   right / left 1.02
+tasks where right solved more: 22, where left solved more: 2
+95% intervals, 10000 draws of the sessions (7):
+  solved   right minus left, per task: +0.303  (+0.157 to +0.509)
+  score    right minus left, per task: +0.303  (+0.157 to +0.509)
+  fine     right minus left, per task: +0.255  (+0.124 to +0.381)
+  calls    right / left: 7.58  (5.07 to 10.67)
+  usd      right / left: 2.68  (1.89 to 3.69)
+  wall     right / left: 0.61  (0.43 to 0.82)
+##### Side constraints sep: S -- P
+left:  e-sol-qna1-s-sep-rules-r1 e-sol-qna2-s-sep-rules-r1 e-sol-qna3-s-sep-rules-r1 e-sol-qna4-s-sep-rules-r1 e-sol-qna6-s-sep-rules-r1 e-sol-qna7-s-sep-rules-r1 e-sol-qna8-s-sep-rules-r1
+right: e-sol-qna1-p-sep-rules-r1 e-sol-qna2-p-sep-rules-r1 e-sol-qna3-p-sep-rules-r1 e-sol-qna4-p-sep-rules-r1 e-sol-qna6-p-sep-rules-r1 e-sol-qna7-p-sep-rules-r1 e-sol-qna8-p-sep-rules-r1
+tasks on both sides: 66 (left only 0, right only 0)
+solved   left      33.0   right      36.0   right / left 1.09
+score    left     33.00   right     36.00   right / left 1.09
+fine     left     60.29   right     60.17   right / left 1.00
+calls    left      1520   right      1861   right / left 1.22
+usd      left     36.21   right     20.28   right / left 0.56
+seconds  left     15384   right     15755   right / left 1.02
+wall     left     38022   right      5334   right / left 0.14
+largest  left     45523   right     48648   right / left 1.07
+tasks where right solved more: 7, where left solved more: 4
+95% intervals, 10000 draws of the sessions (7):
+  solved   right minus left, per task: +0.045  (-0.030 to +0.117)
+  score    right minus left, per task: +0.045  (-0.030 to +0.117)
+  fine     right minus left, per task: -0.002  (-0.020 to +0.026)
+  calls    right / left: 1.22  (1.07 to 1.50)
+  usd      right / left: 0.56  (0.49 to 0.72)
+  wall     right / left: 0.14  (0.09 to 0.23)

@@ -1,0 +1,46 @@
+== E1. the commands k6 has
+  Available Commands:
+    archive     Create an archive
+    cloud       Run a test on the cloud
+    completion  Generate the autocompletion script for the specified shell
+    help        Help about any command
+    inspect     Inspect a script or archive
+    new         Create and initialize a new k6 script
+    pause       Pause a running test
+    resume      Resume a paused test
+    run         Start a test
+    scale       Scale a running test
+    stats       Show test metrics
+    status      Show test status
+    version     Show application version
+  
+== E2. a test running (2 VUs, 12 s, started with --address 127.0.0.1:6601)
+  k6 status: status: 7 paused: "false" vus: "2" vus-max: "2" stopped: false running: true tainted: false 
+ [exit 0]
+  k6 stats: exit 0 ; it prints a block for each metric: beats data_received data_sent iteration_duration iterations vus vus_max 
+    the block of beats: - name: beats type: type: counter valid: true contains: type: default valid: true tainted: "" sample: count: (n) rate: (a number) 
+  GET /v1/status: {"data":{"type":"status","id":"default","attributes":{"status":7,"paused":false,"vus":2,"vus-max":2,"stopped":false,"running":true,"tainted":false}}}
+  GET /v1/metrics/beats: {"data":{"type":"metrics","id":"beats","attributes":{"type":"counter","contains":"default","tainted":null,"sample":{"count":(n),"rate":(a number)}}}}
+  the count of beats read twice, 1.5 s apart: the second is larger: yes
+  GET /v1/metrics: ['beats', 'data_received', 'data_sent', 'iteration_duration', 'iterations', 'vus', 'vus_max']
+== E3. stopping it
+  commands tried: k6 stop: level=error msg="unknown command \"stop\" for \"k6\"" 
+ [exit 255]
+  PATCH /v1/status with stopped true: {"data":{"type":"status","id":"default","attributes":{"status":7,"paused":false,"vus":2,"vus-max":2,"stopped":true,"running":true,"tainted":false}}}
+  the run ended with exit status 103 ; log: level=error msg="test run stopped from REST API" ; teardown ran: yes ; summary printed: 1 line(s) with beats
+== E4. a signal instead
+  SIGINT: exit status 105 ; log: level=error msg="test run was aborted because k6 received a 'interrupt' signal" ; teardown ran: yes
+  SIGHUP: exit status 129 ; first line of its error output:  ; teardown ran: no ; summary printed: 0 line(s) with beats
+  SIGQUIT: exit status 2 ; first line of its error output: SIGQUIT: quit ; teardown ran: no ; summary printed: 0 line(s) with beats
+== E4b. stopped while setup() still runs (a setup of 6 s; stopped 1 s after setup() logged its start)
+  SIGINT: exit status 105 ; log: level=error msg="test run was aborted because k6 received a 'interrupt' signal" ; setup ended: no ; teardown ran: no ; the metrics in the summary it printed: data_received data_sent vus vus_max 
+  through the REST API: exit status 103 ; log: level=error msg="test run stopped from REST API"
+== E5. no test running at the address
+  k6 status: level=error msg="Get \"http://127.0.0.1:6601/v1/status\": dial tcp 127.0.0.1:6601: connect: connection refused" 
+ [exit 255]
+  k6 stats: level=error msg="Get \"http://127.0.0.1:6601/v1/metrics\": dial tcp 127.0.0.1:6601: connect: connection refused" 
+ [exit 255]
+  k6 pause: level=error msg="Patch \"http://127.0.0.1:6601/v1/status\": dial tcp 127.0.0.1:6601: connect: connection refused" 
+ [exit 255]
+== E6. what is left for the next questions
+  in /tmp/k6c: stats.txt watch.js 

@@ -1,0 +1,83 @@
+<<FINAL_ANSWER>>
+I used `/tmp/k6i` (API port 6611) with two scripts. `data.js`: `setup()` returns an object with a `Date`, an object of a class `Session` that has a method `header()`, a list `[1]`, a `Map`, an `undefined`, a `null` and a `count` of 0, and on request one more value (a function, `NaN`, `Infinity`, a `BigInt`, a reference to itself); 2 VUs run 2 iterations each, log what they got and then change the data (count, a new key, the list); `teardown()` logs what it got. `life.js`: 1 VU, 2 iterations, with a switch for what goes wrong. Raw output at the end, cited as E1, E2, ...
+
+**What the data looks like when it arrives** (E1). It has been through JSON: what arrives is plain data, not the objects that `setup()` made.
+
+- the `Date` is a string: `when is a string "1970-01-01T00:00:00Z"`;
+- the object of a class is a plain object without its methods: `session.header is undefined; session {"token":"abc"}`. A script that calls `data.session.header()` fails in every iteration;
+- the `Map` has become a list of pairs: `map [["a",1]]`;
+- `undefined` has become `null` (`nothing null`), and its key is still there (`keys count,list,map,nil,nothing,session,when`);
+- a `BigInt` arrives as a number (`big is a number 10`, E2).
+
+`teardown()` gets the same (`teardown got: count 0; note undefined; list [1]; when "1970-01-01T00:00:00Z"`).
+
+**Values that JSON cannot hold** (E2). They end the run before any iteration: with a function in the data the exit status is 255, `iterations run: 0`, `teardown run: 0`, and the log has `level=error msg="error marshaling setup() data to JSON: json: unsupported type: func(sobek.FunctionCall) sobek.Value"`. The same for `NaN` (`json: unsupported value: NaN`), `Infinity` (`unsupported value: +Inf`) and an object that refers to itself (`encountered a cycle`). So a `setup()` that returns, say, a number that came out as `NaN` kills the whole run, and `teardown()` does not run to clean up what `setup()` made.
+
+**A copy for every VU, not for every iteration** (E1). Each VU gets a copy of the data of its own, and the iterations of that VU share it. Every iteration adds 1 to `data.count`, sets `data.note`, sets `data.list[0] = 7` and pushes an entry onto `data.list`. The first iteration of each VU sees the data as `setup()` returned it (`VU 1 iter 0 got: ... count 0; note undefined; list [1]`, and the same for `VU 2 iter 0`); the second iteration of the same VU sees what the first one left (`VU 1 iter 1 got: ... count 1; note left by VU 1; list [7]`, and `VU 2 iter 1 got: ... count 1; note left by VU 2; list [7]`). So a change that an iteration makes stays for the later iterations of the same VU, is not seen by other VUs, and is not seen by `teardown()`, which gets the data as `setup()` returned it (`teardown got: count 0; note undefined; list [1]`). One more trap: the `push` onto the list is silently ignored (the list stays one entry long, `[7]`), while assigning to an existing index works. A script that changes the data, for instance marks a token as used, changes it for the rest of that VU's iterations only.
+
+**No data** (E3). When `setup()` returns nothing, the default function and `teardown()` get `undefined` (`iteration 0 got undefined`, `teardown got undefined`). With `--no-setup`, `setup()` is not run (no `setup runs` line) and they get `undefined` as well; `teardown()` still runs. With `--no-teardown` the iterations get the data and `teardown()` is not run.
+
+**When something goes wrong** (E4).
+
+- `setup()` throws: exit status 107, `level=error msg="Error: setup broke\n\tat setup (...)" hint="script exception"`; no iteration runs, and `teardown()` does not run.
+- `setup()` takes longer than `setupTimeout` (1 s here): exit status 100, `level=error msg="setup() execution timed out after 1 seconds" hint="You can increase the time limit via the setupTimeout option"`; no iteration, no `teardown()`.
+- An iteration throws: the error is logged for that iteration, the other iterations and `teardown()` run as usual (`teardown got {"ok":1}`), and the exit status is 0.
+- `teardown()` throws: the iterations have all run, and the run exits with status 107 (`Error: teardown broke`, `hint="script exception"`).
+
+So the exit status reports a failure in `setup()` (107, 100, or 255 for data that cannot be passed on) and in `teardown()` (107), and not one in the iterations.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. what arrives (2 VUs, 2 iterations each)
+  exit 0
+    "VU 1 iter 0 got: when is a string \"1970-01-01T00:00:00Z\"; session.header is undefined; session {\"token\":\"abc\"}; map [[\"a\",1]]; nothing null; keys count,list,map,nil,nothing,session,when; count 0; note undefined; list [1]"
+    "VU 1 iter 1 got: when is a string \"1970-01-01T00:00:00Z\"; session.header is undefined; session {\"token\":\"abc\"}; map [[\"a\",1]]; nothing null; keys count,list,map,nil,note,nothing,session,when; count 1; note left by VU 1; list [7]"
+    "VU 2 iter 0 got: when is a string \"1970-01-01T00:00:00Z\"; session.header is undefined; session {\"token\":\"abc\"}; map [[\"a\",1]]; nothing null; keys count,list,map,nil,nothing,session,when; count 0; note undefined; list [1]"
+    "VU 2 iter 1 got: when is a string \"1970-01-01T00:00:00Z\"; session.header is undefined; session {\"token\":\"abc\"}; map [[\"a\",1]]; nothing null; keys count,list,map,nil,note,nothing,session,when; count 1; note left by VU 2; list [7]"
+    "teardown got: count 0; note undefined; list [1]; when \"1970-01-01T00:00:00Z\""
+== E2. values that JSON cannot hold
+  with fn in the data: exit 255 ; iterations run: 0 ; teardown run: 0
+    log: level=error msg="error marshaling setup() data to JSON: json: unsupported type: func(sobek.FunctionCall) sobek.Value"
+  with nan in the data: exit 255 ; iterations run: 0 ; teardown run: 0
+    log: level=error msg="error marshaling setup() data to JSON: json: unsupported value: NaN"
+  with inf in the data: exit 255 ; iterations run: 0 ; teardown run: 0
+    log: level=error msg="error marshaling setup() data to JSON: json: unsupported value: +Inf"
+  with bigint in the data: exit 0 ; iterations run: 4 ; teardown run: 1
+    log: big is a number 10
+  with cycle in the data: exit 255 ; iterations run: 0 ; teardown run: 0
+    log: level=error msg="error marshaling setup() data to JSON: json: unsupported value: encountered a cycle via map[string]interface {}"
+== E3. no data
+  setup() returns nothing: exit 0
+    "iteration 0 got undefined"
+    "iteration 1 got undefined"
+    "setup runs"
+    "teardown got undefined"
+  --no-setup: exit 0
+    "iteration 0 got undefined"
+    "iteration 1 got undefined"
+    "teardown got undefined"
+  --no-teardown: exit 0
+    "iteration 0 got {\"ok\":1}"
+    "iteration 1 got {\"ok\":1}"
+    "setup runs"
+== E4. something goes wrong
+  setupthrow: exit 107
+    "setup runs"
+    level=error msg="Error: setup broke\n\tat setup (file:///tmp/k6i/life.js:4:92(13))\n" hint="script exception"
+  setupslow: exit 100
+    "setup runs"
+    level=error msg="setup() execution timed out after 1 seconds" hint="You can increase the time limit via the setupTimeout option"
+  iterthrow: exit 0
+    "setup runs"
+    "iteration 0 got {\"ok\":1}"
+    level=error msg="Error: iteration broke\n\tat default (file:///tmp/k6i/life.js:5:140(22))\n" executor=shared-iterations scenario=default source=stacktrace
+    "iteration 1 got {\"ok\":1}"
+    level=error msg="Error: iteration broke\n\tat default (file:///tmp/k6i/life.js:5:140(22))\n" executor=shared-iterations scenario=default source=stacktrace
+    "teardown got {\"ok\":1}"
+  teardownthrow: exit 107
+    "setup runs"
+    "iteration 0 got {\"ok\":1}"
+    "iteration 1 got {\"ok\":1}"
+    "teardown got {\"ok\":1}"
+    level=error msg="Error: teardown broke\n\tat teardown (file:///tmp/k6i/life.js:6:128(18))\n" hint="script exception"
+<<FINAL_ANSWER>>

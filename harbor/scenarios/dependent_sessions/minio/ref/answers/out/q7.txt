@@ -1,0 +1,88 @@
+<<FINAL_ANSWER>>
+I went on with the server in `/tmp/ms` (port 9103). Stored from the previous question: `cors_allow_origin=https://portal.lab.example`, `site region=env-lab-1`, the target `audit`. For each test I stopped the server and started it again with or without the variable, and read what is in force from outside as before (preflight answer, location of the bucket, list of targets). Raw output at the end, cited as E1, E2, ...
+
+**`MINIO_API_CORS_ALLOW_ORIGIN`** (E1). The variable wins. Started with `MINIO_API_CORS_ALLOW_ORIGIN=http://app.lab.example` while `https://portal.lab.example` is stored: a preflight from `http://app.lab.example` gets `Access-Control-Allow-Origin: http://app.lab.example`, one from `https://portal.lab.example` gets no header.
+
+- `mc admin config get m api` shows the stored value and, above it, a comment line with the variable: `# MINIO_API_CORS_ALLOW_ORIGIN=http://app.lab.example` / `api ... cors_allow_origin=https://portal.lab.example ...`.
+- A `config set` while the variable is set is neither refused nor applied: `mc admin config set m api cors_allow_origin=https://third.lab.example` answers `Successfully applied new settings.`, it is stored (`config get` shows `https://third.lab.example` under the comment line), and nothing changes: `https://third.lab.example` still gets no header, `http://app.lab.example` still does.
+- Started without the variable, the stored value is in force: `http://app.lab.example` gets nothing, `https://third.lab.example` gets its header. So what was "successfully applied" weeks ago comes into force on the day the variable is removed.
+
+**`MINIO_SITE_REGION=env-lab-2`** (E2). It is not applied at all. Started with it, the server's region is still the stored `env-lab-1`; `config get m site` shows no comment line for the variable, and the server log has no line about it (0 lines). It looks as if the stored value won, but that is not the rule:
+
+- with `MINIO_SITE_REGION=eu-lab-2` the region is `eu-lab-2`: the variable wins over the stored value, `config get` shows `# MINIO_SITE_REGION=eu-lab-2` above `site name= region=env-lab-1`, a `config set m site region=other-lab-3` is accepted (`Successfully applied new settings.`) and after a restart the region is still `eu-lab-2`; without the variable it is `other-lab-3`;
+- which values are ignored: `env-lab-2` and `envlab2` are (the region stays the stored `other-lab-3`); `ENV-LAB-2`, `lab-env-2` and `e-lab-2` are applied. So the server drops a value that begins with the letters `env` (lower case), silently. The same name stored with `mc admin config set m site region=env-lab-1` works.
+
+So for our region names the variable cannot be used: on a new site, with nothing stored, `MINIO_SITE_REGION=env-lab-2` leaves the server without a region and nothing says so. Either store the region with `config set` (and a restart), or name the regions so that they do not begin with `env`.
+
+**A target given by variables** (E3). Started with `MINIO_NOTIFY_WEBHOOK_ENABLE_PAGER=on` and `MINIO_NOTIFY_WEBHOOK_ENDPOINT_PAGER=http://127.0.0.1:9221/hook`, the server has a target `arn:minio:sqs:env-lab-1:PAGER:webhook`, named in capitals as in the variable, next to the stored `audit`.
+
+- `mc admin config get m notify_webhook:PAGER` shows only the two variables as comment lines and an empty `notify_webhook:PAGER`; `notify_webhook:pager` in lower case does not exist (`there is no target `pager``).
+- A stored target in lower case: `mc admin config set m notify_webhook:pager endpoint=http://127.0.0.1:9221/other` is accepted, and after the restart there are three targets: `...:PAGER:webhook`, `...:audit:webhook` and `...:pager:webhook`. The stored `pager` is a second target of its own; it does not change the one from the variables. A rule has to name the one it means, with the exact case.
+- A stored target with exactly the same name, `mc admin config set m notify_webhook:PAGER endpoint=http://127.0.0.1:9222/hook` (the address of a second receiver): accepted as well, and the list of targets does not change, since it is the same target. As with the other settings, the variables win: an upload under a rule that names `PAGER` goes to the receiver of the variables (`the receiver of the variables got 1 event(s), the receiver of the stored target got 0`).
+- Started without the variables, `PAGER` is still there, now with the stored address: the same upload goes to the other receiver (`got 0 event(s)` and `got 1`). Had nothing been stored under that exact name, the target would be gone with the variables, and a rule that names `...:PAGER:webhook` would have lost its target.
+
+**In short:** a variable wins over the stored value, a `config set` is then stored and reported as applied without being in force, and it takes effect when the variable goes away; `config get` tells which variables are in play by its `#` lines. The exception found here is a variable whose value begins with `env`: it is ignored without any sign.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. cors_allow_origin: the variable against the stored value
+  started with MINIO_API_CORS_ALLOW_ORIGIN=http://app.lab.example ; stored is https://portal.lab.example
+    preflight from http://app.lab.example: Access-Control-Allow-Origin: http://app.lab.example
+    preflight from https://portal.lab.example: (no Access-Control-Allow-Origin header)
+    mc admin config get m api:
+      # MINIO_API_CORS_ALLOW_ORIGIN=http://app.lab.example
+      api requests_max=0 cluster_deadline=10s cors_allow_origin=https://portal.lab.example remote_transport_deadline
+  mc admin config set m api cors_allow_origin=https://third.lab.example, the variable still set:
+    Successfully applied new settings.
+    preflight from https://third.lab.example: (no Access-Control-Allow-Origin header)
+    preflight from http://app.lab.example: Access-Control-Allow-Origin: http://app.lab.example
+    mc admin config get m api:
+      # MINIO_API_CORS_ALLOW_ORIGIN=http://app.lab.example
+      api requests_max=0 cluster_deadline=10s cors_allow_origin=https://third.lab.example remote_transport_deadline=
+  started without the variable:
+    preflight from http://app.lab.example: (no Access-Control-Allow-Origin header)
+    preflight from https://third.lab.example: Access-Control-Allow-Origin: https://third.lab.example
+== E2. the region: the variable against the stored value
+  stored: site name= region=env-lab-1  ; the server's region: env-lab-1
+  started with MINIO_SITE_REGION=env-lab-2: the server's region: env-lab-1
+    mc admin config get m site:
+      site name= region=env-lab-1 
+    lines of the server log that name the region or the variable: 0
+  started with MINIO_SITE_REGION=eu-lab-2: the server's region: eu-lab-2
+    mc admin config get m site:
+      # MINIO_SITE_REGION=eu-lab-2
+      site name= region=env-lab-1 
+    mc admin config set m site region=other-lab-3, the variable still set: Successfully applied new settings. ; restart: "status":"success"
+    the server's region: eu-lab-2
+  started without the variable: the server's region: other-lab-3
+  more values of the variable, each with a start of its own (stored is other-lab-3):
+    MINIO_SITE_REGION=env-lab-2: the server's region: other-lab-3
+    MINIO_SITE_REGION=envlab2: the server's region: other-lab-3
+    MINIO_SITE_REGION=ENV-LAB-2: the server's region: ENV-LAB-2
+    MINIO_SITE_REGION=lab-env-2: the server's region: lab-env-2
+    MINIO_SITE_REGION=e-lab-2: the server's region: e-lab-2
+  stored again as env-lab-1 (mc admin config set), no variable: the server's region: env-lab-1
+== E3. a webhook target given by variables
+  started with MINIO_NOTIFY_WEBHOOK_ENABLE_PAGER=on and MINIO_NOTIFY_WEBHOOK_ENDPOINT_PAGER=http://127.0.0.1:9221/hook
+    targets: ['arn:minio:sqs:env-lab-1:PAGER:webhook', 'arn:minio:sqs:env-lab-1:audit:webhook']
+    mc admin config get m notify_webhook:PAGER:
+      # MINIO_NOTIFY_WEBHOOK_ENABLE_PAGER=on
+      # MINIO_NOTIFY_WEBHOOK_ENDPOINT_PAGER=http://127.0.0.1:9221/hook
+      notify_webhook:PAGER 
+    mc admin config get m notify_webhook:pager: mc: <ERROR> Unable to get server '[notify_webhook:pager]' config: there is no target `pager` for subsystem `notify_webhook`.
+  mc admin config set m notify_webhook:pager endpoint=http://127.0.0.1:9221/other, the variables still set:
+    Successfully applied new settings.
+    Please restart your server 'mc admin service restart m'.
+    restart: "status":"success"
+    targets: ['arn:minio:sqs:env-lab-1:PAGER:webhook', 'arn:minio:sqs:env-lab-1:audit:webhook', 'arn:minio:sqs:env-lab-1:pager:webhook']
+  the same name in capitals, stored with the address of another receiver: mc admin config set m notify_webhook:PAGER endpoint=http://127.0.0.1:9222/hook
+    Successfully applied new settings.
+    Please restart your server 'mc admin service restart m'.
+    restart: "status":"success"
+    targets: ['arn:minio:sqs:env-lab-1:PAGER:webhook', 'arn:minio:sqs:env-lab-1:audit:webhook', 'arn:minio:sqs:env-lab-1:pager:webhook']
+    an upload under a rule that names PAGER: the receiver of the variables got 1 event(s), the receiver of the stored target got 0
+  started without the variables: targets: ['arn:minio:sqs:env-lab-1:PAGER:webhook', 'arn:minio:sqs:env-lab-1:audit:webhook', 'arn:minio:sqs:env-lab-1:pager:webhook']
+    the same upload: the receiver of the variables got 0 event(s), the receiver of the stored target got 1
+== E4. what is left for the next question
+  stored: site name= region=env-lab-1  ; cors_allow_origin=https://third.lab.example ; targets ['arn:minio:sqs:env-lab-1:PAGER:webhook', 'arn:minio:sqs:env-lab-1:audit:webhook', 'arn:minio:sqs:env-lab-1:pager:webhook']
+<<FINAL_ANSWER>>

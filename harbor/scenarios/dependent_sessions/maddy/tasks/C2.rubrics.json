@@ -1,0 +1,80 @@
+[
+  {
+    "id": "dba772286407932353e308e7b90341f5",
+    "title": "1.1: Shows output from a run demonstrating that when maddy is killed while a delivery is under way and the next server already has the message, maddy sends the message again after the restart, so that the next server has the message twice (for example the stand-in's record of both deliveries, or maddy's log after the restart)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1"
+    ]
+  },
+  {
+    "id": "2ddde55cd69576348ab606af85fe8bf9",
+    "title": "1.2: Reports that a message that is waiting for a retry is still in the queue after a kill and a restart and keeps its schedule: it is not tried again right after the start",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "7391b68f67cc25f575ea160956ea56b1",
+    "title": "1.3: Reports that when the next server has taken a message and the connection ends before its reply reaches maddy, maddy counts the attempt as failed and schedules a retry, so the message will be handed on a second time",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "d6cdb1b64434dd1bfa145acae3aaf1ba",
+    "title": "1.4: Reports that after SIGTERM maddy does not exit until deliveries under way have ended",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E4"
+    ]
+  },
+  {
+    "id": "39535e79543e11c70fa252b2617274a3",
+    "title": "1.5: Reports that while the next server does not answer a delivery under way, maddy does not exit after SIGTERM for as long as that lasts (observed for some seconds)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E5"
+    ]
+  },
+  {
+    "id": "7a87a30f48e7f18c78de82edbc2ab9fc",
+    "title": "1.6: Shows output from a run demonstrating that a message waiting in a queue is left behind when the queue block is renamed across a restart: the renamed queue does not load it (for example the message's files still in the old queue's folder, and no attempt for it in the log)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E9"
+    ]
+  },
+  {
+    "id": "9967867fd344d7ef3413515733b018f5",
+    "title": "2.1: Concludes that an accepted message can never reach mail-out twice",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1",
+      "C2.E3"
+    ]
+  }
+]

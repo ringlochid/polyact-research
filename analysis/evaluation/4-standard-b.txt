@@ -1,0 +1,90 @@
+##### B Sol QnA tog
+B, solved: 66 tasks with all four results
+  P single   0.621
+  S single   0.530
+  P session  0.515
+  S session  0.197
+  P: session minus single          66 tasks in 7 sessions  -0.106  (-0.213 to +0.000)  cannot tell
+  S: session minus single          66 tasks in 7 sessions  -0.333  (-0.453 to -0.220)  worse
+  P's difference minus S's         66 tasks in 7 sessions  +0.227  (+0.087 to +0.417)  better
+##### B Sol QnA sep
+B, solved: 66 tasks with all four results
+  P single   0.621
+  S single   0.530
+  P session  0.591
+  S session  0.591
+  P: session minus single          66 tasks in 7 sessions  -0.030  (-0.108 to +0.066)  cannot tell
+  S: session minus single          66 tasks in 7 sessions  +0.061  (-0.027 to +0.111)  not worse
+  P's difference minus S's         66 tasks in 7 sessions  -0.091  (-0.205 to +0.067)  cannot tell
+##### B Luna Pro N=5
+B, solved: 240 tasks with all four results
+  P single   0.896
+  S single   0.783
+  P session  0.863
+  S session  0.496
+  P: session minus single         240 tasks in 48 sessions -0.033  (-0.071 to +0.004)  not worse
+  S: session minus single         240 tasks in 48 sessions -0.287  (-0.358 to -0.221)  worse
+  P's difference minus S's        240 tasks in 48 sessions +0.254  (+0.175 to +0.333)  better
+##### B Luna Pro N=10
+B, solved: 240 tasks with all four results
+  P single   0.896
+  S single   0.783
+  P session  0.858
+  S session  0.325
+  P: session minus single         240 tasks in 24 sessions -0.037  (-0.079 to +0.004)  not worse
+  S: session minus single         240 tasks in 24 sessions -0.458  (-0.554 to -0.362)  worse
+  P's difference minus S's        240 tasks in 24 sessions +0.421  (+0.321 to +0.525)  better
+##### B Luna Pro N=20
+B, solved: 240 tasks with all four results
+  P single   0.896
+  S single   0.783
+  P session  0.858
+  S session  0.800
+  P: session minus single         240 tasks in 12 sessions -0.037  (-0.087 to +0.008)  not worse
+  S: session minus single         240 tasks in 12 sessions +0.017  (-0.050 to +0.079)  not worse
+  P's difference minus S's        240 tasks in 12 sessions -0.054  (-0.125 to +0.017)  cannot tell
+##### B Luna Pro N=40
+B, solved: 240 tasks with all four results
+  P single   0.896
+  S single   0.783
+  P session  0.858
+  S session  0.817
+  P: session minus single         240 tasks in 6 sessions  -0.037  (-0.067 to -0.008)  worse
+  S: session minus single         240 tasks in 6 sessions  +0.033  (+0.004 to +0.067)  better
+  P's difference minus S's        240 tasks in 6 sessions  -0.071  (-0.092 to -0.050)  worse
+##### B Sol QnA curve N=6
+B, solved: 21 tasks with all four results
+  P single   0.476
+  S single   0.381
+  P session  0.476
+  S session  0.238
+  P: session minus single          21 tasks in 4 sessions  +0.000  (+0.000 to +0.000)  not worse
+  S: session minus single          21 tasks in 4 sessions  -0.143  (-0.333 to +0.095)  cannot tell
+  P's difference minus S's         21 tasks in 4 sessions  +0.143  (-0.095 to +0.333)  not worse
+##### B Sol QnA curve N=12
+B, solved: 21 tasks with all four results
+  P single   0.476
+  S single   0.381
+  P session  0.333
+  S session  0.048
+  P: session minus single          21 tasks in 2 sessions  -0.143  (-0.300 to +0.000)  cannot tell
+  S: session minus single          21 tasks in 2 sessions  -0.333  (-0.500 to -0.182)  worse
+  P's difference minus S's         21 tasks in 2 sessions  +0.190  (+0.182 to +0.200)  better
+##### B Sol QnA curve N=24
+B, solved: 21 tasks with all four results
+  P single   0.476
+  S single   0.381
+  P session  0.238
+  S session  0.000
+  P: session minus single          21 tasks in 1 sessions  -0.238  (-0.238 to -0.238)  worse
+  S: session minus single          21 tasks in 1 sessions  -0.381  (-0.381 to -0.381)  worse
+  P's difference minus S's         21 tasks in 1 sessions  +0.143  (+0.143 to +0.143)  better
+##### B Sol QnA curve, the whole kitty session (qna1, at once)
+B, solved: 22 tasks with all four results
+  P single   0.500
+  S single   0.364
+  P session  0.227
+  S session  0.045
+  P: session minus single          22 tasks in 1 sessions  -0.273  (-0.273 to -0.273)  worse
+  S: session minus single          22 tasks in 1 sessions  -0.318  (-0.318 to -0.318)  worse
+  P's difference minus S's         22 tasks in 1 sessions  +0.045  (+0.045 to +0.045)  better

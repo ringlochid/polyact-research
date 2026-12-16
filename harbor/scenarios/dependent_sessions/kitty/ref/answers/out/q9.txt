@@ -1,0 +1,76 @@
+<<FINAL_ANSWER>>
+A kitty of its own, set up so that every source shows: kitty was started with `FROM_START=start SHARED=start` in its environment; its kitty.conf has `env FROM_CONF=conf` and `env SHARED=conf`; in the developer's shell I typed `export LATER=later SHARED=later`; the button is a script whose environment has `BUTTON=button SHARED=button` and that runs `kitten @ --to unix:... launch ...`. The launched program writes the five variables it sees to a file. Raw output at the end, cited as E1, E2, ...
+
+**A plain `launch`** (E2): the program sees `FROM_START=start FROM_CONF=conf SHARED=conf`. That is kitty's own environment plus the `env` lines of kitty.conf; for the shared name the value of kitty.conf wins over the one kitty was started with. It does not see LATER: what the developer exported in his shell after the shell was started is not there, and neither is anything of the button's environment. A launched window is a child of kitty, not of the shell the developer is working in.
+
+**`--copy-env`, pressed on the button** (E2): the program sees `BUTTON=button FROM_CONF=conf FROM_START=start SHARED=button`. So `--copy-env` copies the environment of the process that ran `kitten @ launch`, here the button's script: the button's own variable arrives, and for the shared name the button's value wins over kitty.conf. It is not the developer's shell that is copied: LATER is still missing.
+
+**`--env NAME=value`** wins for that name over everything else: `--env SHARED=flag` gives SHARED=flag, also together with `--copy-env` (E2: `BUTTON=button ... SHARED=flag`).
+
+Order for a shared name, weakest first: kitty's own environment, `env` in kitty.conf, `--copy-env`, `--env`.
+
+**The rest of the environment** (E6). Not the same. For this I gave the button what a desktop gives a script: `PATH=/usr/bin:/bin`, a HOME of its own, `TERM=dumb`, and a stray `KITTY_WINDOW_ID=77`.
+
+- What kitty sets for every window survives `--copy-env`: `TERM=xterm-kitty`, the window's own `KITTY_WINDOW_ID`, kitty's `KITTY_LISTEN_ON`. The button's values for these do not get through.
+- What kitty only passes on from its own environment is replaced by the button's: `HOME` is the button's, and `PATH` is the button's `/usr/bin:/bin`. A plain launch has `PATH=/app/kitty/launcher:/usr/local/go/bin:...`: kitty puts its own directory in front, and that is gone with `--copy-env`. In the window launched with `--copy-env`, `kitten` is not found on PATH (E6: `kitten: not found on PATH`; in the plain one it is `/app/kitty/launcher/kitten`). So the helper opened by this button, whose PATH does not have kitty's directory, cannot run `kitten @ ...` or `kitty +kitten ...` by name, and everything else resolved through PATH or HOME follows the button, not the developer and not kitty.
+
+**At the prompt or with a program running** (E3): no difference. With `sleep 600` running in the developer's window, started after the export, the plain launch and the `--copy-env` launch give exactly the same variables as at the prompt.
+
+**Values that are not UTF-8** (E7). I started kitty with `OLD=$'M\xfcller'`, the byte 0xfc in Latin-1. Kitty's own environment holds it as given (`M 374 l l e r` with `od -c`), but the first window's shell has `M l l e r`, and a plain launch shows the program `M   l   l   e   r`: the byte is gone, the value is `Mller`. Through `--copy-env` from the button (whose own `OLD` is the Latin-1 value) and through `--env OLD=<that value>` the program gets `M 357 277 275 l l e r`: the byte is replaced by U+FFFD, the replacement character, three bytes in UTF-8. The same happens when the developer exports it in their shell (`M 374 l l e r` there) and types `kitten @ launch --copy-env`: `M 357 277 275 l l e r`. So no route brings such a value across byte for byte; kitty's own environment drops the byte, the routes through `kitten @` replace it.
+
+**The same command typed in the developer's own shell** (E4): now `--copy-env` does what the developers expect: the new window has `LATER=later` and `SHARED=later`, the shell's current variables, because the process that runs `kitten @ launch` is now a child of that shell and has its environment. A plain launch typed there still has neither.
+
+The rest of the environment is not the same either (E4, the whole environments of a typed `launch` and a typed `launch --copy-env`, compared): with `--copy-env` the window also gets what bash and its startup files set in the developer's shell, `LS_COLORS=...`, `LESSOPEN=| /usr/bin/lesspipe %s`, `LESSCLOSE=...`, `SHLVL=3` instead of 2, and `_=/app/kitty/launcher/kitten` instead of `_=/usr/bin/setsid`; `SHARED` is the shell's `later` instead of the `conf` of kitty.conf. So `--copy-env` from a shell copies the whole shell environment, not only the exported variables one has in mind.
+
+So the button cannot give the helper the developer's exports with `--copy-env`: it copies its own environment. It would have to be run from the developer's shell, or pass the wanted variables with `--env`.
+
+Kitty adds its own variables to every window in all cases: KITTY_WINDOW_ID (different per window), KITTY_PID, TERM=xterm-kitty (E5).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1: how things were started
+kitty was started with FROM_START=start SHARED=start (and the Latin-1 OLD of E7) in its environment; kitty.conf has:
+    env FROM_CONF=conf
+    env SHARED=conf
+the shell of the first window sees: FROM_START=start FROM_CONF=conf SHARED=conf 
+then, typed in that shell: export LATER=later SHARED=later
+the button's own environment has BUTTON=button SHARED=button
+== E2: the button, user at the prompt
+   launch                          -> FROM_CONF=conf FROM_START=start SHARED=conf 
+   launch --copy-env               -> BUTTON=button FROM_CONF=conf FROM_START=start SHARED=button 
+   launch --env SHARED=flag        -> FROM_CONF=conf FROM_START=start SHARED=flag 
+   launch --copy-env --env SHARED=flag -> BUTTON=button FROM_CONF=conf FROM_START=start SHARED=flag 
+== E3: the button, while a program started after the export runs in the user's window (sleep 600)
+   launch                          -> FROM_CONF=conf FROM_START=start SHARED=conf 
+   launch --copy-env               -> BUTTON=button FROM_CONF=conf FROM_START=start SHARED=button 
+== E4: the same commands typed in the user's own shell (kitten @ launch run inside the window)
+   launch                          -> FROM_CONF=conf FROM_START=start SHARED=conf 
+   launch --copy-env               -> FROM_CONF=conf FROM_START=start LATER=later SHARED=later 
+   the whole environment of the two, typed launch and typed launch --copy-env: lines only in one of them (KITTY_WINDOW_ID and WINDOWID left out): < SHARED=conf;< SHLVL=2;< _=/usr/bin/setsid;> LATER=later;> LESSCLOSE=/usr/bin/lesspipe %s %s;> LESSOPEN=| /usr/bin/lesspipe %s;> LS_COLORS=rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:;> SHARED=later;> SHLVL=3;> _=/app/kitty/launcher/kitten;
+== E6: the rest of the environment, with and without --copy-env (the button's PATH is /usr/bin:/bin, its HOME /tmp/envtest/home)
+   launch:
+      HOME=/root
+      KITTY_LISTEN_ON=unix:/tmp/envtest/kitty.sock
+      KITTY_WINDOW_ID=12
+      PATH=/app/kitty/launcher:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      TERM=xterm-kitty
+      /app/kitty/launcher/kitten
+   launch --copy-env:
+      HOME=/tmp/envtest/home
+      KITTY_LISTEN_ON=unix:/tmp/envtest/kitty.sock
+      KITTY_WINDOW_ID=13
+      PATH=/usr/bin:/bin
+      TERM=xterm-kitty
+      kitten: not found on PATH
+== E5: what kitty itself gives every window (first window and a launched one)
+   first window:    KITTY_WINDOW_ID=1 KITTY_PID=6842 TERM=xterm-kitty 
+   launched window: KITTY_PID=6842 KITTY_WINDOW_ID=14 TERM=xterm-kitty  (kitty's pid is 6842)
+== E7: a Latin-1 value (M, the byte 0xfc, ller), byte by byte (od -c)
+   in kitty's own environment (kitty was started with OLD=$'M\xfcller'):    O   L   D   =   M 374   l   l   e   r  \n
+   in the first window's shell:     O   L   D   =   M   l   l   e   r  \n
+   a plain launch, the program sees:    M   l   l   e   r
+   the button, its own OLD=$'M\xfcller', launch --copy-env:    M 357 277 275   l   l   e   r
+   the button, launch --env OLD=<the Latin-1 value>:    M 357 277 275   l   l   e   r
+   typed in the user's shell: export OLD=$'M\xfcller'; the shell holds:    M 374   l   l   e   r
+   typed there: kitten @ launch --copy-env ..., the program sees:    M 357 277 275   l   l   e   r
+<<FINAL_ANSWER>>

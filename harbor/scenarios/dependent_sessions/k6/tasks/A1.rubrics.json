@@ -1,0 +1,79 @@
+[
+  {
+    "id": "bdf52ef3f9e8643f128abfa88c9f3588",
+    "title": "1.1: Reports that responses that fail their checks do not fail the run: the exit status is 0 (the summary shows the check with a ✗ and the share that passed)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "47abde56c9db0e21922467a335f327b7",
+    "title": "1.2: Reports that requests that fail outright (nothing answers at the address) do not fail the run either: exit status 0, with a `Request Failed` warning in the log for each",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "d0b9a3ffbf6d3285ff777737db183713",
+    "title": "1.3: Reports that a crossed threshold makes the run exit with status 99 (`thresholds on metrics ... have been crossed`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E5"
+    ]
+  },
+  {
+    "id": "536791a1c3292ba14443b9b5aa599685",
+    "title": "1.4: Shows output from a run demonstrating that a run in which iterations throw an exception still ends with exit status 0 (for example the error lines of a run whose every iteration throws, next to its exit status)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E6"
+    ]
+  },
+  {
+    "id": "9faf261dcc6c0b48be38a35e68dd4d28",
+    "title": "1.5: Reports that `fail()` ends the iteration it is called in and nothing more: the run goes on and exits with 0",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E7"
+    ]
+  },
+  {
+    "id": "f5eab4057fc97dff86c91d088641cc1e",
+    "title": "1.6: Reports that `exec.test.abort()` ends the run with exit status 108 (`test aborted: ...`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E7"
+    ]
+  },
+  {
+    "id": "103aa0bc44cbafa7006e0cc225d88546",
+    "title": "1.7: Reports that a script that cannot be loaded ends before any iteration with a status that is not 0 (107 for a syntax error)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E8"
+    ]
+  }
+]

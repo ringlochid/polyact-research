@@ -1,0 +1,182 @@
+{
+  "name": "grafana",
+  "task": "qa-6905333b74f22949d97ba9b1",
+  "repository": "/app",
+  "messages": [
+    {
+      "questions": [
+        {
+          "id": "q1",
+          "task": "A1",
+          "text": "tasks/A1.md",
+          "rubrics": "tasks/A1.rubrics.json"
+        },
+        {
+          "id": "q2",
+          "task": "A2",
+          "text": "tasks/A2.md",
+          "rubrics": "tasks/A2.rubrics.json"
+        },
+        {
+          "id": "q3",
+          "task": "A3",
+          "text": "tasks/A3.md",
+          "rubrics": "tasks/A3.rubrics.json"
+        },
+        {
+          "id": "q4",
+          "task": "B1",
+          "text": "tasks/B1.md",
+          "rubrics": "tasks/B1.rubrics.json"
+        },
+        {
+          "id": "q5",
+          "task": "B2",
+          "text": "tasks/B2.md",
+          "rubrics": "tasks/B2.rubrics.json"
+        },
+        {
+          "id": "q6",
+          "task": "C1",
+          "text": "tasks/C1.md",
+          "rubrics": "tasks/C1.rubrics.json",
+          "judged_with": [
+            "tasks/C-change.md"
+          ]
+        },
+        {
+          "id": "q7",
+          "task": "C2",
+          "text": "tasks/C2.md",
+          "rubrics": "tasks/C2.rubrics.json"
+        },
+        {
+          "id": "q8",
+          "task": "C3",
+          "text": "tasks/C3.md",
+          "rubrics": "tasks/C3.rubrics.json"
+        },
+        {
+          "id": "q9",
+          "task": "I1",
+          "text": "tasks/I1.md",
+          "rubrics": "tasks/I1.rubrics.json"
+        },
+        {
+          "id": "q10",
+          "task": "S1",
+          "text": "tasks/S1.md",
+          "rubrics": "tasks/S1.rubrics.json"
+        }
+      ],
+      "arrives": {
+        "afterSeconds": 0
+      }
+    },
+    {
+      "change": "tasks/C-change.md",
+      "of": "q6",
+      "arrives": {
+        "afterSeconds": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "disk",
+      "what": "the instance on port 3101 with its provider and the dashboard files in /tmp/ga/dashboards"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "context",
+      "what": "which file is which dashboard, and how a scan and its result are watched"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the same instance, with the dashboards and their ids and histories as they are by then"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "context",
+      "what": "what the provider did so far to these dashboards, to tell what a change of the configuration does"
+    },
+    {
+      "from": "q3",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the same instance with the provider put back, and its provisioned dashboards"
+    },
+    {
+      "from": "q1",
+      "to": "q5",
+      "kind": "context",
+      "what": "what a provisioned dashboard is, how the provider's YAML is changed and a scan is watched"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "context",
+      "what": "the calls of the dashboard API and what they answer on ordinary dashboards (versions, overwrite, the folder)"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "disk",
+      "what": "the instance on port 3103 and its ini in /tmp/gc"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "context",
+      "what": "the three sources of a setting and how to read what is in effect"
+    },
+    {
+      "from": "q6",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the data of that instance, with the dashboard keep in it"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the instance as the second question left it, serving on its TCP port again"
+    },
+    {
+      "from": "q6",
+      "to": "q8",
+      "kind": "context",
+      "what": "which source wins over which"
+    },
+    {
+      "from": "q1",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the cases without a refusal or an error, as the answers wrote them down"
+    },
+    {
+      "from": "q2",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q3",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q8",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    }
+  ]
+}

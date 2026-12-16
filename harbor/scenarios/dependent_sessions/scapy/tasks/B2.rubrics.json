@@ -1,0 +1,70 @@
+[
+  {
+    "id": "43f1a07abc6353cf0a04aa7ff7d7b264",
+    "title": "1.1: Reports that offline a `filter=` is applied by tcpdump: scapy runs the file through tcpdump with the expression and reads what comes out",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E1"
+    ]
+  },
+  {
+    "id": "35f9472db3fee8a55b4d6b1aaf5aa904",
+    "title": "1.2: Reports that on the day's file the appended layer-3 packet, although it is UDP, is returned neither by `filter=\"udp\"` nor by `lfilter=lambda p: UDP in p`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E2",
+      "B2.E6"
+    ]
+  },
+  {
+    "id": "db5e814f68b84a87e1c6da596d406c5d",
+    "title": "1.3: Shows output from a run demonstrating that with `filter=` the last packet of the file that ends inside it is not returned (for example the packets returned for `/tmp/rig/day-cut.pcap` with a filter that the whole packet matches, or tcpdump's `truncated dump file` line)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "a8a02f03ba96d90f5cf12a09841281ee",
+    "title": "1.4: Shows output from a run demonstrating that a gzip file cannot be read with `filter=`: the call fails with `Scapy_Exception: No data could be read!` (for example the exception, or tcpdump's own `unknown file format`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E5"
+    ]
+  },
+  {
+    "id": "6c00f24d67d9eb99d05e65ee46cc923e",
+    "title": "1.5: Reports that the same gzip file is read normally without `filter=`, also with `lfilter`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E5",
+      "B2.E6"
+    ]
+  },
+  {
+    "id": "5dd6ded6d95eeb68866027d873e7db95",
+    "title": "1.6: Shows output from a run demonstrating that the simulator's `nano=True` file of the first question, read with `filter=`, gives its times cut to microseconds: 1733097600.452379, 1733097601.559772 and 1733097602.924210 (for example next to the same file read without a filter, and to 1733097602.924211 in the file written with the defaults)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E4"
+    ]
+  }
+]

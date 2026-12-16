@@ -1,0 +1,25 @@
+== E1. the default address: a first test (2 VUs, 30 s), no --address given
+  status at localhost:6565: running true, vus 2, vus-max 2, stopped false
+== E2. a second test is started the same way (5 VUs, 8 s)
+  the second's log: level=warning msg="Error from API server" error="listen tcp 127.0.0.1:6565: bind: address already in use"
+  the second test: still running
+  status at localhost:6565: running true, vus 2, vus-max 2, stopped false
+  k6 status: status: 7 paused: "false" vus: "2" vus-max: "2" stopped: false running: true tainted: false 
+ [exit 0]
+== E3. a stop sent to the address while both run
+  PATCH /v1/status with stopped true: {"data":{"type":"status","id":"default","attributes":{"status":7,"paused":false,"vus":2,"vus-max":2,"stopped":true,"running":true,"tainted":false}}}
+  the first test: ended, exit status 103 ; log: level=error msg="test run stopped from REST API"
+  the second test: still running
+== E4. the first has ended, the second still runs
+  status at localhost:6565: no answer (connection refused)
+  k6 status: level=error msg="Get \"http://localhost:6565/v1/status\": dial tcp [::1]:6565: connect: connection refused" 
+ [exit 255]
+  the second test in the end: ended, exit status 0 ; its summary has its beats: 1 line ; teardown ran: yes
+== E5. the same address given to both with --address 127.0.0.1:6603
+  the second's log: level=error msg="Error from API server" error="listen tcp 127.0.0.1:6603: bind: address already in use"
+  the second test: ended, exit status 106 ; beats in its summary: 0 line ; teardown ran: no
+  status at 127.0.0.1:6603: running true, vus 2, vus-max 2, stopped false
+  (the first stopped through the API: ended, exit status 103)
+== E6. each with an address of its own (6604 and 6605)
+  at 6604: running true, vus 2, vus-max 2, stopped false ; at 6605: running true, vus 5, vus-max 5, stopped false
+  a stop sent to 6605: the second: ended, exit status 103 ; the first: still running

@@ -1,0 +1,1 @@
+A correction to the question about the server's settings: our clients are not `mc`. They are scripts and SDKs that sign their requests for the region `us-east-1`, which is fixed in their configuration. So answer the part about what the region changes for clients for such clients: which of their requests still work once the region is in force, and what do the others get?

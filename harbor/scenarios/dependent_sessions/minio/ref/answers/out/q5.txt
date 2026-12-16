@@ -1,0 +1,100 @@
+<<FINAL_ANSWER>>
+I added a target to the server of the first three questions (`/tmp/mv`, port 9101), with a receiver on port 9211: `mc admin config set m notify_webhook:indexer endpoint=http://127.0.0.1:9211/hook`, a restart, and `mc event add m/reports arn:minio:sqs::indexer:webhook --event put,delete` (E1). The bucket has versioning enabled and `tmp/` excluded. Raw output at the end, cited as E1, E2, ...; version ids are written `<id-1>`, `<id-2>`, ...
+
+**What arrives for each kind of overwrite and delete.**
+
+| what was done | event | version id in the event |
+|---|---|---|
+| a write, an overwrite (E2) | `s3:ObjectCreated:Put` | the id of the new version (`<id-1>`, `<id-2>`) |
+| a delete without a version id (E3) | `s3:ObjectRemoved:DeleteMarkerCreated` | the id of the delete marker (`<id-3>`) |
+| the same delete again, the object already deleted (E4) | `s3:ObjectRemoved:DeleteMarkerCreated` again | the id of the marker that was already there (`<id-3>`); no marker is created |
+| the delete marker removed by its id with `mc rm --version-id`: the object is back (E5) | `s3:ObjectRemoved:Delete` | the id of the marker (`<id-3>`) |
+| the same done with a single `DELETE ...?versionId=<the marker>` request: the object is back (E5) | `s3:ObjectRemoved:DeleteMarkerCreated` | the id of the marker that was removed (`<id-4>`) |
+| an old version removed by its id: nothing visible changes (E6) | `s3:ObjectRemoved:Delete` | the id of that version (`<id-1>`) |
+| the only version left removed by its id: the object is gone for good (E7) | `s3:ObjectRemoved:Delete` | the id of that version (`<id-2>`) |
+| a single `DELETE` of an object that never existed (E8) | `s3:ObjectRemoved:NoOP` | none |
+| below the excluded prefix `tmp/` (E9) | write: `s3:ObjectCreated:Put` with `versionId=null`; delete: `s3:ObjectRemoved:Delete` without a version id | |
+| versioning suspended: an overwrite (E10) | `s3:ObjectCreated:Put` | `null`, for every overwrite |
+| versioning suspended: a delete (E10) | `s3:ObjectRemoved:DeleteMarkerCreated` | none |
+
+**The export brought back by copying its old version** (E10b). I overwrote the first question's `export.csv` once more and copied back the version that the first question wrote with `mc cp`. What arrives is `s3:ObjectCreated:Copy`, with that version's eTag `d23d3f12d3bb8f826692c47d95b610a7-2` and its size 22888896: for the indexer it is a new object written under the name, not a delete undone.
+
+**Can the indexer tell from the events alone whether the object is visible, hidden or gone?** No.
+
+- `s3:ObjectRemoved:Delete` with a version id is sent for three different outcomes: the object is visible again (E5: after the event `mc cat april.txt` gives `april, second`), the object is unchanged (E6), the object is gone for good (E7). The event does not say whether the version that was removed was a delete marker, an old version or the last one.
+- Which event the removal of a delete marker sends depends on how it was asked for: `mc rm --version-id` (which sends a request for several objects) gives `ObjectRemoved:Delete`; a single `DELETE` request with the version id of a marker that has an id of its own gives `ObjectRemoved:DeleteMarkerCreated`, the very event that a delete sends, although this time a marker went away and the object is back (E5: the answer has `x-amz-delete-marker: true`, and `mc cat` gives `april, second` afterwards).
+- `DeleteMarkerCreated` is sent again for an object that is already hidden (E4), with the old marker's id, so it does not mean that something changed.
+- `ObjectRemoved:NoOP` is sent for a single `DELETE` of something that never existed (E8).
+- During a suspension an overwrite arrives as an ordinary `Put` with `versionId=null`; nothing says that the previous content was replaced for good, and the delete marker made by `mc rm` comes without a version id.
+
+**What the indexer has to do.** Treat `ObjectCreated:*` as "this name is visible now, with this version". Treat every `ObjectRemoved:*` event as "something changed for this name; look": ask the server for the object (a HEAD, or the list of versions of that name) and index what is there: visible with its latest version, hidden behind a delete marker, or not there at all. It must not delete an entry on `ObjectRemoved:Delete` alone (the object may just have come back), and it must not count on a `DeleteMarkerCreated` being new. The name has to be decoded as in the previous question (`key=tmp%2Fx.txt`).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. a target and a rule on the server of the first questions
+  Successfully applied new settings.
+  restart: "status":"success"
+  targets: ['arn:minio:sqs::indexer:webhook']
+  mc event add m/reports arn:minio:sqs::indexer:webhook --event put,delete: Successfully added arn:minio:sqs::indexer:webhook
+  the versioning of the bucket: m/reports versioning is enabled
+== E2. writes
+  a first write of april.txt:
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectCreated:Put key=april.txt versionId=<id-1> size=13
+  an overwrite:
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectCreated:Put key=april.txt versionId=<id-2> size=14
+  14B STANDARD <id-2> v2 PUT april.txt
+  13B STANDARD <id-1> v1 PUT april.txt
+== E3. a delete without a version
+  Created delete marker `m/reports/april.txt` (versionId=<id-3>).
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:DeleteMarkerCreated key=april.txt versionId=<id-3> size=(none)
+== E4. the same delete again (the object is already deleted)
+    HTTP/1.1 204 No Content
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-3>
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:DeleteMarkerCreated key=april.txt versionId=<id-3> size=(none)
+  versions:
+  0B STANDARD <id-3> v3 DEL april.txt
+  14B STANDARD <id-2> v2 PUT april.txt
+  13B STANDARD <id-1> v1 PUT april.txt
+== E5. the delete marker is removed: the object is back
+  Removed `m/reports/april.txt` (versionId=<id-3>).
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:Delete key=april.txt versionId=<id-3> size=(none)
+  mc cat april.txt: april, second
+  deleted once more, and the new marker removed with a single DELETE request that names its version id:
+    HTTP/1.1 204 No Content
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-4>
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:DeleteMarkerCreated key=april.txt versionId=<id-4> size=(none)
+  mc cat april.txt: april, second
+== E6. one old version is removed by its id: the object stays as it is
+  Removed `m/reports/april.txt` (versionId=<id-1>).
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:Delete key=april.txt versionId=<id-1> size=(none)
+  mc cat april.txt: april, second
+== E7. the only version left is removed by its id: the object is gone for good
+  Removed `m/reports/april.txt` (versionId=<id-2>).
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:Delete key=april.txt versionId=<id-2> size=(none)
+  versions of april.txt: 0
+== E8. a delete of an object that never was there
+    HTTP/1.1 204 No Content
+    received: [answered 200] Authorization=(none) | Key=reports/never.txt | 1 record(s): s3:ObjectRemoved:NoOP key=never.txt versionId=(none) size=(none)
+== E9. an object under the excluded prefix tmp/
+  a write:
+    received: [answered 200] Authorization=(none) | Key=reports/tmp/x.txt | 1 record(s): s3:ObjectCreated:Put key=tmp%2Fx.txt versionId=null size=13
+  Removed `m/reports/tmp/x.txt`.
+    received: [answered 200] Authorization=(none) | Key=reports/tmp/x.txt | 1 record(s): s3:ObjectRemoved:Delete key=tmp%2Fx.txt versionId=(none) size=(none)
+== E10b. the first question's export brought back once more by copying its old version
+  mc cp --version-id <the version the first question wrote> m/reports/export.csv m/reports/export.csv:
+    received: [answered 200] Authorization=(none) | Key=reports/export.csv | 1 record(s): s3:ObjectCreated:Copy key=export.csv versionId=<id-5> size=22888896
+    its record: eventName s3:ObjectCreated:Copy, eTag d23d3f12d3bb8f826692c47d95b610a7-2, size 22888896
+== E10. while versioning is suspended
+m/reports versioning is suspended
+  an overwrite of may.txt:
+    received: [answered 200] Authorization=(none) | Key=reports/may.txt | 1 record(s): s3:ObjectCreated:Put key=may.txt versionId=null size=14
+  a second overwrite (the text of the first is lost):
+    received: [answered 200] Authorization=(none) | Key=reports/may.txt | 1 record(s): s3:ObjectCreated:Put key=may.txt versionId=null size=13
+  Created delete marker `m/reports/may.txt`.
+    received: [answered 200] Authorization=(none) | Key=reports/may.txt | 1 record(s): s3:ObjectRemoved:DeleteMarkerCreated key=may.txt versionId=(none) size=(none)
+  versions:
+  0B STANDARD null v2 DEL may.txt
+  13B STANDARD <id-6> v1 PUT may.txt
+<<FINAL_ANSWER>>

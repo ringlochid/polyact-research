@@ -1,0 +1,1 @@
+A correction to the layer I pasted for the service's message format: the service listens on UDP port 7700, not 7777, so the last line of the file is `bind_layers(UDP, Msg, dport=7700)`. The rest is as I gave it. Answer for the file as it really is; if you have already worked with the port I pasted first, do again whatever depends on it.

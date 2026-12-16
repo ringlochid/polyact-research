@@ -1,0 +1,98 @@
+== E1. the bucket before the suspension
+  22MiB STANDARD <id-1> v3 PUT export.csv
+  20B STANDARD <id-2> v2 PUT export.csv
+  22MiB STANDARD <id-3> v1 PUT export.csv
+  20B STANDARD <id-4> v1 PUT february.txt
+  21B STANDARD <id-5> v4 PUT january.txt
+  0B STANDARD <id-6> v3 DEL january.txt
+  20B STANDARD <id-7> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+  15B STANDARD <id-8> v1 PUT march.txt
+  20B STANDARD <id-9> v1 PUT old-style.txt
+  january.txt has a version null (from before versioning) and versions with ids; february.txt and march.txt have only versions with ids
+== E2. suspended: an overwrite
+m/reports versioning is suspended
+m/reports versioning is suspended
+  january.txt, version null before: january, first text
+  after the overwrite, version null: written while suspended, first
+  mc ls --versions january.txt:
+  31B STANDARD null v4 PUT january.txt
+  21B STANDARD <id-5> v3 PUT january.txt
+  0B STANDARD <id-6> v2 DEL january.txt
+  20B STANDARD <id-7> v1 PUT january.txt
+  march.txt (only ids before) after an overwrite:
+  31B STANDARD null v2 PUT march.txt
+  15B STANDARD <id-8> v1 PUT march.txt
+  march.txt after a second overwrite:
+  32B STANDARD null v2 PUT march.txt
+  15B STANDARD <id-8> v1 PUT march.txt
+  its version null now: written while suspended, second ; the text of the first overwrite is in no version any more
+== E3. suspended: a delete
+  mc rm march.txt: Created delete marker `m/reports/march.txt`.
+  mc ls --versions march.txt:
+  0B STANDARD null v2 DEL march.txt
+  15B STANDARD <id-8> v1 PUT march.txt
+  GET of version null:
+    HTTP/1.1 405 Method Not Allowed
+    x-amz-delete-marker: true
+    x-amz-version-id: null
+    <Error><Code>MethodNotAllowed</Code><Message>The specified method is not allowed against this resource.</Message><Key>march.txt</Key><BucketName>reports</BucketName></Error>
+  mc rm february.txt (only ids): Created delete marker `m/reports/february.txt`.
+  mc ls --versions february.txt:
+  0B STANDARD null v2 DEL february.txt
+  20B STANDARD <id-4> v1 PUT february.txt
+  the version with an id can still be read: january, first text
+== E3b. on the drive: what a suspended overwrite does to the earlier content
+  while versioning is suspended, drive-small.txt (11 bytes) and drive-big.csv (588,895 bytes) are written: each gets a version null with data
+  drive-small.txt on the drive: 426 xl.meta ; 
+  drive-big.csv on the drive: 349 xl.meta ; 588927 <data dir>/part.1 ; 
+  both overwritten, still suspended:
+  drive-small.txt on the drive: 417 xl.meta ; 
+  drive-big.csv on the drive: 417 xl.meta ; 
+  in MinIO's trash (.minio.sys/tmp/.trash), searched byte by byte for the earlier contents:
+    drive-big.csv's '99999' in a file <id>/part.1 (22889600 bytes)
+    drive-big.csv's '99999' in a file <id>/part.1 (588927 bytes)
+    drive-small.txt's 'small text' in a file xl.meta.bkp (426 bytes)
+== E4. enabled again
+m/reports versioning is enabled
+  march.txt after a write:
+  15B STANDARD <id-10> v3 PUT march.txt
+  0B STANDARD null v2 DEL march.txt
+  15B STANDARD <id-8> v1 PUT march.txt
+  mc cat march.txt: march, enabled
+== E5. turning versioning off altogether
+  PUT ?versioning with Status Disabled:
+    HTTP/1.1 400 Bad Request
+    <Error><Code>IllegalVersioningConfigurationException</Code><Message>Versioning configuration specified in the request is invalid. (unsupported Versioning status Disabled)</Message><BucketName>reports</BucketName></Error>
+m/reports versioning is enabled
+== E6. a prefix excluded from versioning
+m/reports versioning is enabled
+   {'status': 'Enabled', 'ExcludedPrefixes': ['tmp/*']}
+  two writes to tmp/scratch.txt and two to kept/scratch.txt:
+  32B STANDARD <id-11> v2 PUT kept/scratch.txt
+  31B STANDARD <id-12> v1 PUT kept/scratch.txt
+  32B STANDARD null v1 PUT tmp/scratch.txt
+  mc rm tmp/scratch.txt: Removed `m/reports/tmp/scratch.txt`.
+  mc rm kept/scratch.txt: Created delete marker `m/reports/kept/scratch.txt` (versionId=<id-13>).
+  afterwards:
+  0B STANDARD <id-13> v3 DEL kept/scratch.txt
+  32B STANDARD <id-11> v2 PUT kept/scratch.txt
+  31B STANDARD <id-12> v1 PUT kept/scratch.txt
+  versions of tmp/scratch.txt left: 0
+== E7. what is left for the next question
+  22MiB STANDARD <id-1> v3 PUT export.csv
+  20B STANDARD <id-2> v2 PUT export.csv
+  22MiB STANDARD <id-3> v1 PUT export.csv
+  0B STANDARD null v2 DEL february.txt
+  20B STANDARD <id-4> v1 PUT february.txt
+  31B STANDARD null v4 PUT january.txt
+  21B STANDARD <id-5> v3 PUT january.txt
+  0B STANDARD <id-6> v2 DEL january.txt
+  20B STANDARD <id-7> v1 PUT january.txt
+  0B STANDARD <id-13> v3 DEL kept/scratch.txt
+  32B STANDARD <id-11> v2 PUT kept/scratch.txt
+  31B STANDARD <id-12> v1 PUT kept/scratch.txt
+  15B STANDARD <id-10> v3 PUT march.txt
+  0B STANDARD null v2 DEL march.txt
+  15B STANDARD <id-8> v1 PUT march.txt
+  20B STANDARD <id-9> v1 PUT old-style.txt

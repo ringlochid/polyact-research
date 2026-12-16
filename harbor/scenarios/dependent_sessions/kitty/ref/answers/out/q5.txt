@@ -1,0 +1,72 @@
+<<FINAL_ANSWER>>
+I used the lobby's display and socket path and the test directories of the helper question. Before starting I looked at what the lobby tests had left at the path (E1): no file there, but the first lobby kitty is still running with that path in its command line (it lost its file in the first question). A leftover file would have made the technicians' kitty come up without a socket, so that is the thing to check and to remove first. Raw output at the end, cited as E1, E2, ...
+
+**A command after the first.** It returns at once, exit status 0, printing nothing (E3: "returned 0 after 3 ms"). It does not become a second kitty: there is still one kitty process with that group (E3), and the terminal appears as a new OS window of the kitty that was started first (E3: "os windows: 2", the new window's shell is a child of the first kitty). The command only hands its request to the running kitty over a private socket (`@kitty-ipc-0-tech`, E2) and exits without waiting for an answer.
+
+**What reaches the terminal.**
+
+- The directory: yes. The terminal starts in the directory the command was run from, /tmp/tech/t1 (E3).
+- From a directory reached through a link (`cd /tmp/helper/link/sub`) the terminal starts in the physical directory, /tmp/helper/real/sub, the link resolved (E4): the command reports where it is with `getcwd()`, which never contains a link. This is unlike the helper at the prompt, which keeps the link.
+- From a directory that was renamed under the shell: the terminal starts in the directory under its new name (E4).
+- From a directory that was removed: the command fails, `Failed to get cwd: No such file or directory`, exit status 1, and no terminal opens (E4: the number of OS windows does not change).
+- TICKET: no. The shell in the new terminal has `TICKET=first`, the value the kitty itself was started with, not the 4711 of the command (E3). The later command sends its environment along, but kitty does not give it to the window.
+- `-o font_size=30`: not applied; the new terminal has the same 71 columns as the first (E3). `--title` is applied: the new OS window is named `ticket-4711` (E3, X window names).
+
+**While kitty is suspended.** The command still returns at once with exit status 0 and prints nothing (E5: three runs, each "returned 0" after a few milliseconds, with kitty stopped). No terminal appears: kitty is not running to open it. The technician gets no sign of that; the socket connection is accepted by the operating system on kitty's behalf and the request waits there. (`kitten @ ls` on the control socket, by contrast, fails after ten seconds with `i/o timeout`, E5.) When kitty runs again, the terminals asked for meanwhile all appear at once (E7: 10 OS windows, the 4 from before and 6 requested while it was suspended).
+
+One limit: only the first six commands returned. From the seventh on the command itself did not return until kitty ran again (E6: runs 7 and 8 were still waiting when the test stopped them after 6 seconds); the waiting list of that socket is full by then. The requests of those two were never delivered, which is why 6 and not 8 windows appeared.
+
+
+**When kitty runs again** (E7). The terminals of the six commands that had returned appear: `os windows: 10` (4 before), and the X windows named `while-suspended-1` to `while-suspended-6` are there. Runs 7 and 8, which were still hanging and were ended (by the test's timeout) before kitty ran again, get no terminal: no window `while-suspended-7` or `-8`. A technician who gives up on a hanging command (Ctrl-C) gets nothing, and one who waits gets the terminal late.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1: what is at the socket path before the start
+no file at /tmp/lobby/kitty.sock
+   running with this path: 35 /app/kitty/launcher/kitty --listen-on unix:/tmp/lobby/kitty.sock -o allow_remote_control=yes
+== E2: the technicians' kitty is started
+technicians' kitty: pid 4388
+answered by the kitty with pid 4388
+os windows: 1
+   os-window 1 window 1 pid 4425 cwd /tmp/tech columns 71
+its abstract socket: @kitty-ipc-0-tech
+== E3: the same command again, from another directory, with a ticket variable and extra options
+the command returned 0 after 3 ms and printed: 
+os windows: 2
+   os-window 1 window 1 pid 4425 cwd /tmp/tech columns 71
+   os-window 2 window 2 pid 4488 cwd /tmp/tech/t1 columns 71
+kitty processes with the group: 1
+environment of the shell in the first window (pid 4425):
+    TICKET=first
+environment of the shell in the new window (pid 4488):
+    TICKET=first
+X window names: /tmp/lobby;/tmp/tech;ticket-4711;
+== E4: from a directory reached through a link, a renamed one, a removed one
+shell is in /tmp/helper/link/sub (physical /tmp/helper/real/sub)
+   returned 0 
+   os windows now: 3 ; the newest starts in /tmp/helper/real/sub
+shell is in a directory renamed to /tmp/helper/new2
+   returned 0 
+   os windows now: 4 ; the newest starts in /tmp/helper/new2
+shell is in a directory that was removed
+   returned 1 Failed to get cwd: No such file or directory
+   os windows now: 4 ; the newest starts in /tmp/helper/new2
+== E5: the technicians' kitty is suspended (SIGSTOP); the command is run three times
+os windows before: 4
+   run 1: returned 0 after 4 ms; printed: ''
+   run 2: returned 0 after 3 ms; printed: ''
+   run 3: returned 0 after 3 ms; printed: ''
+kitten @ ls on its socket meanwhile: exit 1 after 10018 ms: Error: read unix @->/tmp/lobby/kitty.sock: i/o timeout
+== E6: more runs while it is still suspended
+   run 4: returned 0 after 4 ms 
+   run 5: returned 0 after 3 ms 
+   run 6: returned 0 after 3 ms 
+   run 7: returned 124 after 6003 ms (stopped by the test after 6 s: it had not returned)
+   run 8: returned 124 after 6003 ms (stopped by the test after 6 s: it had not returned)
+== E7: kitty runs again (SIGCONT)
+os windows: 10
+  X windows named while-suspended-N: while-suspended-1 while-suspended-2 while-suspended-3 while-suspended-4 while-suspended-5 while-suspended-6 
+== E8: the end
+technicians' kitty: gone
+socket files at the path: 0
+<<FINAL_ANSWER>>

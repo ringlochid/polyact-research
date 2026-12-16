@@ -1,0 +1,68 @@
+[
+  {
+    "id": "87b02a23f9a4a14df825769421652f81",
+    "title": "1.1: Reports that a word finds an alias through another form of that word in its note (for example 'shops' finds the note 'Shopping at the farmers market')",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "f4af0dd160742c7caa3d93f188d7ff75",
+    "title": "1.2: Shows output from a run demonstrating that a search word does not find an alias through every word related to one in its note (for example a search that returns nothing, with the note it might have found)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "a8cd2c2ec86fa3655420accd830e411f",
+    "title": "1.3: Reports that two words from a note find the alias in either order (for example 'market farmers')",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "46bee967ee22700815bf899186fcc945",
+    "title": "1.4: Reports that an underscore in a query stands for any single character (for example 'bank_one' also returns bankxone@...)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "426d5b422571d5db2d422e5dfa0fec21",
+    "title": "1.5: Reports that two words are not matched as text against the address: a query like 'bank one' finds nothing although the address bank_one@... exists",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "9ae59caeceebddca8327b0e657a3a15b",
+    "title": "2.1: Concludes that the search finds exactly the aliases whose address or note contains the typed text as it stands, and nothing else",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  }
+]

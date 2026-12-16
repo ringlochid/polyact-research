@@ -1,0 +1,68 @@
+[
+  {
+    "id": "077c678347969920adf4f1bc5ef20fe9",
+    "title": "1.1: Reports that turning compression on leaves the mail already stored uncompressed",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  },
+  {
+    "id": "476a7d45ce503deb6a0bd3a53253dd82",
+    "title": "1.2: Reports that after compression is turned off again, the messages that were stored compressed can still be opened",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "bba53e3d604e42c28b65f7c362ddb1dd",
+    "title": "1.3: Shows output from a run demonstrating that once `fsstore` points to the other folder a client cannot open the messages stored before the change (for example the server's reply to the fetch)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "7912350b5fd0093b7fd6c612c62cb12e",
+    "title": "1.4: Shows output from a run demonstrating that with `fsstore` pointing to the other folder maddyctl cannot remove what was stored before the change, a message or an account that holds such mail (for example the command's output and the message still listed afterwards, or the account still there)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E4"
+    ]
+  },
+  {
+    "id": "0d916032d1a368a20bd99f017211aed0",
+    "title": "1.5: Reports that when the `fsstore` change is taken back, the mail stored in the meantime is what can no longer be opened",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E5"
+    ]
+  },
+  {
+    "id": "3062f60dd96dfe0258624de996c581eb",
+    "title": "2.1: Concludes that the mail stored before stays readable when `fsstore` is pointed at another folder",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  }
+]

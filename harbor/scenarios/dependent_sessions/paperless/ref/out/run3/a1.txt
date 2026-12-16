@@ -1,0 +1,59 @@
+
+===== A1.E0 the sample files, as the programs save them =====
+  Notiz.txt           61 bytes
+  Bericht alt.txt     63 bytes
+  Bericht neu.txt     68 bytes
+  Etiketten.txt      116 bytes
+  Kundenliste.csv     62 bytes
+  Umsaetze.csv        72 bytes
+  Mail Angebot.txt   149 bytes
+what the type detection that paperless uses (libmagic) says about each:
+  Bericht alt.txt    text/plain
+  Bericht neu.txt    text/plain
+  Etiketten.txt      text/plain
+  Kundenliste.csv    application/csv
+  Mail Angebot.txt   message/rfc822
+  Notiz.txt          text/plain
+  Umsaetze.csv       text/plain
+
+===== A1.E1 all of them are saved into the share =====
+17:35:38 seven files copied into the share
+documents: 3
+  title='Bericht neu' created=2026-11-27 tags=[] md5=d2e1e42c chars=63 text='\ufeffRechnung Nr. 4512 Müller & Söhne, Gärtnerei Betrag: 99,00 EUR'
+  title='Notiz' created=2026-11-27 tags=[] md5=d160df33 chars=58 text='Notiz für das Büro: der Schlüssel liegt beim Hausmeister.'
+  title='Umsaetze' created=2022-05-02 tags=[] md5=d5fb34ff chars=72 text='Datum;Betrag;Text 02.05.2022;120,50;Gartenmauer 03.05.2022;19,99'
+task records for documents: 7 (failed: 4); waiting in the queue: 0
+  FAILED Bericht alt.txt            'utf-8' codec can't decode byte 0xfc in position 19: invalid start byte
+  ok     Bericht neu.txt            Success
+  FAILED Etiketten.txt              'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+  FAILED Kundenliste.csv            Kundenliste.csv: Unsupported mime type application/csv
+  FAILED Mail Angebot.txt           Mail Angebot.txt: Unsupported mime type message/rfc822
+  ok     Notiz.txt                  Success
+  ok     Umsaetze.csv               Success
+in the folder: Bericht alt.txt Etiketten.txt Kundenliste.csv Mail Angebot.txt 
+
+===== A1.E2 the reports in a Windows encoding and in UTF-16 =====
+  FAILED Bericht alt.txt            'utf-8' codec can't decode byte 0xfc in position 19: invalid start byte
+  FAILED Etiketten.txt              'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+
+===== A1.E3 the two kinds of .csv =====
+  FAILED Kundenliste.csv            Kundenliste.csv: Unsupported mime type application/csv
+  ok     Umsaetze.csv               Success
+  title='Umsaetze' created=2022-05-02 tags=[] md5=d5fb34ff chars=72 text='Datum;Betrag;Text 02.05.2022;120,50;Gartenmauer 03.05.2022;19,99'
+  ok     Umsaetze.csv               Success
+
+===== A1.E4 the saved e-mail =====
+  FAILED Mail Angebot.txt           Mail Angebot.txt: Unsupported mime type message/rfc822
+
+===== A1.E5 the till's file: empty at first, filled later =====
+17:35:57 Kasse.txt created, empty
+  FAILED Kasse.txt                  Kasse.txt: Unsupported mime type inode/x-empty
+17:36:08 the till has written its content into Kasse.txt
+17:36:22 14 s later: lines in the consumer's output since then: 0
+task records for Kasse.txt: 1
+in the folder: Bericht alt.txt Etiketten.txt Kasse.txt Kundenliste.csv Mail Angebot.txt 
+
+===== A1.E6 the report with a byte-order mark =====
+  title='Bericht neu' created=2026-11-27 tags=[] md5=d2e1e42c chars=63 text='\ufeffRechnung Nr. 4512 Müller & Söhne, Gärtnerei Betrag: 99,00 EUR'
+  ok     Bericht neu.txt            Success
+first characters of the stored text: '\ufeffRechnung Nr'

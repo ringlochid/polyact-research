@@ -1,0 +1,81 @@
+<<FINAL_ANSWER>>
+I used what the tests for the two previous questions left: the stand-in endpoint's record of every request (with the answer it gave), and the rows that were in `sync_event` at the end of each test, which I had written down before emptying the table for the next one. For "what becomes of them" and for the order I ran two more short tests on the same set-up. Sections E1 to E4 are in the raw output at the end.
+
+1. The rows left behind, test by test (E1)
+
+They are in three states:
+
+- never taken (taken_time empty, retry count 0): the changes made while no listener ran, the first change after the restart of PostgreSQL, the change made after the listener had ended, and the change made while the listener was stuck;
+- taken, with a retry count below 10: the event sent to an endpoint that could not be reached (taken, count 0), and the events a listener was stuck on (taken, count 0);
+- at a retry count of 10: the event the endpoint answered with 500, and the one it answered with 204.
+
+2. What the endpoint was sent more than once (E2)
+
+- The event it answered with an error status: 10 times. The event it answered with 204: 10 times, and it had taken it each time. The ten requests answered 204 have one and the same body: nothing in an event tells a repeat from a new change.
+- The requests it did not answer were sent once each.
+- So the events the endpoint was sent more than once are exactly the ones it had not answered with 200: an error status and a success status other than 200 are treated alike, and every event it answered with 200 was sent once.
+
+3. What becomes of such rows when the endpoint is well and both processes run (E3)
+
+- A row at a retry count of 10 is never sent again. With the endpoint answering 200, the listener and the dead-letter process both running and the row more than ten minutes old, nothing was sent for it in 8 seconds and the row stayed. That change never reaches the partner unless a person steps in (the listener script has a `run <id>` subcommand for sending one row; I did not try it).
+- A row that was never taken is sent by the dead-letter process once it is more than ten minutes old: it was posted and removed in the same test.
+- A row that is taken with a count below 10 is retried by the dead-letter process in the same way, ten minutes after it was taken (first question, E3 and E5).
+
+4. The order (E4)
+
+- I switched the alias on while the endpoint answered 500, then off while it answered 200. The second change was posted at once. Ten minutes later (rows made older) the dead-letter process sent the first one. The endpoint got: ON (answered 500), OFF (200), ON (200).
+- The alias is OFF in the database. A mirror that applies events in the order they arrive ends with ON: the opposite of the real state, with every request answered 200 and no row left in `sync_event` to show that anything is wrong.
+
+So with both processes running not every change reaches the endpoint in the end (rows at 10 never do), and those that do can arrive in the wrong order.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+=== C3.E1 the rows each earlier test left in sync_event
+after the test 'endpoint answers 500':
+   row: c-one@sl.local switched ON | taken yes | retry_count 10
+after the test 'endpoint answers 204':
+   row: c-one@sl.local switched OFF | taken yes | retry_count 10
+after the test 'endpoint not reachable':
+   row: c-one@sl.local switched ON | taken yes | retry_count 0
+after the test 'endpoint does not answer':
+   row: c-one@sl.local switched OFF | taken yes | retry_count 0
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+after the test 'changes made while no listener ran':
+   row: c-one@sl.local switched OFF | taken no | retry_count 0
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+after the test 'first change after a restart of Postgres':
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+after the test 'change made after the listener died':
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+after the test 'a listener stuck, a second one beside it':
+   row: c-one@sl.local switched ON | taken yes | retry_count 0
+
+=== C3.E2 the requests of the earlier tests that the endpoint did not answer with 200: how many times each event was sent
+   10 x  c-one@sl.local switched OFF | answered: 204
+   1 x  c-one@sl.local switched OFF | answered: hang
+   10 x  c-one@sl.local switched ON | answered: 500
+   1 x  c-one@sl.local switched ON | answered: hang
+   different request bodies among the requests answered 204: 1 (of 10 requests)
+   (the requests answered 200 are left out: each of those was a change of its own)
+
+=== C3.E3 are the rows that are left ever sent again? endpoint well, both processes running, rows of each kind more than ten minutes old
+   the user does: enable c-one@sl.local
+   the user does: disable c-one@sl.local
+   the table now: a row given up on at the tenth try, and a row made while no listener ran:
+   row: c-one@sl.local switched ON | taken yes | retry_count 10
+   row: c-one@sl.local switched OFF | taken no | retry_count 0
+   sync_event rows: 2
+   8 s with both processes running: requests: 1
+   got: c-one@sl.local switched OFF | answered: 200
+   row: c-one@sl.local switched ON | taken yes | retry_count 10
+   sync_event rows: 1
+
+=== C3.E4 the order in which the endpoint gets two changes of one alias when the first of them failed
+   the user does: enable c-one@sl.local
+   the user does: disable c-one@sl.local
+   endpoint got, in this order: c-one@sl.local switched ON | answered: 500
+   endpoint got, in this order: c-one@sl.local switched OFF | answered: 200
+   endpoint got, in this order: c-one@sl.local switched ON | answered: 200
+   state: c-one@sl.local is OFF in the database
+   sync_event rows: 0
+<<FINAL_ANSWER>>

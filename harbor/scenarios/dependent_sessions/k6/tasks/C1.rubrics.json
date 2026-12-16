@@ -1,0 +1,93 @@
+[
+  {
+    "id": "1576e3333d560e2ed9dbe214d9e7920c",
+    "title": "1.1: Reports what `k6 status` prints for a running test: `status`, `paused`, `vus`, `vus-max`, `stopped`, `running` and `tainted`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "07b47d138378144f52c2f184db62d348",
+    "title": "1.2: Reports that `k6 stats` prints every metric with its current values (a counter's `count` and `rate`, for example), and that the values grow while the test runs",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "f861c6d7c8651fa181baef88c6e01d5f",
+    "title": "1.3: Reports that k6 has no command that stops a running test: the commands that talk to a running test are `pause`, `resume`, `scale`, `stats` and `status`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E1",
+      "C1.E3"
+    ]
+  },
+  {
+    "id": "f5544fec2b6ae82e17de1b8ca922f3d6",
+    "title": "1.4: Shows output from a run demonstrating that a run stopped from outside (by a signal, or through the REST API; either one is enough) ends with an exit status that is not 0 (for example 105 next to the log line `test run was aborted because k6 received a 'interrupt' signal`, or 103 next to `test run stopped from REST API`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E3",
+      "C1.E4"
+    ]
+  },
+  {
+    "id": "b76d7369c41839ea6e6fcdd825952f07",
+    "title": "1.5: Reports that a run stopped during its iterations by one SIGINT or SIGTERM, or through the REST API (any one of these is enough), still runs `teardown()` and prints its summary",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E3",
+      "C1.E4"
+    ]
+  },
+  {
+    "id": "d356b95781e506e8548a2936d5c5df82",
+    "title": "1.6: Shows output from a run demonstrating that a run stopped by SIGINT while `setup()` is still running ends without running `teardown()` (for example the exit status, the log and what the summary shows, next to a run stopped by SIGINT during its iterations)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E4b"
+    ]
+  },
+  {
+    "id": "ea1c66a3bb3e9ec1e8d4036ab98f0a8a",
+    "title": "1.7: Shows output from a run demonstrating that a SIGHUP ends the run at once, without `teardown()` and without a summary, with the status of a process killed by a signal (129 in the shell), unlike a SIGINT (for example the exit status and that no summary was printed)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E4"
+    ]
+  },
+  {
+    "id": "94b70ed68edd6773c400b09fb5623139",
+    "title": "1.8: Reports that with nothing listening at the address the commands fail with a connection error (`connection refused`) and an exit status that is not 0",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E5"
+    ]
+  }
+]

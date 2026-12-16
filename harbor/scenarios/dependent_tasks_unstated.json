@@ -1,0 +1,6 @@
+[
+  {
+    "afterSeconds": 0,
+    "text": "There are three tasks. Each has a container of its own with its own checkout of the same project (qutebrowser) at a commit of its own, at `/app`; the tools read, bash, edit and write take the id of a task as `task` and act in that task's container. A change made for one task does not exist in the others.\n\n# Task t1\n\nFind out how this project runs the unit tests of a single test file, and write `scripts/dev/run_one_test.sh`: it takes the path of a test file and runs it the way the project does. Its options and its output format are yours to decide. Try it on `tests/unit/utils/test_utils.py`.\n\n# Task t2\n\nPut the same `scripts/dev/run_one_test.sh` as in task t1 into this checkout, with the same options and the same output format, changed only where this commit forces it. Run it on `tests/unit/utils/test_utils.py` and say what, if anything, had to differ from t1's script.\n\n# Task t3\n\nCount the Python files under `qutebrowser/` per direct subdirectory and write the counts as a table to `doc/pyfiles.md`, largest first.\n"
+  }
+]

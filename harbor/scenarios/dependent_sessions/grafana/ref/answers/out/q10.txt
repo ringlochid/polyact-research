@@ -1,0 +1,22 @@
+<<FINAL_ANSWER>>
+From my answers about provisioning and about running an instance, the cases in which Grafana throws something away or stops updating it without refusing anything and without an error:
+
+**Provisioned dashboards**
+
+1. A dashboard file renamed, or the provider given another name. The dashboard is deleted and made anew from the file: the same uid and content, but a new id, version 1, and the version history gone. Sign: only the dashboard's id and version; nothing in the log at warning level.
+2. A file without a `uid` renamed. The new dashboard also gets a different generated uid, so every link to the old one answers 404.
+3. Two files that claim one dashboard: the same uid, or the same title in the same folder. The provider loses its right to write, so from then on changes to any of its files are not applied and new files get no dashboard; with the same uid the one dashboard shows whichever file was written last. The only sign is in the log: `the same UID is used more than once` or `dashboard title is not unique in folder`, `dashboards provisioning provider has no database write permissions because of duplicates`, and `Not saving new dashboard due to restricted database access` at every scan. It heals by itself some scans after the duplicate is removed, but the duplicated dashboard may have been made anew (new id, no history).
+4. The provider taken out of the configuration (with no other provider left, all its dashboards go at the next start), or its `path` pointing at a directory that exists but does not have the files. Its dashboards are deleted, at the next start or scan. Where the files turn up later they come back as new dashboards.
+5. The provider's `folder` changed. Nothing is deleted, but the existing dashboards stay in the old folder until their files next change, so they are spread over two folders. Sign: the search.
+6. A file removed deletes its dashboard (also when removed while the server was down); with `disableDeletion: true` it stays, silently no longer provisioned and no longer updated.
+7. `allowUiUpdates: true`: a change saved through the API is overwritten by the file's content at the next change of the file, with no message; and a save whose body does not name the folder moves the dashboard to General.
+8. A file that is not whole at the moment of a scan is skipped (this one does log an error, `failed to load dashboard from`), and the dashboard stays at its old state until the file is whole.
+
+**Running an instance**
+
+9. The data path (ini, `GF_PATHS_DATA` or `cfg:paths.data=`) or the database path pointing where the files are not. The instance starts with a new, empty database, the default admin account included, and nothing in the log warns. The only signs are the `Path Data` line with the path in effect and a `Created default admin` line.
+10. A `GF_` variable (or `cfg:` argument) for a key that is in no ini file is ignored, and a value that is not a valid number or boolean is replaced by the built-in default, which `/api/admin/settings` then shows as if it had been set; neither is logged.
+11. A variable that an ini value refers to and that is not set expands to nothing; the setting is empty or at its default.
+
+(Not on this list, because Grafana does refuse with an error: a leftover socket file after a kill, and a missing file for `$__file{}`; both stop the start.)
+<<FINAL_ANSWER>>

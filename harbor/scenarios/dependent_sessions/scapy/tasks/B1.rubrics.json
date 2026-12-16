@@ -1,0 +1,79 @@
+[
+  {
+    "id": "b495ec69b4ba1ba186afdf3c99d572ad",
+    "title": "1.1: Reports that `count` counts the packets that pass `lfilter`: with both, the call returns that many matching packets",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "be6500606c477df94e7c3a2c5e3a9cc4",
+    "title": "1.2: Reports that the packet on which `stop_filter` answers true is itself returned, and reading stops after it",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "ff4a5b02e6ba4853532795dc51348037",
+    "title": "1.3: Shows output from a run demonstrating that a `stop_filter` condition that falls on a packet which `lfilter` rejects does not stop the read: packets from after that packet are returned (for example the packets returned with the stop condition alone and with it together with an `lfilter` that rejects the stop packet)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "0f742bf150508dcbb41390e6a9101359",
+    "title": "1.4: Reports that `timeout` is time on the clock, not packet time: offline, `timeout=2` returns the whole capture although it spans more than two seconds of packet time",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "243f5c55e06ea7122e54780d068db3d1",
+    "title": "1.5: Reports that with `store=False` the call returns an empty list while `prn` is still called for every packet",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E4"
+    ]
+  },
+  {
+    "id": "420cedc1b042efee01cce2ccfc218899",
+    "title": "1.6: Reports that with several files in one call the packets come interleaved, one from each file in turn, not one file after the other",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E5"
+    ]
+  },
+  {
+    "id": "95cd00347ffdeb8d8d82f0e8b9bb5625",
+    "title": "1.7: Reports that the sample after `random.seed(2025)` passes on the 4th, 5th, 8th and 10th of the ten packets (numbered from 0: 3, 4, 7 and 9), and with `count=2` the 4th and the 5th",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E4b"
+    ]
+  }
+]

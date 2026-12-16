@@ -1,0 +1,60 @@
+[
+  {
+    "id": "8591e35668d335ad094ce68598b7bedd",
+    "title": "1.1: Lists appending a run with another time resolution than the file's (`nano=True` onto a microsecond file, or the reverse): the appended packets' times are read back wrong",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3",
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "6b639f218d0b7405de5cca2385a32c54",
+    "title": "1.2: Lists appending packets that start with another layer than the file's link type: they are read back as nonsense",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "b033999f8cf98688f193248e3e349330",
+    "title": "1.3: Lists a capture file that ends early: its last packet comes back shortened or is missing",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2",
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "7cfc5b87a691bf17b56de4c9917293e0",
+    "title": "1.4: Lists a message that is shorter than its own count or length fields say: it is dissected into fewer records or shorter data",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1",
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "da050b33f3b934e2e8d4039d8d6fa89c",
+    "title": "1.5: Gives for the run appended with `nano=True` to a file of microsecond times the example of the second question: the simulator's packet comes back as 1700000482.379465",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3"
+    ]
+  }
+]

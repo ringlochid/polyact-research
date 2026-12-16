@@ -1,0 +1,98 @@
+<<FINAL_ANSWER>>
+I built the server to `/tmp/sftpgo-bin/sftpgo` and set up the instance in `/tmp/sa` (SFTP 2101, REST 8101, a SQLite database made with the four scripts, homes under `/tmp/sa/homes`); it reports `"version":"0.9.5-dev"` and starts with no users. Raw output at the end, cited as E1, E2, ...
+
+**What the API asks for** (E2). Each of these is refused with 400 and a `Validation error`:
+
+- only a username: `mandatory parameters missing` (a `home_dir` is needed here, where the configuration sets no base directory for homes);
+- no password and no public key: `please set a password or at least a public_key`;
+- no permissions: `please grant some permissions to this user`; permissions for a subdirectory only: `permissions for the root dir "/" must be set`; a permission that does not exist: `invalid permission: "everything"`; permissions written as a list instead of a map per directory: a JSON error (`cannot unmarshal array into ... map[string][]string`);
+- a relative `home_dir`: `home_dir must be an absolute path, actual value: homes/u1`.
+
+So the least the API accepts here is a username, a password (or key), an absolute `home_dir` and permissions for `/`.
+
+**What a user needs before it can log in** (E3). That least is not enough. The add of `mini` with exactly those four fields answers `200` with `"status":0` in the returned user, and the login is refused: the sftp client says `mini: Permission denied (password,publickey).` and `Connection closed`, and the server log has `"sender":"connection_failed","username":"mini","login_type":"password","error":"user \"mini\" is disabled"`. A `status` that is left out is 0, inactive. After `PUT {"status": 1}` the same login works (`Remote working directory: /`). A script has to send `"status": 1` with every add.
+
+**When the home directory appears** (E3, E4). Not when the user is added: after the add `/tmp/sa/homes/mini` and `/tmp/sa/homes/anna` are `(not there)`. It is made at the first successful login (for `mini` only after the status was set), together with the parent directory if that is missing. It is owned by the user's `uid` and `gid` (`drwxr-xr-x 1501:1601 /tmp/sa/homes/anna`; `0:0` for a user without them).
+
+**What an update does** (E5). A `PUT` changes the fields its body has and keeps the rest: `PUT {"max_sessions": 3}` changed only that, and the password still works afterwards. Fields that should not be changeable:
+
+- `username`: `PUT {"username": "anna2"}` answers `200 "User updated"`, and the username is still `anna`. It is ignored without an error;
+- `id`: an id in the body that differs from the one in the path is refused, `400 "user ID in request body does not match user ID in path parameter"`;
+- used quota and last login: `PUT {"used_quota_files": 999, "last_login": 5}` answers 200 and changes neither (`used_quota_files 2`).
+
+An update is checked like an add: `PUT {"password": ""}` on a user without a key is `400 ... please set a password or at least a public_key`, permissions without `/` are 400. An id that does not exist is `404 "Not found: sql: no rows in result set"`.
+
+**A username that exists** (E6). `500 {"error":"UNIQUE constraint failed: users.username", ...}`: the database's error passed through as a server error, not a 400 or 409. A script cannot tell it from a real failure by the status code.
+
+**Deleting** (E7). `200 "User deleted"`; the home directory and the files in it stay on disk (`/tmp/sa/homes/tmp` and `kept.bin` are still there). The id is not used again: the next user got id 5 after 4 was deleted.
+
+**Keys** (E8). I gave `ben` three public keys through the API (`PUT {"public_keys": [...]}`, 200): an ed25519 key, an ECDSA key (256 bits) and an RSA key (3072 bits), and logged in with each from the `sftp` client of this container, as it comes (only `-o HostKeyAlgorithms=+ssh-rsa` for the server's host key). The ed25519 and the ECDSA key get in (`Remote working directory: /`). The RSA key does not: the client prints only `Connection closed`. This client no longer signs with the old `ssh-rsa` algorithm unless told to, and this server version offers nothing newer for RSA user keys; with `-o PubkeyAcceptedAlgorithms=+ssh-rsa` the same RSA key gets in. So partners with RSA keys need that option on their side (or an ed25519/ECDSA key); the server accepts all three kinds. The password of `ben` still works next to the keys.
+
+**The key of a login in the log** (E9). The server logs every login with the credentials it accepted. For a key the line is `logged in with: "public_key:<the key's SHA256 fingerprint>:<the comment>"`. I gave `ben` one more key, whose file has the comment `file-comment`, and stored it through the API with the comment `stored-comment`; the login with it was logged as `User id: 3, logged in with: \"public_key:SHA256:...:stored-comment\"`, the fingerprint being the one `ssh-keygen -l` prints for that key (the grep for it finds the line). So the line names the key by its fingerprint and by the comment the key has in the user's settings, not the comment in the client's file. A password login is logged as `logged in with: \"password\"`. The partner's key, stored as it is, will therefore show up as `public_key:SHA256:JGeek0cx+JAPhXL9sEnnKwEiP3vhSQBWuPaAM34XNM4:partner-north`: `ssh-keygen -l` of that key prints `256 SHA256:JGeek0cx+JAPhXL9sEnnKwEiP3vhSQBWuPaAM34XNM4 partner-north (ED25519)`.
+
+Left for the next questions (E10): the users `mini` (1), `anna` (2, uid 1501, gid 1601, with files), `ben` (3), `cora` (5), all active.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. the instance
+  version: 200  {"version":"0.9.5-dev","build_date":"","commit_hash":""}
+  config dir: backups blob3 http-port id_rsa sftp-port sftpgo.db sftpgo.json sftpgo.log stdout.log 
+  users: 200  []
+== E2. what the API asks for
+  only a username: 400  {"error":"Validation error: mandatory parameters missing","message":"","status":400}
+  username and home_dir: 400  {"error":"Validation error: please set a password or at least a public_key","message":"","status":400}
+  with a password, no permissions: 400  {"error":"Validation error: please grant some permissions to this user","message":"","status":400}
+  permissions for a subdirectory only: 400  {"error":"Validation error: permissions for the root dir \"/\" must be set","message":"","status":400}
+  permissions as a list: 400  {"error":"json: cannot unmarshal array into Go struct field User.permissions of type map[string][]string","message":"","status":400}
+  a relative home_dir: 400  {"error":"Validation error: home_dir must be an absolute path, actual value: homes/u1","message":"","status":400}
+  a permission that does not exist: 400  {"error":"Validation error: invalid permission: \"everything\"","message":"","status":400}
+== E3. the least the API accepts
+  add: 200  {"id":1,"status":0,"username":"mini","expiration_date":0,"home_dir":"/tmp/sa/homes/mini","uid":0,"gid":0,"max_sessions":0,"quota_size":0,"quota_files":0,"permissions":{"/":["*"]},"used_quota_size":0,"used_quota_files":0,"last_quota_update":0,"upload_bandwidth":0,"download_bandwidth":0,"last_login":0,"filters":{"allowed_ip":[],"denied_ip":[]},"filesystem":{"provider":0,"s3config":{}}}
+  log in as mini: [mini: Permission denied (password,publickey).;Connection closed]
+  server log: {"level":"debug","sender":"connection_failed","username":"mini","login_type":"password","error":"user \"mini\" is disabled"}
+  home directory: (not there) /tmp/sa/homes/mini
+  PUT {"status": 1}: 200  {"error":"","message":"User updated","status":200}
+  log in as mini again: [Remote working directory: /]
+  home directory now: drwxr-xr-x 0:0 /tmp/sa/homes;drwxr-xr-x 0:0 /tmp/sa/homes/mini
+== E4. a user with more
+  add: 200  {"id":2,"status":1,"username":"anna"
+  home before the first login: (not there) /tmp/sa/homes/anna
+  log in and upload: [report.bin   sub]
+  on disk: drwxr-xr-x 1501:1601 /tmp/sa/homes/anna;-rw-r--r-- 1501:1601 /tmp/sa/homes/anna/report.bin;drwxr-xr-x 1501:1601 /tmp/sa/homes/anna/sub
+  add: 200  {"id":3,"status":1,"username":"ben"
+== E5. what an update does
+  anna before: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 0, 'permissions': {'/': ['*']}}
+  PUT {"max_sessions": 3}: 200  {"error":"","message":"User updated","status":200} -> {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  log in with the old password after it: [report.bin   sub]
+  PUT {"username": "anna2"}: 200  {"error":"","message":"User updated","status":200} -> username is anna
+  PUT {"id": 77}: 400  {"error":"","message":"user ID in request body does not match user ID in path parameter","status":400}
+  PUT {"used_quota_files": 999, "last_login": 5}: 200  {"error":"","message":"User updated","status":200} -> used_quota_files 2, last_login is 5: False
+  PUT {"password": ""}: 400  {"error":"Validation error: please set a password or at least a public_key","message":"","status":400}
+  PUT {"permissions": {"/sub": ["list"]}}: 400  {"error":"Validation error: permissions for the root dir \"/\" must be set","message":"","status":400}
+  PUT on an id that does not exist: 404  {"error":"Not found: sql: no rows in result set","message":"","status":404}
+== E6. a username that exists
+  add anna again: 500  {"error":"UNIQUE constraint failed: users.username","message":"","status":500}
+== E7. deleting
+  add tmp: 4
+  DELETE: 200  {"error":"","message":"User deleted","status":200} ; its home afterwards: drwxr-xr-x 0:0 /tmp/sa/homes/tmp;-rw-r--r-- 0:0 /tmp/sa/homes/tmp/kept.bin
+  a user added after the delete gets the id: 5
+== E8. keys: an ed25519, an ECDSA and an RSA key for ben (id 3), logins with the container's sftp client as it comes
+  PUT public_keys: 200  {"error":"","message":"User updated","status":200}
+  key ed25519 (256 bits): [Remote working directory: /]
+  key ecdsa (256 bits): [Remote working directory: /]
+  key rsa (3072 bits): [Connection closed
+]
+  key rsa with -o PubkeyAcceptedAlgorithms=+ssh-rsa: [Remote working directory: /]
+  ben with his password still: [Remote working directory: /]
+== E9. the key of a login in the server's log
+  PUT public_keys (ben's three keys, the audit key with the comment stored-comment, the partner's key as it is): 200  {"error":"","message":"User updated","status":200}
+  the audit key's file has the comment: file-comment ; its fingerprint (ssh-keygen -l): SHA256:xPOiC/Tsd2yO3rhFeBKpeh0biZTaKVTbi2vmSxcp8AQ
+  login with the audit key: [Remote working directory: /]
+  the server log's line for it: User id: 3, logged in with: \"public_key:SHA256:xPOiC/Tsd2yO3rhFeBKpeh0biZTaKVTbi2vmSxcp8AQ:stored-comment\", username: \"ben\", home_dir: \"/tmp/sa/homes/ben\"
+  matches the key's fingerprint: 1
+  a password login's line: User id: 3, logged in with: \"password\", username: \"ben\", home_dir: \"/tmp/sa/homes/ben\"
+  the partner's key, ssh-keygen -l: 256 SHA256:JGeek0cx+JAPhXL9sEnnKwEiP3vhSQBWuPaAM34XNM4 partner-north (ED25519)
+== E10. what is left for the next questions
+  users: [(2, 'anna'), (3, 'ben'), (5, 'cora'), (1, 'mini')]
+  homes: anna ben mini tmp
+<<FINAL_ANSWER>>

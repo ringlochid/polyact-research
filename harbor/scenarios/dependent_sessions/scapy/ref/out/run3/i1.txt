@@ -1,0 +1,23 @@
+the probe: Ether/IP/UDP(sport=RandShort(), dport=9000)/b'probe'
+== E1: looking at the field and building
+  p.sport is a RandShort; int(p.sport) three times: three different numbers
+  bytes(p) five times, the source port in the bytes: 5 different values out of 5
+  p.summary() twice gives the same line: True
+== E2: what the log, the wire and the capture file would hold
+  three uses of the same packet object (int(p.sport) for the log, bytes(p) for the wire, wrpcap(p) for the file) gave three equal ports: False
+  wrpcap of [p, p, p]: 3 different source ports in the file
+== E3: copies
+  p.copy(): bytes(c) twice gives the same port: False
+  copy.deepcopy(p): bytes twice gives the same port: False
+== E4: ways that fix the value
+  q = Ether(bytes(p)): q.sport is a int; bytes(q) three times: 1 value(s)
+  r.sport = int(r.sport): bytes(r) three times: 1 value(s)
+== E5: the random seed
+  random.seed(7) before each of two runs of three builds: the two runs give the same three ports: True; the three ports of one run are all different: True
+  the three source ports after random.seed(7), as built: [42445, 19772, 51750]
+  the same in a second Python process: [42445, 19772, 51750]
+== E6: fuzz()
+  fuzz(UDP(dport=9000)): dport in three builds: [9000]; sport in three builds: 3 different values
+== E7: a request and its answer
+  the answer to the bytes that went out, checked against the packet object that was sent: ans.answers(req) = False
+  checked against the bytes that went out: ans.answers(onwire) = True

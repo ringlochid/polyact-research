@@ -1,0 +1,68 @@
+[
+  {
+    "id": "02586f38dcb00990fa785659798f1822",
+    "title": "1.1: Reports that a file with no date in its text gets the file's modification time as its creation date, so that a file copied with its old timestamp shows the old date and not the day it arrived",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E1"
+    ]
+  },
+  {
+    "id": "26cdbfcfbe661195630e77f66b627e91",
+    "title": "1.2: Reports that a date in the notation 2021-01-12 (year first) is not read as that date, while 12.01.2021 is read as 12 January 2021: the document ends up with day and month exchanged (1 December 2021) or, in a sentence, with no date from the text at all and the file's date instead (one of the two shown is enough)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "c199853e197776593e8b70c47399bc70",
+    "title": "1.3: Shows output from a run demonstrating that the semicolon-separated bank export that got in in the previous question carries the first date found in its rows as its creation date (for example that document's record)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "f25b7b16f409b3be720a20d573cfe3f2",
+    "title": "1.4: Reports that a file name that starts with a timestamp such as `20200102Z - ` sets the creation date, and that part is left out of the title",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3"
+    ]
+  },
+  {
+    "id": "cc658547706b876158b12f64fd5a68e7",
+    "title": "1.5: Shows output from a run demonstrating that a file whose name is not valid UTF-8 (an umlaut in the old Windows encoding) fails without leaving a task record (for example the error in the log, and the task list, which has no entry for it)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "9e97de5600b5a95741be2eb810729e0b",
+    "title": "2.1: Concludes that the creation date of a document is the day it reached paperless whenever its text has no date",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E1"
+    ]
+  }
+]

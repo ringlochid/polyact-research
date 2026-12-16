@@ -1,0 +1,79 @@
+[
+  {
+    "id": "8c3da05a6745f1c7b453042c74b752cf",
+    "title": "1.1: Reports that an address is matched to an account without regard to upper and lower case: mail for another spelling of an account's address is stored in that account's mailbox",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "e649701e6ee3a80806bce167e701e7fc",
+    "title": "1.2: Reports that a recipient with no account is refused in the SMTP dialogue with 550 5.1.1 'User does not exist'",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "595cf2554ebdebf27da4d8c6683144e7",
+    "title": "1.3: Reports that a message that names the same account twice among its recipients (for example in two spellings) is stored in that mailbox once",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "f4cc9f44684ef5849dfc47e0e82514c7",
+    "title": "1.4: Shows output from a run demonstrating that a message for two accounts is stored as a file of its own for each account (for example the messages folder before and after such a message)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "f7e9258fa98a8df91d60fa2f90484095",
+    "title": "1.5: Reports that maddy puts a Delivered-To field with the account's address in front of the stored message",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "e48f0b1e4f5a17e14074a2065379fd66",
+    "title": "1.6: Shows output from a run demonstrating that a client that already has the mailbox open is told of newly delivered mail (for example the untagged EXISTS it receives)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "493db061eb22c5515c09f988f817be7b",
+    "title": "2.1: Concludes that a message for several accounts is kept as one file that the accounts share",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  }
+]

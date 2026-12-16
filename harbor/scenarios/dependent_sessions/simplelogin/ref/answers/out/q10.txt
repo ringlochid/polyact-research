@@ -1,0 +1,21 @@
+<<FINAL_ANSWER>>
+From what the earlier questions showed, these are the states in which something is wrong, nobody gets an error, and it does not put itself right. No new experiments.
+
+1. Mail going out unencrypted for a PGP mailbox (PGP questions)
+
+- What is wrong: once the key saved for a mailbox can no longer be used to encrypt (it expired, or its encryption subkey did), every message for that mailbox is forwarded in the clear. The sender gets 250, the service's record of the forward looks like any other, and the mailbox still shows its key and PGP as on.
+- What shows it: the handler's log has `Cannot encrypt message ... <Mailbox ...>` for each such message; the nightly job mails the account's owner "Mailbox ...'s PGP Key is invalid"; the forwarded message starts with the line `PGP encryption fails with ...'s PGP key`.
+- What puts it right: the owner saves a usable public key again, for example the same key after extending it. Extending it at home without saving it again changes nothing.
+
+2. Replies leaving without a DKIM signature for a customer's domain (domain questions)
+
+- What is wrong: after one failed DKIM check of the domain on the DNS page, for example run at a moment when the DNS did not answer properly, the domain's DKIM state is off and every reply from its aliases leaves unsigned. The DNS being well again does not bring it back.
+- What shows it: the domain's DKIM state on its DNS page (`dkim_verified` false); the replies themselves have no DKIM-Signature header.
+- What puts it right: running the DKIM check again while the DNS is well.
+
+3. Partner events that are not sent (partner-feed questions)
+
+- A row in `sync_event` at a retry count of 10 is never sent again: the endpoint answered ten times with an error status or with a success status other than 200. Shows as: rows with retry_count 10. Put right by: a person sending the row again (the listener script has a `run <id>` subcommand) or resetting its count.
+- The listener has ended (PostgreSQL was away for more than a few seconds) or is stuck on a request the endpoint never answered: nothing is posted from then on, and rows pile up untaken or stay taken. Shows as: no listener process, or a listener whose last log line is "Sending event ..." from long ago; untaken rows older than a few seconds. Put right by: restarting the listener; the rows already there are sent by the dead-letter process ten minutes after they were made.
+- Related: events can reach the endpoint in the wrong order after a failure, so the partner's mirror can end with the wrong state of an alias while every row is gone; only a comparison of the two sides shows that.
+<<FINAL_ANSWER>>

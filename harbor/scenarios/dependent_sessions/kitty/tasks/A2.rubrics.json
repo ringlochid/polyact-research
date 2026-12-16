@@ -1,0 +1,94 @@
+[
+  {
+    "id": "3b7b3e4aead50479451fa172a2c740ca",
+    "title": "1.1: Reports that a kitty that ends in the ordinary way (its last window closed, or SIGTERM) removes the socket file",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E1"
+    ]
+  },
+  {
+    "id": "fbb0440c693fd8c062735c6d941cdc6e",
+    "title": "1.2: Reports that a killed kitty (SIGKILL) leaves the socket file behind",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "8b4ab32cfe90fae0542c6ad61e4daabc",
+    "title": "1.3: Shows output from a run demonstrating that when the display server goes away kitty ends and leaves the socket file behind (for example kitty's last output, `XIO:  fatal IO error ... on X server`, or the process list, together with a listing of the socket path)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4",
+      "A2.E5"
+    ]
+  },
+  {
+    "id": "732bb200f24aa8f372ef25422a77248c",
+    "title": "1.4: Reports that kitty's last words when the display server goes away name no real error: `XIO:  fatal IO error 0 (Success) on X server` (with the display's name), whether the display server was killed or ended with SIGTERM",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4",
+      "A2.E5"
+    ]
+  },
+  {
+    "id": "4c80cfdbbe64cd9c99af09598f2d59fd",
+    "title": "1.5: Reports that a kitty started with the same command line while a leftover socket file is at the path comes up and runs without listening",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2",
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "01ed2c14620388d4d946057b856f6e83",
+    "title": "1.6: Reports that the script's commands to the path are then refused: `connection refused`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2",
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "f0b385912b50442e16f22b8aea389bb3",
+    "title": "1.7: Reports that removing the leftover file while that kitty runs does not make it listen",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "3bcb960cc79f1ad293e753646b460f13",
+    "title": "1.8: Reports that closing the kitty that came up without a socket in the ordinary way removes the leftover file",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3"
+    ]
+  }
+]

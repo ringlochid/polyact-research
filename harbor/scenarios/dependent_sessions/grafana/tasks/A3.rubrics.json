@@ -1,0 +1,91 @@
+[
+  {
+    "id": "b7fb9c3eaaeded34f3a8ecd054d85135",
+    "title": "1.1: Shows output from a run demonstrating that after the provider is given another name a dashboard whose file the earlier questions edited is made anew: it has a new id, and its version history starts again at 1 (for example its id and its list of versions before and after the restart)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1",
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "0a459d335ab0f60493f8ba49d5bb9131",
+    "title": "1.2: Shows output from a run demonstrating that after the provider's `folder` is changed the dashboards that were already provisioned are still in the old folder (for example a search, or the dashboards' folder, after the restart)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "7a3ad7b20e843391b777b49001c54590",
+    "title": "1.3: Reports that the provider's new folder `Platform & SRE – shared dashboards (do not edit)` has the address `/dashboards/f/<its uid>/1288eea`: the name is not written out in the address (for example the `url` of the folder in the search)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "59be3fe3f7cd12c6c894ee2192edb272",
+    "title": "1.4: Reports that a dashboard moves to the new folder when its file next changes: after an edit of one file that dashboard is in the new folder and the others are still in the old one",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "98b76c3b66f0512ac4f796bf286d2c24",
+    "title": "1.5: Reports that when the path points to a directory without the files (an empty one) the dashboards are deleted, and that they are created anew, with new ids, once the files are there",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E5"
+    ]
+  },
+  {
+    "id": "a55d0d2fb5ce3a76072c8a85dccd8b0b",
+    "title": "1.6: Shows output from a run demonstrating that when the provider's path is a symbolic link and a deploy switches it to another directory that holds the same files, the dashboards are made anew at the next scans, without a restart: new ids, and a version history that starts again at 1 (for example ids and versions before and after the switch)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E6"
+    ]
+  },
+  {
+    "id": "2c68d020472fba7e3069feacb37503a0",
+    "title": "1.7: Shows output from a run demonstrating that after the provider is taken out of the configuration, with no other dashboard provider left, its dashboards are gone after the restart (for example `/api/dashboards/uid/<uid>` answering 404 after the start, or a search that lists only the folders)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E7"
+    ]
+  },
+  {
+    "id": "8adc72f6ce7bed71cea38ffc73c66da7",
+    "title": "1.8: Reports that with `disableDeletion: true` the dashboard of a removed file stays, and is no longer provisioned",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E4"
+    ]
+  }
+]

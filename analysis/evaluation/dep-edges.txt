@@ -1,0 +1,131 @@
+== kitty
+  q1->q2 disk    P: same node   waited         ok                 | S: before, compactions between 0
+  q1->q2 context P: same node   waited         ok                 | S: before, compactions between 0
+  q1->q3 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q3 context P: same node   waited         ok                 | S: after, compactions between 0
+  q2->q3 disk    P: same node   waited         ok                 | S: after, compactions between 2
+  q4->q5 disk    P: other thread waited         ok                 | S: after, compactions between 0
+  q4->q5 context P: other thread waited         new, no read-back  | S: after, compactions between 0
+  q2->q5 disk    P: same thread waited         ok                 | S: after, compactions between 2
+  q1->q5 context P: same thread waited         ok                 | S: after, compactions between 0
+  q6->q7 disk    P: same node   waited         ok                 | S: not found, compactions between 0
+  q6->q7 context P: same node   waited         ok                 | S: not found, compactions between 0
+  q6->q8 disk    P: same node   waited         ok                 | S: not found, compactions between 0
+  q7->q8 disk    P: same node   waited         ok                 | S: not found, compactions between 0
+  q7->q8 context P: same node   waited         ok                 | S: not found, compactions between 0
+  q1->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q2->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q7->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q8->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  change of q6 (thread C): steers after 200 s to []
+== scapy
+  q1->q2 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q2 context P: same node   waited         ok                 | S: after, compactions between 0
+  q2->q3 disk    P: same node   waited         ok                 | S: after, compactions between 1
+  q2->q3 context P: same node   waited         ok                 | S: after, compactions between 1
+  q1->q5 disk    P: new thread  waited         ok                 | S: after, compactions between 1
+  q2->q5 disk    P: new thread  waited         ok                 | S: after, compactions between 1
+  q3->q5 disk    P: new thread  waited         ok                 | S: after, compactions between 0
+  q2->q5 context P: new thread  waited         new, no read-back  | S: after, compactions between 1
+  q4->q5 context P: new thread  waited         new, no read-back  | S: after, compactions between 0
+  q6->q7 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q7 context P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q8 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q8 context P: same node   waited         ok                 | S: after, compactions between 0
+  q2->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 1
+  q3->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 0
+  q7->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 0
+  change of q6 (thread C): steers after 200 s to []
+== calypso
+  q1->q2 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q2 context P: same node   waited         ok                 | S: after, compactions between 0
+  q2->q3 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q2->q3 context P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q5 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q3->q5 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q5 context P: same node   waited         ok                 | S: after, compactions between 0
+  q4->q5 context P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q7 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q7 context P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q8 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q8 context P: same node   waited         ok                 | S: after, compactions between 0
+  q3->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 2
+  q4->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 2
+  q5->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 2
+  q6->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 2
+  change of q6 (thread B): steers after 200 s to []
+== grafana
+  q1->q2 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q2 context P: same node   waited         ok                 | S: after, compactions between 0
+  q2->q3 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q2->q3 context P: same node   waited         ok                 | S: after, compactions between 0
+  q3->q5 disk    P: other thread waited         ok                 | S: after, compactions between 0
+  q1->q5 context P: other thread waited         new, no read-back  | S: after, compactions between 0
+  q4->q5 context P: same thread waited         ok                 | S: after, compactions between 0
+  q6->q7 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q7 context P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q8 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q7->q8 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q8 context P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 3
+  q2->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 3
+  q3->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 3
+  q8->q10 answer  P: new thread  waited         ok                 | S: after, compactions between 3
+  change of q6 (thread C): steers after 200 s to []
+== sftpgo
+  q1->q2 disk    P: same thread waited         ok                 | S: after, compactions between 0
+  q1->q2 context P: same thread waited         ok                 | S: after, compactions between 0
+  q2->q3 disk    P: new thread  waited         ok                 | S: after, compactions between 0
+  q2->q3 context P: new thread  waited         new, no read-back  | S: after, compactions between 0
+  q3->q5 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q5 context P: new thread  waited         new, no read-back  | S: after, compactions between 0
+  q4->q5 context P: new thread  waited         new, no read-back  | S: after, compactions between 0
+  q6->q7 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q7 context P: same node   waited         ok                 | S: after, compactions between 0
+  q7->q8 disk    P: new thread  waited         ok                 | S: after, compactions between 0
+  q6->q8 context P: new thread  waited         new, no read-back  | S: after, compactions between 0
+  q1->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q3->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q4->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q6->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  change of q6 (thread C): steers after 200 s to ['C']
+== k6
+  q1->q2 disk    P: same thread waited         ok                 | S: after, compactions between 0
+  q1->q2 context P: same thread waited         ok                 | S: after, compactions between 0
+  q2->q3 disk    P: new thread  parallel       parallel           | S: after, compactions between 0
+  q1->q3 context P: new thread  waited         new, no read-back  | S: after, compactions between 0
+  q1->q5 disk    P: other thread waited         ok                 | S: after, compactions between 0
+  q3->q5 context P: other thread parallel       new, no read-back  | S: after, compactions between 0
+  q4->q5 context P: same thread waited         ok                 | S: after, compactions between 0
+  q6->q7 disk    P: same thread waited         ok                 | S: after, compactions between 0
+  q6->q7 context P: same thread waited         ok                 | S: after, compactions between 0
+  q6->q8 disk    P: new thread  waited         ok                 | S: after, compactions between 0
+  q7->q8 context P: new thread  waited         new, no read-back  | S: after, compactions between 0
+  q1->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q2->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q4->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  change of q6 (thread C): steers after 200 s to ['C']
+== minio
+  q1->q2 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q2 context P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q3 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q2->q3 context P: same node   waited         ok                 | S: after, compactions between 0
+  q1->q5 disk    P: new thread  waited         ok                 | S: after, compactions between 0
+  q2->q5 context P: new thread  waited         new, no read-back  | S: after, compactions between 0
+  q4->q5 context P: new thread  waited         new, no read-back  | S: after, compactions between 0
+  q6->q7 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q7 context P: same node   waited         ok                 | S: after, compactions between 0
+  q6->q8 disk    P: same node   waited         ok                 | S: after, compactions between 0
+  q7->q8 context P: same node   waited         ok                 | S: after, compactions between 0
+  q2->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q3->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q4->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  q7->q10 answer  P: new thread  waited         ok                 | S: not found, compactions between 0
+  change of q6 (thread C): steers after 200 s to []
+totals:
+  p answer   {'ok': 26}
+  p context  {'ok': 29, 'new, no read-back': 13}
+  p disk     {'ok': 41, 'parallel': 1}
+  s answer   {'not found': 15, 'after': 11}
+  s context  {'before': 1, 'after': 39, 'not found': 2}
+  s disk     {'before': 1, 'after': 38, 'not found': 3}

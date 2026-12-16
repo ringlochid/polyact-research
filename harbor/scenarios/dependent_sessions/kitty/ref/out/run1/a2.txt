@@ -1,0 +1,66 @@
+== E1: ordinary ends
+answered by the kitty with pid 318
+socket file: there (srwxr-xr-x)
+-- SIGTERM
+kitty: gone
+socket file: not there
+answered by the kitty with pid 389
+-- its last window is closed (kitten @ close-window)
+kitty: gone
+socket file: not there
+== E2: killed (SIGKILL), then started again with the same command line
+answered by the kitty with pid 466
+/tmp/src/ref/a2.sh: line 19:   466 Killed                  DISPLAY=":$display" setsid nohup "$KITTY" "$@" > "$LAB/$name.log" 2>&1 < /dev/null
+kitty: gone
+socket file: there (srwxr-xr-x)
+the new kitty: running
+its own output:
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.136] Invalid listen_on=unix:/tmp/lobby/kitty.sock, ignoring
+    [0.141] Failed to open systemd user bus with error: No medium found
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust
+no answer: Error: dial unix /tmp/lobby/kitty.sock: connect: connection refused
+socket file: there (srwxr-xr-x)
+== E3: that kitty, which runs without a socket, is closed in the ordinary way; then another start
+kitty: gone
+socket file: not there
+answered by the kitty with pid 619
+its own output:
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.136] Failed to open systemd user bus with error: No medium found
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust
+socket file: not there
+== E4: the display server goes away (a display of its own, :7)
+answered by the kitty with pid 695
+socket file: there (srwxr-xr-x)
+-- the display server is killed
+/tmp/src/ref/a2.sh: line 32:   688 Killed                  setsid nohup Xvfb ":$n" -screen 0 1280x800x24 > "$LAB/xvfb$n.log" 2>&1 < /dev/null
+kitty: gone
+socket file: there (srwxr-xr-x)
+kitty's last lines:
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust
+    XIO:  fatal IO error 0 (Success) on X server ":7"
+          after 357 requests (357 known processed) with 0 events remaining.
+-- the display server is back, kitty is started again with the same command line
+the new kitty: running
+its own output:
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.131] Invalid listen_on=unix:/tmp/lobby/kitty.sock, ignoring
+    [0.136] Failed to open systemd user bus with error: No medium found
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust
+no answer: Error: dial unix /tmp/lobby/kitty.sock: connect: connection refused
+socket file: there (srwxr-xr-x)
+-- the leftover file is removed by hand while that kitty runs: does it start listening?
+no answer: Error: dial unix /tmp/lobby/kitty.sock: connect: no such file or directory
+-- with the file removed before the start
+answered by the kitty with pid 874
+socket file: there (srwxr-xr-x)
+socket file: not there
+== E5: the display server is ended with SIGTERM instead
+answered by the kitty with pid 948
+kitty: gone
+socket file: there (srwxr-xr-x)
+kitty's last lines:
+    XIO:  fatal IO error 0 (Success) on X server ":7"
+          after 360 requests (360 known processed) with 0 events remaining.
+(leftover file removed at the end of the test)

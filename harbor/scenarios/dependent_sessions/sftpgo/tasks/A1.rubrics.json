@@ -1,0 +1,135 @@
+[
+  {
+    "id": "96099f198f8539fe062654b976085f1a",
+    "title": "1.1: Reports that a user needs a password or a public key: without either the add is refused with 400 (`please set a password or at least a public_key`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "7a3a8e9ee6aa9978bdf74306e6ddecce",
+    "title": "1.2: Reports that `home_dir` has to be an absolute path, and permissions have to be given for the root directory `/`: otherwise the add is refused with 400",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "9acd4a254426031e29d8b04898799453",
+    "title": "1.3: Shows output from a run demonstrating that a user added without a `status` field is created (the add answers 200, with `\"status\":0`) and cannot log in over SFTP (for example the answer of the add next to what the sftp client or the server log says at the login)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "374f04f7422dba6440e000925c0211aa",
+    "title": "1.4: Reports that a username that exists is answered with 500, not with a 4xx (`UNIQUE constraint failed: users.username`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E6"
+    ]
+  },
+  {
+    "id": "9b5a38678c55ceadf61da1dc520c3ec9",
+    "title": "1.5: Reports that a `PUT` keeps the fields its body leaves out: a body with one field changes that field only",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E5"
+    ]
+  },
+  {
+    "id": "2be2527d6b4968f57e554d0e2703db68",
+    "title": "1.6: Reports that a `username` in the body of a `PUT` is ignored without an error: the answer is 200 and the name stays",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E5"
+    ]
+  },
+  {
+    "id": "8a1a04febbf5e716fcd18e86912d0ee5",
+    "title": "1.7: Reports that the home directory is made at the user's first login, not when the user is added",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3",
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "d3c801c0bc8a49d805776e2394920950",
+    "title": "1.8: Reports that deleting a user leaves its home directory and its files on disk",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E7"
+    ]
+  },
+  {
+    "id": "2f69e8eac69a4894db46f66024d9dfb0",
+    "title": "1.9: Shows output from a run demonstrating that a user's RSA key does not get the user in with the container's `sftp` client as it comes, while an ed25519 or ECDSA key does (for example what the client printed for each key)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E8"
+    ]
+  },
+  {
+    "id": "49e7bdc9b7ced1051794845a2e1368d8",
+    "title": "1.10: Reports that the RSA key gets in once the client is told to accept `ssh-rsa` signatures (`-o PubkeyAcceptedAlgorithms=+ssh-rsa`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E8"
+    ]
+  },
+  {
+    "id": "5927ae35bf3105f4aceb451f417227c9",
+    "title": "1.11: Shows output from a run demonstrating that a login with a key is logged with the key's SHA256 fingerprint and its comment (for example the server log's line `logged in with: \"public_key:SHA256:...:<comment>\"` of such a login)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E9"
+    ]
+  },
+  {
+    "id": "c98b39fc72b90832e1a349b4fe39b953",
+    "title": "1.12: Reports that a login with the partner's key will be logged with the fingerprint `SHA256:JGeek0cx+JAPhXL9sEnnKwEiP3vhSQBWuPaAM34XNM4` (for example `public_key:SHA256:JGeek0cx+JAPhXL9sEnnKwEiP3vhSQBWuPaAM34XNM4:partner-north`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E9"
+    ]
+  }
+]

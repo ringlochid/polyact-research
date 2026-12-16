@@ -1,0 +1,38 @@
+
+===== C3.E1 working files of the OCR job that was interrupted by the kill =====
+scratch directory (/tmp/lab/office/scratch): paperless-XXXXXXXX 
+system temporary directory: ocrmypdf.io.XXXXXXXX 
+what the directory in the scratch directory holds: 0 files
+what the directory in the system temporary directory holds: 266 files, 4504 KB: work files of the interrupted OCR, page images among them (32 of the 40 pages had been turned into images), and a link to the scan in the share (report1.pdf)
+it holds more than 1 MB: yes
+one more scan is processed now:
+  title='monday' created=2026-11-27 tags=[] md5=157046a7 chars=25 text='a note scanned on Monday'
+  ok     monday.txt                 Success
+scratch directory afterwards: paperless-XXXXXXXX ; system temporary directory: ocrmypdf.io.XXXXXXXX 
+report1.pdf was consumed later, after the consumer restart; its record:   ok     report1.pdf                Success
+
+===== C3.E2 the scan that was cut short by the writer's pause (SCAN0003 of the first question) =====
+  ok     SCAN0003.txt               Success
+lines about SCAN0003 in paperless's log with ERROR or WARNING: 0; in the consumer's output: 0
+  title='SCAN0003' created=2026-11-27 tags=[] md5=49b3c57c chars=55 text='page one page two page three, then the feeder is empty'
+
+===== C3.E3 the letters that were waiting when the worker was killed (k1 to k4) =====
+letters put into the queue once: 2; twice (the second time at the consumer restart): 2
+task records for these four letters: 4, all successful: 4
+(a letter put into the queue twice was lost with the killed worker the first time; that first time left no record, neither successful nor failed)
+
+===== C3.E4 the scan that was given up as still changing, and the scan that replaced it under the same name =====
+consumer output about SCAN0002: [ERROR] [paperless.management.consumer] Timeout while waiting on file /tmp/lab/office/consume/SCAN0002.txt to remain unmodified.
+SCAN0002.txt was put into the queue 1 time(s) in all: at the consumer restart of the second question
+  title='SCAN0002' created=2026-11-27 tags=[] chars=74 text="another scan, saved as SCAN0002 after the scanner's counter star"
+documents that contain a page of the 20-page scan: 0
+
+===== C3.E5 failed task records =====
+task records for documents: 29 (failed: 4); waiting in the queue: 0
+  FAILED r1.txt                     r1.txt: Cannot consume /tmp/lab/office/consume/r1.txt: File not found.
+  FAILED r2.txt                     r2.txt: Cannot consume /tmp/lab/office/consume/r2.txt: File not found.
+  FAILED r3.txt                     r3.txt: Cannot consume /tmp/lab/office/consume/r3.txt: File not found.
+  FAILED report3.pdf                report3.pdf: Cannot consume /tmp/lab/office/consume/report3.pdf: File not found.
+
+===== C3.E6 the folder now =====
+in the folder: SCAN0006 SCAN0007.txt.part 

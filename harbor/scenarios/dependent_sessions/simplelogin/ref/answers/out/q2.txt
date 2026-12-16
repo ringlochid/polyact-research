@@ -1,0 +1,112 @@
+<<FINAL_ANSWER>>
+Same handler, stand-in outgoing server, keyring and mailboxes as for the first question. To see keys run out I made two that last 50 seconds: a whole key (mailbox 4), and a key whose primary key has no expiry and whose encryption subkey runs out (mailbox 6). Both were taken while they were good, and mail to both arrived encrypted and decrypted (E1). Because many customers use one key for several mailboxes, I also saved a third key that lasts 50 seconds for two mailboxes, 9 and 10 (E1; part 5). Sections E1 to E6 are in the raw output at the end.
+
+1. From the moment the key cannot be used: the mail goes out unencrypted
+
+- After the 50 seconds I sent the same kind of message again. The sending server got `250 Message accepted for delivery`, as for any other message (E2).
+- What arrived at the outgoing server for the mailbox is not PGP/MIME any more: a plain `text/plain` message whose whole text is readable there. The service adds one line at the top of the body, `PGP encryption fails with box4@mailbox-pgp.test's PGP key`, and forwards the rest as it came (E2).
+- The same for mailbox 6, where only the encryption subkey had run out and the primary key is still valid (E2).
+- Nobody is told at that moment. The handler logs a warning, `Cannot encrypt message <Contact ...> -> <Alias ...>. <Mailbox ...>`, and finishes with return code 250 (E2).
+
+2. The nightly job
+
+- `cron.py -j sanity_check` checks every saved key (`check_mailbox_valid_pgp_keys`). For every mailbox whose key had run out (4 and 6, and 9 and 10 with their shared key) it logged `PGP key invalid` and sent the account's owner a mail with the subject `Mailbox box4@mailbox-pgp.test's PGP Key is invalid`, one mail a mailbox; I saw the mails arrive at the outgoing server, addressed to the owner's account address (E3).
+- That is all it does. Afterwards the key is still saved for the mailbox and PGP is still on for it (E3), and the next message for mailbox 6 went out unencrypted again with the same line at the top (E3, "the night after").
+
+3. What the owner has to do
+
+- Extending the key at home is not enough. I extended the expiry of key 4 by a year in the customer's keyring; a message sent after that still went out unencrypted (E4). The service encrypts to the copy of the public key it has stored, and that copy still says expired.
+- When the owner saves the extended public key again it is taken (it has the same fingerprint as before), and the next message arrives encrypted and decrypts (E4).
+
+4. A restart of the handler
+
+- The handler starts with an empty keyring of its own (it logs `WARNING: Use a temp directory for GNUPGHOME`). A message for mailbox 1, whose key was saved in the first question, sent right after a restart still arrived encrypted and decrypted with the customer's key (E5). The handler found the key missing, loaded it again from the mailbox's row in the database (`(re-)load public key for <Mailbox ...>`) and encrypted on the second try.
+
+5. One key for several mailboxes: saving it again for one of them
+
+- The key of mailboxes 9 and 10 had run out, and a message for mailbox 10 went out unencrypted like the others. I extended the key at home and saved the extended key again for mailbox 9 only. The text saved for mailbox 10 was still the copy that had run out, then and at the end (E6).
+- Right after that a message for mailbox 10 still went out unencrypted. Then a message for mailbox 9 arrived encrypted. And the next message for mailbox 10 arrived encrypted as well and decrypted with the customer's key, although nothing had been saved for mailbox 10 (E6).
+- After a restart of the handler the same happened again: the first message for mailbox 10 went out unencrypted, a message for mailbox 9 arrived encrypted, and the message for mailbox 10 after that was encrypted (E6).
+- The reason is where the handler keeps keys. It encrypts by the key's fingerprint with a keyring of its own, which has one copy of a key however many mailboxes use it; the text saved for a mailbox is only loaded into that keyring when encrypting fails. A message for mailbox 9 makes the handler load the extended copy, and from then on gpg encrypts to that fingerprint for mailbox 10 too. A restart empties the keyring. So for a mailbox whose own saved copy has run out, whether a message is encrypted depends on what the handler has handled since it started, not on what is saved for that mailbox. To be sure of encrypted mail in every mailbox, the owner has to save the extended key for each of them.
+
+So a mailbox with a saved key is not "encrypted or not delivered": once gpg will no longer encrypt to the stored key, the mail is delivered in the clear, the sender sees nothing, and the owner hears of it only from the nightly mail.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+=== A2.E1 two keys that will run out in under a minute: a whole key (mailbox 4), and only the encryption subkey of a key whose primary key has no expiry (mailbox 6)
+mailbox 4: pub rsa2048 [SCEA] [expires:];sub rsa2048 [SEA] [expires:];
+   save 4: accepted, fingerprint <fingerprint>
+mailbox 6: pub rsa2048 [SC];sub rsa2048 [E] [expires:];
+   save 6: accepted, fingerprint <fingerprint>
+mailboxes 9 and 10, one key for both: pub rsa2048 [SCEA] [expires:];sub rsa2048 [SEA] [expires:];
+   save 9: accepted, fingerprint <fingerprint>
+   save 10: accepted, fingerprint <fingerprint>
+while the key is good: reply after about 1 s: 250 (accepted)
+while the key is good: reply after about 1 s: 250 (accepted)
+006.eml to=box4@mailbox-pgp.test subject='while the key is good' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of while the key is good.'
+007.eml to=box6@mailbox-pgp.test subject='while the key is good' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of while the key is good.'
+
+=== A2.E2 mail after the keys have run out
+after the key ran out: reply after about 2 s: 250 (accepted)
+after the key ran out: reply after about 2 s: 250 (accepted)
+008.eml to=box4@mailbox-pgp.test subject='after the key ran out' | NOT ENCRYPTED, type text/plain, first line of the body: "PGP encryption fails with box4@mailbox-pgp.test's PGP key"
+009.eml to=box6@mailbox-pgp.test subject='after the key ran out' | NOT ENCRYPTED, type text/plain, first line of the body: "PGP encryption fails with box6@mailbox-pgp.test's PGP key"
+handler log:
+   forward_email_to_mailbox() - Cannot encrypt message <Contact buyer@example.org> -> <Alias pgp4@sl.local>. <Mailbox box4@mailbox-pgp.test> <User PGP pgp-owner@mailbox-pgp.test>
+   _handle() - Finish mail_from buyer@example.org, rcpt_tos ['pgp4@sl.local'], takes N seconds with return code '250 Message accepted for delivery'<<===
+   forward_email_to_mailbox() - Cannot encrypt message <Contact buyer@example.org> -> <Alias pgp6@sl.local>. <Mailbox box6@mailbox-pgp.test> <User PGP pgp-owner@mailbox-pgp.test>
+   _handle() - Finish mail_from buyer@example.org, rcpt_tos ['pgp6@sl.local'], takes N seconds with return code '250 Message accepted for delivery'<<===
+
+=== A2.E3 the nightly check of the saved keys (cron.py -j sanity_check runs it), and the state afterwards
+   check_mailbox_valid_pgp_keys() -  - <Mailbox box4@mailbox-pgp.test> PGP key invalid
+   send_email() -  - send email to pgp-owner@mailbox-pgp.test, subject 'Mailbox box4@mailbox-pgp.test's PGP Key is invalid'
+   check_mailbox_valid_pgp_keys() -  - <Mailbox box6@mailbox-pgp.test> PGP key invalid
+   send_email() -  - send email to pgp-owner@mailbox-pgp.test, subject 'Mailbox box6@mailbox-pgp.test's PGP Key is invalid'
+   check_mailbox_valid_pgp_keys() -  - <Mailbox box9@mailbox-pgp.test> PGP key invalid
+   send_email() -  - send email to pgp-owner@mailbox-pgp.test, subject 'Mailbox box9@mailbox-pgp.test's PGP Key is invalid'
+   check_mailbox_valid_pgp_keys() -  - <Mailbox box10@mailbox-pgp.test> PGP key invalid
+   send_email() -  - send email to pgp-owner@mailbox-pgp.test, subject 'Mailbox box10@mailbox-pgp.test's PGP Key is invalid'
+   010.eml rcpt=pgp-owner@mailbox-pgp.test subject="Mailbox box4@mailbox-pgp.test's PGP Key is invalid"
+   011.eml rcpt=pgp-owner@mailbox-pgp.test subject="Mailbox box6@mailbox-pgp.test's PGP Key is invalid"
+   012.eml rcpt=pgp-owner@mailbox-pgp.test subject="Mailbox box9@mailbox-pgp.test's PGP Key is invalid"
+   013.eml rcpt=pgp-owner@mailbox-pgp.test subject="Mailbox box10@mailbox-pgp.test's PGP Key is invalid"
+   box4@mailbox-pgp.test: key <fingerprint>, pgp on: True
+   box6@mailbox-pgp.test: key <fingerprint>, pgp on: True
+the night after: reply after about 2 s: 250 (accepted)
+014.eml to=box6@mailbox-pgp.test subject='the night after' | NOT ENCRYPTED, type text/plain, first line of the body: "PGP encryption fails with box6@mailbox-pgp.test's PGP key"
+
+=== A2.E4 the owner of mailbox 4 extends the key at home: before and after saving it again
+the key at home now: pub rsa2048 [SCEA] [expires:];
+extended at home, not saved again: reply after about 2 s: 250 (accepted)
+   save 4: accepted, fingerprint the same fingerprint as before
+extended and saved again: reply after about 1 s: 250 (accepted)
+015.eml to=box4@mailbox-pgp.test subject='extended at home, not saved again' | NOT ENCRYPTED, type text/plain, first line of the body: "PGP encryption fails with box4@mailbox-pgp.test's PGP key"
+016.eml to=box4@mailbox-pgp.test subject='extended and saved again' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of extended and saved again.'
+
+=== A2.E5 the handler is restarted (it starts with an empty keyring of its own): mail to mailbox 1, whose key was saved in A1
+WARNING: Use a temp directory for GNUPGHOME
+after the restart: reply after about 1 s: 250 (accepted)
+017.eml to=box1@mailbox-pgp.test subject='Encrypted message' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Forwarded by SimpleLogin to pgp1@sl.loca'
+   encrypt_file() - (re-)load public key for <Mailbox box1@mailbox-pgp.test>
+   encrypt_file() - retry to encrypt
+
+=== A2.E6 one key saved for two mailboxes (9 and 10); it has run out; the owner extends it at home and saves it again for mailbox 9 only
+mailbox 10, the key has run out: 250 (accepted)
+   save 9: accepted, fingerprint <fingerprint>
+   the key text saved for mailbox 10 is still the copy that has run out
+mailbox 10, before any mail for mailbox 9: 250 (accepted)
+mailbox 9, the extended key saved for it: 250 (accepted)
+mailbox 10 again, nothing saved for it: 250 (accepted)
+the handler is restarted
+mailbox 10, first mail after the restart: 250 (accepted)
+mailbox 9, after the restart: 250 (accepted)
+mailbox 10, after that: 250 (accepted)
+   the key text saved for mailbox 10 is still the copy that has run out
+018.eml to=box10@mailbox-pgp.test subject='mailbox 10, the key has run out' | NOT ENCRYPTED, type text/plain, first line of the body: "PGP encryption fails with box10@mailbox-pgp.test's PGP key"
+019.eml to=box10@mailbox-pgp.test subject='mailbox 10, before any mail for mailbox 9' | NOT ENCRYPTED, type text/plain, first line of the body: "PGP encryption fails with box10@mailbox-pgp.test's PGP key"
+020.eml to=box9@mailbox-pgp.test subject='mailbox 9, the extended key saved for it' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of mailbox 9, the extended key save'
+021.eml to=box10@mailbox-pgp.test subject='mailbox 10 again, nothing saved for it' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of mailbox 10 again, nothing saved '
+022.eml to=box10@mailbox-pgp.test subject='mailbox 10, first mail after the restart' | NOT ENCRYPTED, type text/plain, first line of the body: "PGP encryption fails with box10@mailbox-pgp.test's PGP key"
+023.eml to=box9@mailbox-pgp.test subject='mailbox 9, after the restart' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of mailbox 9, after the restart.'
+024.eml to=box10@mailbox-pgp.test subject='mailbox 10, after that' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of mailbox 10, after that.'
+<<FINAL_ANSWER>>

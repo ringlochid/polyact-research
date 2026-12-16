@@ -1,0 +1,24 @@
+<<FINAL_ANSWER>>
+From the findings of the earlier questions. A file can be left sitting in the share in four ways, and in none of them does it get processed by itself, because paperless reacts only to a file appearing in the folder or being renamed there.
+
+1. Scans the worker had taken when it was killed or stopped
+   - How: the worker (qcluster) is killed, or is sent SIGTERM while scans wait. The scan in processing and the waiting scans that the worker had already taken out of the queue are lost with it; a stopped worker does not even exit, it hangs with them. Scans still in the queue (in Redis) are fine.
+   - What the operator sees: the files are still in the folder, and there is no task record for them, neither successful nor failed. After a SIGTERM the old qcluster process is still there and has to be killed.
+   - What gets them processed: starting the consumer again. At its start it puts every file it finds in the folder into the queue. Starting the worker alone does not help.
+
+2. A scan that was still being written, or a scan under a name that is still in the folder
+   - How: (a) a scan that is still changing about 10 seconds after paperless first saw it is given up; (b) a scan saved under the name of a file that is still in the folder (the scanner's counter starts again) is not noticed at all, and it overwrites the file that was there.
+   - What the operator sees: (a) one error line of the consumer, "Timeout while waiting on file ... to remain unmodified", and the complete file in the folder; (b) nothing at all, only the file in the folder.
+   - What gets them processed: starting the consumer again, or moving the file out of the folder and back in (or renaming it). Touching the file does not help.
+
+3. Files refused for what they are
+   - How: the file's type is not accepted although its extension is: the comma-separated .csv (detected as application/csv), an e-mail saved as text (message/rfc822), the till's file while it is empty (inode/x-empty). Or it is text in an encoding paperless cannot read: the old accounting program's Windows-1252 reports and the label printer's UTF-16 reports fail with a UTF-8 decoding error.
+   - What the operator sees: a failed task with "Unsupported mime type ..." or "'utf-8' codec can't decode ...", and the file in the folder. It fails again in the same way at every start of the consumer.
+   - What gets them processed: only changing the file: converting it to UTF-8, saving the list with semicolons, saving the mail in another form. With the conversion script the Windows-1252 reports get in; the comma-separated list and the mail are still refused, because the type is checked before the script runs. (The UTF-16 report gets in with unreadable text, which is worse.)
+
+4. Files with a name that is not valid UTF-8, and files without a known extension
+   - A file whose name carries an umlaut in the old Windows encoding is put into the queue, fails when the document is stored, and leaves no task record; only the log has the error. Renaming the file gets it processed.
+   - A file without extension, or with an unknown one, is skipped with a warning and stays; renaming it with a known extension gets it processed.
+
+Not on this list because they do clear, or are not files in the share: a duplicate (refused with a failed task, the file stays, but it is in paperless already), and the working files of an interrupted OCR job in the scratch and temporary directories (they stay for good, but they are not waiting scans).
+<<FINAL_ANSWER>>

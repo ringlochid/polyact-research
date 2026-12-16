@@ -1,0 +1,29 @@
+== E1. started with only the directory and the port (from /tmp/si/run, with -d ../share -s 2104)
+  in /tmp/si/run before: []
+  what it prints (the lines sorted):
+    INF No host keys configured and "id_rsa" does not exist; creating new private key for server
+    INF Portable mode ready, SFTP port: 2104, user: "user", password: "(8 generated characters)", public keys: [], directory: "/tmp/si/share", permissions: map[/:[list download]], enabled ssh commands: [md5sum sha1sum cd pwd]
+    WRN Unable to advertise SFTP service via multicast DNS: Could not determine host IP addresses
+  in /tmp/si/run now: [id_rsa out.txt ] ; a database file anywhere under /tmp/si: 0 ; a log file: 0
+  REST port 8080: 000 (000: nothing listens)
+== E2. what the partner may do with the defaults
+  sftp as user with the printed password: ls -> [hello.txt]
+  get -> [] ; got: hello
+  put -> [dest open "/up.bin": Permission denied]
+  mkdir -> [remote mkdir "/d": Permission denied] ; rm -> [remote delete /hello.txt: Permission denied]
+== E3. started again the same way
+  the password is the same as the first time: no ; the first password still works: no
+== E4. with credentials and permissions given (-u guest -p guest-secret -g '*', advertising off with -S=false)
+  what it prints (the lines sorted):
+    INF Portable mode ready, SFTP port: 2104, user: "guest", password: "guest-secret", public keys: [], directory: "/tmp/si/share", permissions: map[/:[*]], enabled ssh commands: [md5sum sha1sum cd pwd]
+  put -> [hello.txt  up.bin] ; on disk: -rw-r--r-- 0:0 /tmp/si/share/up.bin
+  links: ln -s hello.txt sym ; ln -s /etc/passwd abs ; ln hello.txt hard -> [Server does not support hardlink@openssh.com extension]
+  on disk: lrwxrwxrwx 0:0 '/tmp/si/share/sym' -> '/tmp/si/share/hello.txt';(not there) hard;lrwxrwxrwx 0:0 '/tmp/si/share/abs' -> '/tmp/si/share/etc/passwd';
+  the partner reads them: get sym -> [] got: hello ; get abs -> [File "/abs" not found.] got: 
+== E5. the port is taken (the one of E4 is still running)
+  a second one on port 2104: exit status 0
+  what it prints (the lines sorted):
+    ERR could not start SFTP server: listen tcp :2104: bind: address already in use
+    INF Portable mode ready, SFTP port: 2104, user: "user", password: "(8 generated characters)", public keys: [], directory: "/tmp/si/share", permissions: map[/:[list download]], enabled ssh commands: [md5sum sha1sum cd pwd]
+  the first one still serves: ls -> [abs        hello.txt  sym        up.bin]
+  after TERM: process gone ; left in /tmp/si/run: [id_rsa out.txt out2.txt ]

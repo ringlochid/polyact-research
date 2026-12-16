@@ -1,0 +1,65 @@
+<<FINAL_ANSWER>>
+The kitty and files of the configuration question (started with `-o background=#222222`, with the corrected kitty.conf). Before and after every reload I read the colours of each window with `kitten @ get-colors`, the windows' size in cells and the LOBBY_ROLE given to them with `kitten @ ls`, and LOBBY_ROLE in the shells themselves. Raw output at the end, cited as E1, E2, ...
+
+**A reload with changed files** (E2: selection_background #600000 in colors.conf; cursor #00ffff, font_size 20.0, LOBBY_ROLE=changed, background #333333 in kitty.conf; then `kitten @ load-config`):
+
+- Colours: the window that was already open changes with the files: cursor #00ffff, selection_background #600000. A window opened afterwards has the same.
+- Font size: the open window changes too; it goes from 64 columns to 40.
+- LOBBY_ROLE: only for windows opened after the reload. The shell of the window that was already open still has LOBBY_ROLE=main, the new window's shell has LOBBY_ROLE=changed. A running program's environment cannot be changed from outside.
+- background: stays #222222 in old and new windows, although the file now says #333333. The `-o` of the command line is applied again at every plain reload.
+
+**SIGUSR1** does the same reload: after changing the cursor to #ff00ff and sending SIGUSR1 to kitty, both windows have it (E3), and kitty prints the same lines as for load-config.
+
+**A reload while files are not there.**
+
+- colors.conf missing (E4): the reload goes through and that file's settings are simply gone: selection_background goes back to kitty's built-in default, #fffacd, in the open windows. Kitty reports it only on its own output: `Could not find included config file: /tmp/lobbyconf/colors.conf, ignoring`. `kitten @ load-config` returns 0.
+- kitty.conf itself missing (E5): the reload also goes through, and now every setting of the file is gone. The open windows go to kitty's built-in defaults: foreground #dddddd, cursor #cccccc, selection_background #fffacd, and the font size of the defaults (71 columns instead of 40). Only what the command line gave with `-o` survives: background is still #222222. Nothing reports it: `kitten @ load-config` returns 0 and kitty prints nothing at all for this reload (E5: "kitty printed:" is empty; for the other reloads it printed the lines about site.conf and nosuchoption, here not even those, since no file was read). No window with an error appears either.
+- What brings things back: a reload once the files are in place again (E6: all values of the files are back). Nothing else does; the windows stay on the defaults until then.
+
+One more thing every reload does here (E2 to E6, the count of windows titled `Errors parsing configuration`): each reload that reads kitty.conf opens one more of those error windows for the `url_color` line with the comment after its value (1 at the start, 2 after the first reload, 3 after SIGUSR1, and so on); the reload without kitty.conf opens none, since no file is read.
+
+So a reload that falls between "old files moved away" and "new files written" turns the screens to defaults and tells nobody. Kitty is left running with window 1 (open since the start) and window 4 (opened after the first reload; the numbers in between went to error windows), files back in place.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1: before any change
+    window 1: background #222222;cursor #00ff00;foreground #aaaaaa;selection_background #400000;
+    window 1: 64 columns, 21 lines, LOBBY_ROLE given None
+    windows titled 'Errors parsing configuration': 1
+== E2: the files change (colors.conf: selection_background #600000; kitty.conf: cursor #00ffff, font_size 20.0, LOBBY_ROLE=changed, background #333333), then kitten @ load-config
+    load-config returned 0
+    (window 4 was opened after this reload; window 1 has been open since the start)
+    window 1: background #222222;cursor #00ffff;foreground #aaaaaa;selection_background #600000;
+    window 4: background #222222;cursor #00ffff;foreground #aaaaaa;selection_background #600000;
+    window 1: 40 columns, 11 lines, LOBBY_ROLE given main; window 4: 40 columns, 11 lines, LOBBY_ROLE given changed
+    windows titled 'Errors parsing configuration': 2
+    kitty printed: [1.312] Could not find included config file: /tmp/lobbyconf/site.conf, ignoring|[1.312] Ignoring unknown config key: nosuchoption|
+    LOBBY_ROLE in the shells: window 1 LOBBY_ROLE=main; window 4 LOBBY_ROLE=changed
+== E3: another change (cursor #ff00ff), then SIGUSR1 to kitty
+    window 1: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #600000;
+    window 4: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #600000;
+    window 1: 40 columns, 11 lines, LOBBY_ROLE given main; window 4: 40 columns, 11 lines, LOBBY_ROLE given changed
+    windows titled 'Errors parsing configuration': 3
+    kitty printed: [3.710] Could not find included config file: /tmp/lobbyconf/site.conf, ignoring|[3.710] Ignoring unknown config key: nosuchoption|
+== E4: colors.conf is moved away, then load-config
+    load-config returned 0
+    window 1: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #fffacd;
+    window 4: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #fffacd;
+    window 1: 40 columns, 11 lines, LOBBY_ROLE given main; window 4: 40 columns, 11 lines, LOBBY_ROLE given changed
+    windows titled 'Errors parsing configuration': 4
+    kitty printed: [5.025] Could not find included config file: /tmp/lobbyconf/colors.conf, ignoring|[5.025] Could not find included config file: /tmp/lobbyconf/site.conf, ignoring|[5.026] Ignoring unknown config key: nosuchoption|
+== E5: kitty.conf is moved away as well, then load-config
+    load-config returned 0
+    window 1: background #222222;cursor #cccccc;foreground #dddddd;selection_background #fffacd;
+    window 4: background #222222;cursor #cccccc;foreground #dddddd;selection_background #fffacd;
+    window 1: 71 columns, 21 lines, LOBBY_ROLE given main; window 4: 71 columns, 21 lines, LOBBY_ROLE given changed
+    windows titled 'Errors parsing configuration': 4
+    kitty printed: 
+== E6: both files are put back, then load-config
+    load-config returned 0
+    window 1: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #600000;
+    window 4: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #600000;
+    window 1: 40 columns, 11 lines, LOBBY_ROLE given main; window 4: 40 columns, 11 lines, LOBBY_ROLE given changed
+    windows titled 'Errors parsing configuration': 5
+    kitty printed: [7.290] Could not find included config file: /tmp/lobbyconf/site.conf, ignoring|[7.291] Ignoring unknown config key: nosuchoption|
+<<FINAL_ANSWER>>

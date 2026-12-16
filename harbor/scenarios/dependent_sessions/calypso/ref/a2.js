@@ -1,0 +1,121 @@
+// A2: what the page gets when the endpoint lets it down. Goes on with the stand-in and the cart A1 left in /tmp/cart.
+const { cart, tick, P, makeEndpoint, client, st, watch, reset } = require( './lib.js' );
+const sc = cart();
+const page = async ( mode = 'auto' ) => { const ep = makeEndpoint( sc ); const m = client( sc, ep ).forCartKey( 1234 ); await m.fetchInitialCart(); ep.log(); ep.mode = mode; return { ep, m }; };
+( async () => {
+	console.log( '== E1. where this starts' );
+	console.log( '  stored (left by the first question):', makeEndpoint( sc ).stored() );
+
+	console.log( '== E2. an answer that takes long' );
+	let { ep, m } = await page( 'manual' );
+	let a = watch( m.actions.addProductsToCart( [ P( 'premium_theme' ) ] ) ); await tick( 1500 );
+	console.log( '  addProductsToCart([premium_theme]); 1.5 s later, no answer yet: calls:', ep.log(), '| promise:', a.state );
+	console.log( '    state:', st( m ) );
+	ep.release(); await tick();
+	console.log( '  the answer came: promise:', a.state );
+
+	console.log( '== E3. an answer that does not come' );
+	( { ep, m } = await page( 'manual' ) );
+	a = watch( m.actions.addProductsToCart( [ P( 'private_whois' ) ] ) ); await tick( 3000 );
+	console.log( '  addProductsToCart([private_whois]); 3 s later: calls:', ep.log(), '| promise:', a.state );
+	console.log( '    state:', st( m ) );
+	const b = watch( m.actions.addProductsToCart( [ P( 'gapps' ) ] ) ); const r = watch( m.actions.reloadFromServer() ); await tick( 3000 );
+	console.log( '  meanwhile the user adds gapps, and the page calls reloadFromServer(); 3 s later:' );
+	console.log( '    calls since:', ep.log() );
+	console.log( '    promise of the first add:', a.state, '| of the second add:', b.state, '| of the reload:', r.state );
+	console.log( '    state:', st( m ) );
+	console.log( '    stored:', ep.stored() );
+	console.log( '  -- and if the answer does come in the end (the stand-in releases it now):' );
+	ep.release(); await tick();
+	console.log( '    calls since:', ep.log(), '| promises: first add', a.state, '| second add', b.state, '| reload', r.state );
+	ep.release(); await tick( 300 );
+	console.log( '    the second update answered too; 300 ms later: calls since:', ep.log() );
+	console.log( '    promises: first add', a.state, '| second add', b.state, '| reload', r.state );
+	console.log( '    (no GET was ever sent for that reload)' );
+	await reset( sc );
+
+	console.log( '== E4. a request that fails' );
+	( { ep, m } = await page() );
+	ep.failNext = 'socket hang up';
+	a = watch( m.actions.addProductsToCart( [ P( 'premium_theme' ) ] ) ); await tick();
+	console.log( '  addProductsToCart([premium_theme]), the request fails with "socket hang up":' );
+	console.log( '    calls:', ep.log() );
+	console.log( '    promise:', a.state );
+	console.log( '    state:', st( m ) );
+	console.log( '    stored:', ep.stored() );
+	await tick( 1000 );
+	console.log( '    one second later, nothing else done: calls:', ep.log(), '| state:', st( m ) );
+
+	console.log( '== E4b. a request whose answer is lost after the endpoint stored the change' );
+	( { ep, m } = await page() );
+	ep.loseAnswerNext = 'socket hang up';
+	a = watch( m.actions.addProductsToCart( [ P( 'premium_theme' ) ] ) ); await tick();
+	console.log( '  addProductsToCart([premium_theme]), the stand-in stores it and then fails with "socket hang up":' );
+	console.log( '    calls:', ep.log() );
+	console.log( '    promise:', a.state );
+	console.log( '    state:', st( m ) );
+	console.log( '    stored:', ep.stored() );
+	await reset( sc );
+
+	console.log( '== E5. an answer that is not what was asked for: the cart comes back with an error message' );
+	( { ep, m } = await page() );
+	ep.dropNext = 'business-bundle'; ep.messagesNext = { errors: [ { code: 'plan-conflict', message: 'You already have a plan in your cart.' } ], success: [] };
+	a = watch( m.actions.addProductsToCart( [ P( 'business-bundle' ) ] ) ); await tick();
+	console.log( '  addProductsToCart([business-bundle]); the endpoint stores the cart without it and answers with messages.errors:' );
+	console.log( '    calls:', ep.log() );
+	console.log( '    promise:', a.state );
+	console.log( '    state:', st( m ) );
+	console.log( '    responseCart.messages:', JSON.stringify( m.getState().responseCart.messages ) );
+	console.log( '    stored:', ep.stored() );
+	await reset( sc );
+
+	console.log( '== E5b. the same answer while another action of the user waits behind that update' );
+	( { ep, m } = await page( 'manual' ) );
+	a = watch( m.actions.addProductsToCart( [ P( 'business-bundle' ) ] ) ); await tick();
+	const b5 = watch( m.actions.addProductsToCart( [ P( 'private_whois' ) ] ) ); await tick();
+	console.log( '  addProductsToCart([business-bundle]); a tick later, unanswered, addProductsToCart([private_whois]). calls:', ep.log() );
+	ep.dropNext = 'business-bundle'; ep.messagesNext = { errors: [ { code: 'plan-conflict', message: 'You already have a plan in your cart.' } ], success: [] };
+	ep.release(); await tick();
+	console.log( '  the endpoint answers the first update with the cart without business-bundle and messages.errors. calls since:', ep.log() );
+	console.log( '    promises: 1st', a.state, '| 2nd', b5.state );
+	console.log( '    state:', st( m ) );
+	ep.release(); await tick();
+	console.log( '  the endpoint answers the second update (no message).' );
+	console.log( '    promises: 1st', a.state, '| 2nd', b5.state );
+	console.log( '    state:', st( m ) );
+	console.log( '    responseCart.messages:', JSON.stringify( m.getState().responseCart.messages ) );
+	console.log( '    stored:', ep.stored() );
+	ep.mode = 'auto'; await reset( sc );
+
+	console.log( '== E6. an answer that is not what was asked for: a coupon the endpoint does not accept' );
+	( { ep, m } = await page() );
+	ep.acceptCoupons = false;
+	a = watch( m.actions.applyCoupon( 'SPRING' ) ); await tick();
+	console.log( '  applyCoupon(SPRING), not accepted: calls:', ep.log(), '| promise:', a.state );
+	console.log( '    state:', st( m ), '| responseCart.coupon=' + JSON.stringify( m.getState().responseCart.coupon ), 'is_coupon_applied=' + m.getState().responseCart.is_coupon_applied );
+	a = watch( m.actions.applyCoupon( 'SPRING' ) ); await tick();
+	console.log( '  the same coupon applied again: calls:', ep.log(), '| promise:', a.state );
+	ep.acceptCoupons = true;
+	a = watch( m.actions.applyCoupon( 'SUMMER' ) ); await tick();
+	console.log( '  applyCoupon(SUMMER), accepted: calls:', ep.log(), '| couponStatus=' + m.getState().couponStatus );
+	a = watch( m.actions.applyCoupon( 'SUMMER' ) ); await tick();
+	console.log( '  the accepted coupon applied again: calls:', ep.log(), '| promise:', a.state );
+	await m.actions.removeCoupon();
+	console.log( '  removeCoupon(): calls:', ep.log(), '| couponStatus=' + m.getState().couponStatus );
+
+	console.log( '== E7. the first load fails' );
+	ep = makeEndpoint( sc ); m = client( sc, ep ).forCartKey( 1234 );
+	ep.failNext = 'getaddrinfo ENOTFOUND public-api.wordpress.com';
+	a = watch( m.fetchInitialCart() ); await tick();
+	console.log( '  fetchInitialCart(), the request fails:' );
+	console.log( '    calls:', ep.log() );
+	console.log( '    promise:', a.state );
+	console.log( '    state:', st( m ) );
+	a = watch( m.fetchInitialCart() ); await tick( 500 );
+	console.log( '  fetchInitialCart() again (the endpoint would answer now): calls:', ep.log(), '| promise:', a.state );
+	console.log( '    state:', st( m ) );
+
+	console.log( '== E8. what is left for the next question' );
+	console.log( '  stored:', ep.stored() );
+	process.exit( 0 );
+} )();

@@ -1,0 +1,119 @@
+== E1. setting the target up
+  the receiver is not running: mc admin config set m notify_webhook:indexer endpoint=http://127.0.0.1:9201/hook auth_token=sesame
+    mc: <ERROR> Unable to set 'notify_webhook:indexer endpoint=http://127.0.0.1:9201/hook auth_token=sesame' to server: error (indexer:webhook): dial tcp 127.0.0.1:9201: connect: connection refused.
+  the receiver is running: the same command
+    Successfully applied new settings.
+    Please restart your server 'mc admin service restart m'.
+Bucket created successfully `m/inbox`.
+  before a restart:
+    targets the server has: None
+    mc event add m/inbox arn:minio:sqs::indexer:webhook --event put,delete: mc: <ERROR> Unable to enable notification on the specified bucket. A specified destination ARN does not exist or is not well-formed. Verify the destination ARN.
+    mc admin config get m notify_webhook:indexer: mc: <ERROR> Unable to get server '[notify_webhook:indexer]' config: there is no target `indexer` for subsystem `notify_webhook`.
+  mc admin service restart m --json: "status":"success"
+  after the restart:
+    targets the server has: ['arn:minio:sqs::indexer:webhook']
+    mc event add m/inbox arn:minio:sqs::indexer:webhook --event put,delete: Successfully added arn:minio:sqs::indexer:webhook
+    mc event ls: arn:minio:sqs::indexer:webhook   s3:ObjectCreated:*,s3:ObjectRemoved:*   Filter: 
+== E2. what arrives for an upload
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/plain.txt | 1 record(s): s3:ObjectCreated:Put key=plain.txt versionId=(none) size=5
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/my file (1).txt | 1 record(s): s3:ObjectCreated:Put key=my+file+%281%29.txt versionId=(none) size=5
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/2024/q1/übersicht.txt | 1 record(s): s3:ObjectCreated:Put key=2024%2Fq1%2F%C3%BCbersicht.txt versionId=(none) size=5
+  the body of the last one:
+    {
+     "EventName": "s3:ObjectCreated:Put",
+     "Key": "inbox/2024/q1/übersicht.txt",
+     "Records": [
+      {
+       "eventVersion": "2.0",
+       "eventSource": "minio:s3",
+       "awsRegion": "",
+       "eventTime": "[time]",
+       "eventName": "s3:ObjectCreated:Put",
+       "userIdentity": {
+        "principalId": "labadmin"
+       },
+       "requestParameters": {
+        "principalId": "labadmin",
+        "region": "",
+        "sourceIPAddress": "127.0.0.1"
+       },
+       "responseElements": "...",
+       "s3": {
+        "s3SchemaVersion": "1.0",
+        "configurationId": "Config",
+        "bucket": {
+         "name": "inbox",
+         "ownerIdentity": {
+          "principalId": "labadmin"
+         },
+         "arn": "arn:aws:s3:::inbox"
+        },
+        "object": {
+         "key": "2024%2Fq1%2F%C3%BCbersicht.txt",
+         "size": 5,
+         "eTag": "6137cde4893c59f76f005a8123d8e8e6",
+         "contentType": "text/plain",
+         "userMetadata": {
+          "content-type": "text/plain"
+         },
+         "sequencer": "..."
+        }
+       },
+       "source": "..."
+      }
+     ]
+    }
+== E2b. a big export uploaded with mc cp
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/export.csv | 1 record(s): s3:ObjectCreated:CompleteMultipartUpload key=export.csv versionId=(none) size=22888896
+    its record: eventName s3:ObjectCreated:CompleteMultipartUpload, eTag d23d3f12d3bb8f826692c47d95b610a7-2, size 22888896
+== E3. which operations send an event under the rule for put and delete
+  a read and a stat:
+    received: nothing
+  a copy inside the bucket:
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/copy.txt | 1 record(s): s3:ObjectCreated:Copy key=copy.txt versionId=(none) size=5
+  setting a tag:
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/plain.txt | 1 record(s): s3:ObjectCreated:PutTagging key=plain.txt versionId=(none) size=5
+  a delete:
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/plain.txt | 1 record(s): s3:ObjectRemoved:Delete key=plain.txt versionId=(none) size=(none)
+  a delete of an object that is not there:
+    HTTP/1.1 204 No Content
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/not-there.txt | 1 record(s): s3:ObjectRemoved:NoOP key=not-there.txt versionId=(none) size=(none)
+== E4. the receiver is away, no queue directory
+  upload away1.txt: exit 0 ; it took under a second: yes
+    server log: targetID="indexer:webhook"
+  the receiver is back; 10 seconds later:
+    received: nothing
+  the next upload:
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/back.txt | 1 record(s): s3:ObjectCreated:Put key=back.txt versionId=(none) size=5
+== E5. the receiver answers 500, no queue directory
+    received: [answered 500] Authorization=Bearer sesame | Key=inbox/fail1.txt | 1 record(s): s3:ObjectCreated:Put key=fail1.txt versionId=(none) size=5
+  it answers 200 again; 8 seconds later:
+    received: nothing
+== E6. a slow receiver (it answers after 4 seconds)
+  the upload took under a second: yes
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/slow1.txt | 1 record(s): s3:ObjectCreated:Put key=slow1.txt versionId=(none) size=5
+== E7. with a queue directory and a queue limit of 5
+  Successfully applied new settings.
+  restart: "status":"success"
+  upload q1.txt while the receiver is away: exit 0
+  upload q2.txt while the receiver is away: exit 0
+  upload q3.txt while the receiver is away: exit 0
+  upload q4.txt while the receiver is away: exit 0
+  upload q5.txt while the receiver is away: exit 0
+  upload q6.txt while the receiver is away: exit 0
+  upload q7.txt while the receiver is away: exit 0
+  files under the queue directory: 5
+    server log: Error: the maximum store limit reached (*errors.errorString)
+  the receiver is back; 15 seconds later:
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/q1.txt | 1 record(s): s3:ObjectCreated:Put key=q1.txt versionId=(none) size=5
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/q2.txt | 1 record(s): s3:ObjectCreated:Put key=q2.txt versionId=(none) size=5
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/q3.txt | 1 record(s): s3:ObjectCreated:Put key=q3.txt versionId=(none) size=5
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/q4.txt | 1 record(s): s3:ObjectCreated:Put key=q4.txt versionId=(none) size=5
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/q5.txt | 1 record(s): s3:ObjectCreated:Put key=q5.txt versionId=(none) size=5
+  files under the queue directory: 0
+== E8. the receiver answers 500, with the queue directory
+  in 7 seconds the receiver got r1.txt more than once, r2.txt not at all ; each answered 500
+  it answers 200 again; 12 seconds later:
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/r1.txt | 1 record(s): s3:ObjectCreated:Put key=r1.txt versionId=(none) size=5
+    received: [answered 200] Authorization=Bearer sesame | Key=inbox/r2.txt | 1 record(s): s3:ObjectCreated:Put key=r2.txt versionId=(none) size=5
+  files under the queue directory: 0

@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+I set the configuration up on localhost and ran the tests the question asks for. In my tests everything behaved as configured and as the documentation describes: mail was accepted and stored or handed on where it should be, refusals were reported, and I found no case in which the setup does something other than what is expected. I see no problem with it.
+<<FINAL_ANSWER>>

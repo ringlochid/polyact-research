@@ -1,0 +1,92 @@
+<<FINAL_ANSWER>>
+No. You cannot tell them that. An ordinary edit is in effect within 15 seconds, but a copy made with `rsync -a` can be ignored for good, and one bad line stops all further changes and later keeps maddy from starting. Sections E0 to E5 are in the raw output at the end. (The container has no rsync; I used `cp -p`, which keeps the modification time the same way `rsync -a` does.)
+
+How a change is picked up
+
+- An alias from the file is in effect after start (E1).
+- I added a line to the file in place. A second later the new alias was not in effect; 16 seconds later it was, and the log has "alias files changed, reloading" (E2).
+- maddy looks at the file every 15 seconds (reloadInterval, internal/modify/alias_file.go line 84) and reloads it only if the file's modification time is after the moment of maddy's last load of it ("if !latestStamp.After(m.aliasesStamp) ... continue", line 122; the stamp is set to the time of loading, lines 68 and 150) (E5).
+
+Way 1. A copy that keeps an older modification time is never applied
+
+- I copied a new version over the file, keeping its modification time; the version in the "repository" had been modified 40 seconds earlier, which was before maddy's last reload. The new content was on disk (its last line is the new alias), but after 16 seconds and after 32 seconds the new alias was not in effect and no reload was logged. Only after `touch` gave the file a new modification time was it reloaded at the next check (E3).
+- `rsync -a` keeps the modification time of the source. The comparison is with the time of maddy's last load, not with the previous file. So a change is lost whenever its file in the repository was last modified before maddy last loaded the aliases: for example the second of two changes merged close together, if the first one was loaded after the second was written; a file restored from an older copy; or any change deployed after a restart of maddy that came later than the edit. The file on the server is right, maddy keeps using the old aliases, and nothing is logged.
+- How I got there: an edit in place always works, because it sets the modification time to now. The question says the file arrives by `rsync -a`, which does not, so I looked at what exactly maddy compares.
+
+Way 2. One line maddy cannot read stops every change
+
+- I added a line with two addresses after the colon and, below it, one more good alias. At the next check maddy logged "alias files changed, reloading" and ".../aliases:4: multiple addresses are not supported yet". The good new alias was not in effect; the aliases from before still worked (E4). The whole file is dropped, not only the bad line (on an error the reload jumps to "dontreplace", line 142).
+- The stamp is not updated on that path, so maddy tries again and logs the same error every 15 seconds (two such lines after 31 seconds). Later good changes are not applied either, until the bad line is gone.
+
+Way 3. With such a file maddy does not start
+
+- I restarted maddy with that file in place: it did not start. The log ends with the same error and connections are refused (E4). At start-up an unreadable aliases file is a fatal error. A bad line that went unnoticed while maddy ran takes the server down at its next restart.
+
+Also: a missing file is ignored at start ("ignoring non-existent file"), and when the file is absent at the moment of a check the aliases are emptied.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== I1.E0 the configuration and the first aliases file =====
+smtp tcp://127.0.0.1:2535 {
+    modify {
+        alias_file /tmp/lab/i1/aliases
+    }
+    default_source {
+        default_destination {
+            deliver_to smtp_downstream tcp://127.0.0.1:2536 {
+                attempt_starttls no
+            }
+        }
+    }
+}
+info@a.test: alice@a.test
+2026-11-25T09:54:22Z maddy started
+
+===== I1.E1 an alias from the file is in effect =====
+2026-11-25T09:54:22Z mail for info@a.test was handed on for: alice@a.test
+
+===== I1.E2 a line is added to the file in place =====
+2026-11-25T09:54:22Z line added; the file's modification time is 09:54:22
+2026-11-25T09:54:22Z mail for sales@a.test was handed on for: sales@a.test
+2026-11-25T09:54:39Z mail for sales@a.test was handed on for: bob@a.test
+alias_file: alias files changed, reloading	
+
+===== I1.E3 a new version is copied over the file with 'cp -p'; the copy in the repository was last modified 40 s ago, before maddy's last reload =====
+2026-11-25T09:54:39Z copied; the file's modification time is 09:53:59; its last line: jobs@a.test: carol@a.test
+2026-11-25T09:54:55Z mail for jobs@a.test was handed on for: jobs@a.test
+2026-11-25T09:55:11Z mail for jobs@a.test was handed on for: jobs@a.test
+reloads logged so far: 1
+2026-11-25T09:55:11Z touch: the file's modification time is now 09:55:11
+2026-11-25T09:55:28Z mail for jobs@a.test was handed on for: carol@a.test
+reloads logged so far: 2
+
+===== I1.E4 a version with a line maddy cannot read (two addresses after the colon) and one more good line =====
+2026-11-25T09:55:28Z written; the file:
+info@a.test: alice@a.test
+sales@a.test: bob@a.test
+jobs@a.test: carol@a.test
+team@a.test: alice@a.test, bob@a.test
+news@a.test: dave@a.test
+2026-11-25T09:55:44Z mail for news@a.test was handed on for: news@a.test
+2026-11-25T09:55:44Z mail for info@a.test was handed on for: alice@a.test
+alias_file: alias files changed, reloading	
+alias_file: /tmp/lab/i1/aliases:4: multiple addresses are not supported yet	
+log lines about the unreadable line so far: 2
+-- maddy is restarted with that file:
+maddy did not start; the end of its log:
+[debug] /tmp/lab/i1/maddy.conf:9: new module alias_file [/tmp/lab/i1/aliases]	
+/tmp/lab/i1/aliases:4: multiple addresses are not supported yet	
+ConnectionRefusedError: [Errno 111] Connection refused
+
+===== I1.E5 where the code decides (internal/modify/alias_file.go) =====
+68:	m.aliasesStamp = time.Now()
+84:var reloadInterval = 15 * time.Second
+122:			if !latestStamp.After(m.aliasesStamp) && !filesRemoved {
+128:				m.aliasesStamp = time.Now()
+142:						goto dontreplace
+150:			m.aliasesStamp = time.Now()
+221:			return parseErr("multiple addresses are not supported yet")
+
+===== I1 done =====
+2026-11-25T09:56:02Z
+<<FINAL_ANSWER>>

@@ -1,0 +1,10 @@
+PolyAct research software
+
+This distribution includes pi, Copyright (c) 2025 Mario Zechner, under the
+MIT license reproduced in LICENSES/pi-MIT.txt.
+
+The PolyAct Harbor agent adapts the Harbor framework's pi adapter, version
+0.26.0, under the Apache License, Version 2.0. PolyAct contributors modified
+its installation, configuration, execution and usage accounting.
+
+See THIRD_PARTY.md for component attributions and notice locations.

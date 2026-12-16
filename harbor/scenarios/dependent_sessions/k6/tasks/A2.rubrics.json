@@ -1,0 +1,123 @@
+[
+  {
+    "id": "15ed4129c64c629eb9de1d42df8bee68",
+    "title": "1.1: Shows output from a run demonstrating that a threshold on a tagged part that got no samples is reported as passed, with exit status 0 (for example the summary line of that sub-metric, with zero values and a ✓, next to the exit status)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "16faedc35413ae4c728c2f7b76be76c3",
+    "title": "1.2: Reports that a custom metric that the script declares and never feeds does not fail its threshold for lack of samples: a `Rate` threshold passes (`0 out of 0`), and a `Trend` counts as zero, so an upper bound on it passes",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3"
+    ]
+  },
+  {
+    "id": "223586b0fafebcce0df7729857af87f7",
+    "title": "1.3: Reports that a threshold on a metric that does not exist stops the run before it starts: exit status 104 (`no metric name ... found`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "72c600d061ea8bcc618f0ee7a3c62a49",
+    "title": "1.4: Reports that an expression that is not valid (such as `p95<100`) stops the run before it starts, with exit status 104",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "b1f8d0acd5b4100389757ec38f2b9b10",
+    "title": "1.5: Reports that an aggregation that the metric's type does not have (such as `p(95)` on a counter) stops the run before it starts, with exit status 104 and the list of the aggregations that the type has",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "b8ee188e9422c2ed43eeb57b145d335c",
+    "title": "1.6: Reports that with `--no-thresholds` a crossed threshold no longer fails the run: exit status 0",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E5"
+    ]
+  },
+  {
+    "id": "df0dbcae417d63b022fbfc21cee448fc",
+    "title": "1.7: Shows output from a run demonstrating that the check `/^\\p{L}+$/u` fails for `Köln` (for example its line in the summary, marked `✗` with 0%)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4b"
+    ]
+  },
+  {
+    "id": "f7ae5cde8e293f940c625c3f469d2b8d",
+    "title": "1.8: Reports that the check `!/\\p{Cc}/u.test(body)` passes also for the answer with a control character: k6 does not read `\\p{Cc}` as a class of characters",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4b"
+    ]
+  },
+  {
+    "id": "7de4fbf836dae16a5798d2542d6d1305",
+    "title": "1.9: Shows output from a run demonstrating that `randomSeed(7)` at the top of the script does not make the choice repeat: the endpoints requested differ from run to run (for example the endpoints that two or three runs requested, side by side)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4c"
+    ]
+  },
+  {
+    "id": "570b59a169e1f93eec56a3f2701fcf7f",
+    "title": "1.10: Reports that with `randomSeed(7)` as the first line of the default function every iteration requests the same endpoint, `/d`: the other three get no request",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4c"
+    ]
+  },
+  {
+    "id": "36a4ac7636bd0c6ffc45ff6f58af1565",
+    "title": "1.11: Reports that `.groups` of the named group is undefined in k6: the check throws a `TypeError` (`Cannot read property 'm' of undefined`), which ends the iteration",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4b"
+    ]
+  }
+]

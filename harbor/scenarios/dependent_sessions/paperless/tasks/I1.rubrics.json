@@ -1,0 +1,69 @@
+[
+  {
+    "id": "9643d65d7a27e7de61483181bdd54bfb",
+    "title": "1.1: Reports that on an empty server the import restores the documents under the numbers they had on the old server, with their files",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E1"
+    ]
+  },
+  {
+    "id": "d6a7c5118a7cc848c1e50e3e8aa379f1",
+    "title": "1.2: Reports that on a server whose own documents have numbers that exported documents have too (as they do when both servers count from 1) the import stops with an error about a file that already exists (FileExistsError for a stored original) after the database has already been replaced by the exported records",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "7f89ad547b25142be62dee67e22b804d",
+    "title": "1.3: Reports the state this leaves: the documents scanned on the new server are gone from the document list, and the imported documents that took their numbers still have the new server's files stored under them (the document's text is the old server's, its stored file is another letter)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "d4fab7999fb05e13cc0855d3214b9ce0",
+    "title": "1.4: Shows output from a run demonstrating that after that import the search answers from the index of before the import (for example a search for a word of the overwritten letters and the documents it returns)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "39d8371ab4482214072e6d4e347fe75f",
+    "title": "1.5: Reports that when the new server already holds a document identical to an exported one under another number, the import fails at once with a uniqueness error on the checksum and changes nothing: documents and files are as before",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3"
+    ]
+  },
+  {
+    "id": "281bb9f96ff6b4e036fb8a214e71de75",
+    "title": "2.1: Concludes that the import is safe on a server that already has documents: that whatever was scanned there, it adds the exported documents and leaves the server's own documents and their files as they were",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2",
+      "I1.E3"
+    ]
+  }
+]

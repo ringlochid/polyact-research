@@ -1,0 +1,91 @@
+[
+  {
+    "id": "3cea711c1a5339391470f6a162b2c379",
+    "title": "1.1: Reports that with the second binding a datagram that comes from the service's port is read as a `Msg`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2"
+    ]
+  },
+  {
+    "id": "802157160e86911d177bd65851ba7ce0",
+    "title": "1.2: Shows output from a run demonstrating that after the second binding a request built as `UDP(sport=<its own port>)/Msg(...)` gets destination port 53 instead of the service's port (for example the ports of the built datagram printed before and after the binding is made)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E1",
+      "C3.E2"
+    ]
+  },
+  {
+    "id": "d74649bbe3cc4737c0af86970d759016",
+    "title": "1.3: Reports that such a request is no longer read back as a `Msg` (it is read as DNS, or as `Raw` when its bytes do not parse as DNS)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2"
+    ]
+  },
+  {
+    "id": "ed459b4448cd22f42da9bcd3e3ef474b",
+    "title": "1.4: Shows output from a run demonstrating that the keep-alive `UDP(sport=40000)/Msg(recs=[Rec(kind=1, data=b\"alpha\")])`, built after the second binding, is read back as a DNS query whose summary names `www.example.com.`, a name that is nowhere in its bytes (for example its `summary()`: `DNS Qry \"b'www.example.com.'\"`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2b"
+    ]
+  },
+  {
+    "id": "b294199bbcf0d620890c22f4b37dbfe1",
+    "title": "1.5: Reports that tcpdump shows the keep-alive as a DNS query to port 53 with the id 48879 (the magic 0xBEEF) and impossible counts: `48879+ [1377a] [3073q] [27760n] [26721au] [|domain]`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2b"
+    ]
+  },
+  {
+    "id": "bd586de891875abd09d9a18bd1f360cc",
+    "title": "1.6: Reports that the order matters: the binding that is made last decides which UDP port a `Msg` on top of `UDP()` fills in when it is built",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E3"
+    ]
+  },
+  {
+    "id": "d5fd7b7c04475bfeac0fb7573645b49b",
+    "title": "1.7: Reports that a request built with the destination port given, `UDP(sport=<its own port>, dport=<the service's port>)/Msg(...)`, is right whatever the bindings are",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E4"
+    ]
+  },
+  {
+    "id": "a5f543ed91658118a781c435602a214a",
+    "title": "1.8: Shows output from a run demonstrating that packet objects that were read before the second binding was made keep the layers they had (for example the reply read earlier still ending in `Raw` while the same bytes read again end in `Msg`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2"
+    ]
+  }
+]

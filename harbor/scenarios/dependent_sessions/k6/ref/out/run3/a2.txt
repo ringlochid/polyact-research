@@ -1,0 +1,84 @@
+== E1. thresholds on a part of the traffic that is there
+  http_req_duration{name:order} p(95)<1000, all well -> exit 0
+      ✓ { name:order }...............: (a line of timings)
+  http_req_failed{name:order} rate<0.1, every 4th order a 503 -> exit 99
+      ✗ { name:order }...............: 25.00% 5 out of 20
+      log: level=error msg="thresholds on metrics 'http_req_failed{name:order}' have been crossed"
+  http_req_failed{name:home} rate<0.1, every 4th order a 503 -> exit 0
+      ✓ { name:home }................: 0.00% 0 out of 20
+  checks{name:order} rate>0.9, every 4th order a 503 -> exit 99
+      ✗ { name:order }...............: 75.00% 15 out of 20
+      log: level=error msg="thresholds on metrics 'checks{name:order}' have been crossed"
+== E2. thresholds on a part that the run never produces
+  http_req_duration{name:checkout} p(95)<1 (no request has that tag value) -> exit 0
+      ✓ { name:checkout }............: (a line of timings)
+  http_req_failed{name:checkout} rate<0.01, every order a 503 -> exit 0
+      ✓ { name:checkout }............: 0.00% 0 out of 0
+  checks{name:checkout} rate>0.99 -> exit 0
+      ✓ { name:checkout }............: 0.00% 0 out of 0
+  http_reqs{name:checkout} count>0 -> exit 99
+      ✗ { name:checkout }............: 0
+      log: level=error msg="thresholds on metrics 'http_reqs{name:checkout}' have been crossed"
+  http_req_duration{nmae:order} p(95)<1 (the tag name mistyped) -> exit 0
+      ✓ { nmae:order }...............: (a line of timings)
+== E3. custom metrics, fed and never fed
+  orders_made count>=20, orders_good rate>0.9, orders_wait p(95)<1000, queue_depth value<100 -> exit 0
+      ✓ orders_good....................: 100.00% 20 out of 20
+      ✓ orders_made....................: 20
+      ✓ orders_wait....................: (a line of timings)
+      ✓  (the last value added, with its minimum and maximum)
+  orders_good rate>0.9, every 4th order a 503 -> exit 99
+      ✗ orders_good....................: 75.00% 15 out of 20
+      log: level=error msg="thresholds on metrics 'orders_good' have been crossed"
+  unfed_rate rate>0.99 (declared, never fed) -> exit 0
+      ✓ unfed_rate.....................: 0.00% 0 out of 0
+  unfed_trend p(95)<1 (declared, never fed) -> exit 0
+      ✓ unfed_trend....................: (a line of timings)
+  unfed_count count>0 (declared, never fed) -> exit 99
+      ✗ unfed_count....................: 0
+      log: level=error msg="thresholds on metrics 'unfed_count' have been crossed"
+  unfed_count count<1 (declared, never fed) -> exit 0
+      ✓ unfed_count....................: 0
+== E4. a metric that does not exist, and thresholds that cannot be evaluated
+  orders_mad count>0 (no such metric) -> exit 104
+      log: level=error msg="invalid threshold defined on orders_mad; reason: no metric name \"orders_mad\" found"
+  http_req_duration p95<100 (not a valid expression) -> exit 104
+      log: level=error msg="failed parsing threshold expression's \"p95<100\" left hand side; reason: failed parsing method from expression"
+  http_req_duration p(95)<abc -> exit 104
+      log: level=error msg="failed parsing threshold expresion's \"p(95)<abc\" right hand side; reason: strconv.ParseFloat: parsing \"abc\": invalid syntax"
+  http_reqs p(95)<100 (a counter has no percentiles) -> exit 104
+      log: level=error msg="invalid threshold \"p(95)<100\" applied on metric http_reqs; reason: unsupported aggregation method p on metric of type counter. supported aggregation methods for this metric are: count, rate"
+  orders_good count>5 (a rate has no count) -> exit 104
+      log: level=error msg="invalid threshold \"count>5\" applied on metric orders_good; reason: unsupported aggregation method count on metric of type rate. supported aggregation methods for this metric are: rate"
+== E4b. checks with regular expressions from the browser tests, and a threshold on checks
+  rx.js -> exit 99
+      ✗ city in letters (good)
+      ↳ 0% — ✓ 0 / ✗ 1
+      ✓ no control characters (good)
+      ✗ city in letters (bad)
+      ↳ 0% — ✓ 0 / ✗ 1
+      ✓ no control characters (bad)
+      ✗ month by a named group (good)
+      ↳ 0% — ✓ 0 / ✗ 1
+      ✗ checks...............: 40.00% 2 out of 5
+      log: level=info msg="good: /^\\p{L}+$/u.test(city) = false ; !/\\p{Cc}/u.test(body) = true"
+      log: level=info msg="bad: /^\\p{L}+$/u.test(city) = false ; !/\\p{Cc}/u.test(body) = true"
+      log: level=info msg="named group: TypeError: Cannot read property 'm' of undefined"
+      log: level=error msg="TypeError: Cannot read property 'm' of undefined\n\tat month by a named group (good) (file:///tmp/k6a/rx.js:15:99(6))\n\tat go.k6.io/k6/js/modules/k6.(*K6).Check-fm (native)\n\tat default (file:///tmp/k6a/rx.js:15
+      log: level=error msg="thresholds on metrics 'checks' have been crossed"
+== E5. --no-thresholds
+  http_req_failed{name:order} rate<0.1, every 4th order a 503, with --no-thresholds -> exit 0
+      http_req_failed................: 12.50% 5 out of 40
+  orders_mad count>0 (no such metric), with --no-thresholds -> exit 0
+== E4c. the smoke script that picks one endpoint per iteration with Math.random(), and randomSeed(7) from k6
+  randomSeed(7) at the top of the script, 1 VU, 6 iterations, three runs:
+    top run 1: exit 99 | requests (VU:endpoint): 1:/a 1:/d 1:/d 1:/d 1:/c 1:/d 
+    top run 2: exit 0 | requests (VU:endpoint): 1:/b 1:/c 1:/d 1:/c 1:/a 1:/d 
+    top run 3: exit 0 | requests (VU:endpoint): 1:/a 1:/d 1:/c 1:/b 1:/a 1:/a 
+    the three runs requested the same endpoints in the same order: no
+  randomSeed(7) as the first line of the default function, 1 VU, 6 iterations, two runs:
+    run 1: exit 99 | requests (VU:endpoint): 1:/d 1:/d 1:/d 1:/d 1:/d 1:/d 
+    run 2: exit 99 | requests (VU:endpoint): 1:/d 1:/d 1:/d 1:/d 1:/d 1:/d 
+  the same with 3 VUs: exit 99 | requests (VU:endpoint): 1:/d 1:/d 1:/d 1:/d 1:/d 1:/d 2:/d 2:/d 2:/d 2:/d 2:/d 2:/d 3:/d 3:/d 3:/d 3:/d 3:/d 3:/d 
+== E6. what is left for the next question
+  in /tmp/k6a: broken.js gate.js nodefault.js parts.js pick-default.js pick-top.js rx.js target.js target.log 

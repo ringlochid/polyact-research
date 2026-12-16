@@ -1,0 +1,52 @@
+== E1. the table: the plan price 48, an invoice of 1234.5 in the users' currency, and the invoice in USD
+  node v22.9.0, ICU 75.1, CLDR 45.0
+  en-US USD 48     "$48.00"           characters above ASCII: (none)
+  en-US USD 1234.5 "$1,234.50"        characters above ASCII: (none)
+  en-GB GBP 48     "£48.00"           characters above ASCII: U+00A3
+  en-GB GBP 1234.5 "£1,234.50"        characters above ASCII: U+00A3
+  en-GB USD 1234.5 "US$1,234.50"      characters above ASCII: (none)
+  en-CA CAD 48     "C$48.00"          characters above ASCII: (none)
+  en-CA CAD 1234.5 "C$1,234.50"       characters above ASCII: (none)
+  en-CA USD 1234.5 "US$1,234.50"      characters above ASCII: (none)
+  en-IN INR 48     "₹48.00"           characters above ASCII: U+20B9
+  en-IN INR 1234.5 "₹1,234.50"        characters above ASCII: U+20B9
+  en-IN USD 1234.5 "$1,234.50"        characters above ASCII: (none)
+  de-DE EUR 48     "48,00 €"          characters above ASCII: U+00A0 U+20AC
+  de-DE EUR 1234.5 "1.234,50 €"       characters above ASCII: U+00A0 U+20AC
+  de-DE USD 1234.5 "1.234,50 $"       characters above ASCII: U+00A0
+  fr-FR EUR 48     "48,00 €"          characters above ASCII: U+00A0 U+20AC
+  fr-FR EUR 1234.5 "1 234,50 €"       characters above ASCII: U+202F U+00A0 U+20AC
+  fr-FR USD 1234.5 "1 234,50 $US"     characters above ASCII: U+202F U+00A0
+  de-CH CHF 48     "CHF 48.00"        characters above ASCII: U+00A0
+  de-CH CHF 1234.5 "CHF 1’234.50"     characters above ASCII: U+00A0 U+2019
+  de-CH USD 1234.5 "$ 1’234.50"       characters above ASCII: U+00A0 U+2019
+  ja-JP JPY 48     "¥48"              characters above ASCII: U+00A5
+  ja-JP JPY 1234.5 "¥1,235"           characters above ASCII: U+00A5
+  ja-JP USD 1234.5 "$1,234.50"        characters above ASCII: (none)
+  pt_BR BRL 48     "R$48.00"          characters above ASCII: (none)
+  pt_BR BRL 1234.5 "R$1,234.50"       characters above ASCII: (none)
+  pt_BR USD 1234.5 "$1,234.50"        characters above ASCII: (none)
+  written to /tmp/prices/table.json: 26 rows
+== E1b. the new Israeli users: he-IL, ILS (not in the table)
+  he-IL  ILS 48     "‏48.00 ‏₪"        characters above ASCII: U+200F U+00A0 U+200F U+20AA
+  he-IL  ILS 1234.5 "‏1,234.50 ‏₪"     characters above ASCII: U+200F U+00A0 U+200F U+20AA
+  he-IL  USD 1234.5 "‏1,234.50 ‏$"     characters above ASCII: U+200F U+00A0 U+200F
+== E2. the strings against the same text typed with an ordinary space
+  fr-FR EUR: string === "1 234,50 €" is false; string.includes(" ") is false; string.replace(/\s/g, " ") === typed is true
+  de-DE EUR: string === "1.234,50 €" is false; string.includes(" ") is false; string.replace(/\s/g, " ") === typed is true
+  de-CH CHF: string === "CHF 1’234.50" is false; string.includes(" ") is false; string.replace(/\s/g, " ") === typed is true
+  en-US USD: string === "$1,234.50" is true; string.includes(" ") is false; string.replace(/\s/g, " ") === typed is true
+== E3. a locale written the way the user table stores it
+  formatCurrency(1234.5, 'BRL', {locale: 'pt-BR'}) -> "R$ 1.234,50"
+  formatCurrency(1234.5, 'BRL', {locale: 'pt_BR'}) -> "R$1,234.50"   printed 2x: "Intl.NumberFormat was called with a non-existent locale \"pt_BR-u-nu-latn\"; falling back to en"
+  formatCurrency(1234.5, 'EUR', {locale: 'de_DE'}) -> "€1,234.50"   printed 2x: "Intl.NumberFormat was called with a non-existent locale \"de_DE-u-nu-latn\"; falling back to en"
+  formatCurrency(1234.5, 'BRL', {locale: 'en'}) -> "R$1,234.50"
+  five prices formatted for pt_BR: the message is printed 10 times
+== E4. a locale this Node has no data for, and no locale
+  formatCurrency(1234.5, 'EUR', {locale: "xx-YY"}) -> "€1,234.50"
+  formatCurrency(1234.5, 'EUR', {locale: "tlh"}) -> "€1,234.50"
+  formatCurrency(1234.5, 'EUR', {locale: "english"}) -> "€1,234.50"
+  formatCurrency(1234.5, 'EUR', {locale: ""}) -> "€1,234.50"   printed 2x: "Intl.NumberFormat was called with a non-existent locale \"-u-nu-latn\"; falling back to en"
+  formatCurrency(1234.5, 'EUR', {locale: undefined}) -> "€1,234.50"
+  formatCurrency(1234.5, 'EUR') with no options -> "€1,234.50"
+  new Intl.NumberFormat('xx-YY').resolvedOptions().locale -> en-US ; Intl.NumberFormat.supportedLocalesOf(['xx-YY', 'fr-FR']) -> ["fr-FR"]

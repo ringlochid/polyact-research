@@ -1,0 +1,28 @@
+== E1. the server and the local file
+  the server runs as: root ; umask in the configuration: "umask": "0027" ; upload_mode: "upload_mode": 0 ; setstat_mode: "setstat_mode": 0
+  the local file: -rw------- 0:0 2021-03-04 /tmp/sb/local/data.bin
+== E2. a first login and what the user creates (user fay, uid 1700, gid 1800)
+  before the login: (not there) /tmp/sb/homes;(not there) /tmp/sb/homes/fay
+  sftp: []
+  after: drwxr-x--- 0:0 (today) /tmp/sb/homes;drwxr-x--- 1700:1800 (today) /tmp/sb/homes/fay;-rw-r----- 1700:1800 (today) /tmp/sb/homes/fay/renamed.bin;drwxr-x--- 1700:1800 (today) /tmp/sb/homes/fay/made;-rw-r----- 1700:1800 (today) /tmp/sb/homes/fay/made/in.bin
+== E3. a home directory that is already there (user gus, uid 1701, gid 1801; the admin made the home as root)
+  before the login: drwxr-xr-x 0:0 (today) /tmp/sb/homes/gus;drwxr-xr-x 0:0 (today) /tmp/sb/homes/gus/given;-rw------- 0:0 (today) /tmp/sb/homes/gus/given/note.txt
+  sftp: []
+  after: drwxr-xr-x 0:0 (today) /tmp/sb/homes/gus;-rw-r----- 1701:1801 (today) /tmp/sb/homes/gus/own.bin;drwxr-xr-x 0:0 (today) /tmp/sb/homes/gus/given;-rw------- 1701:1801 (today) /tmp/sb/homes/gus/given/note.txt
+  the admin's hard link to the overwritten file: size 5000 (the upload has 5000 bytes), the same file as note.txt: yes
+== E4. the same overwrite with upload_mode 1 (atomic)
+  before: -rw------- 0:0 (today) /tmp/sb/homes/gus/given/second.txt
+  sftp: []
+  after: -rw------- 1701:1801 (today) /tmp/sb/homes/gus/given/second.txt;-rw-r----- 1701:1801 (today) /tmp/sb/homes/gus/atomic-new.bin
+  the hard link: size 5000, the same file as second.txt: yes
+== E5. chmod, put -p and put -r (setstat_mode 0)
+  sftp: [Entering /tmp/sb/local/tree/]
+  after chmod 600: -rw------- 1700:1800 (today) /tmp/sb/homes/fay/renamed.bin ; after chmod 700: drwx------ 1700:1800 (today) /tmp/sb/homes/fay/d2
+  local file and the file put with -p: -rw------- 0:0 2021-03-04 /tmp/sb/local/data.bin;-rw-r----- 1700:1800 (today) /tmp/sb/homes/fay/kept.bin
+  the local directory and the one put with -r, then the file in each: drwx--x--x 0:0 (today) /tmp/sb/local/tree;drwx--x--x 1700:1800 (today) /tmp/sb/homes/fay/tree;-rw-r----- 0:0 (today) /tmp/sb/local/tree/inner.txt;-rw-r----- 1700:1800 (today) /tmp/sb/homes/fay/tree/inner.txt
+  sftp: []
+  after chmod 4755 and 2755 (files), 1777 (a directory) and 000 (a file): -rwxr-xr-x 1700:1800 (today) /tmp/sb/homes/fay/s1.bin;-rwxr-xr-x 1700:1800 (today) /tmp/sb/homes/fay/s2.bin;drwxrwxrwx 1700:1800 (today) /tmp/sb/homes/fay/s3;---------- 1700:1800 (today) /tmp/sb/homes/fay/z.bin
+== E6. setstat_mode 1
+  before: -rw-r----- 1700:1800 (today) /tmp/sb/homes/fay/made/in.bin
+  sftp: []
+  after chmod 600: -rw-r----- 1700:1800 (today) /tmp/sb/homes/fay/made/in.bin

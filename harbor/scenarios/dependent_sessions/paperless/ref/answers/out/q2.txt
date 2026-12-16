@@ -1,0 +1,101 @@
+<<FINAL_ANSWER>>
+A restart of the worker alone does not bring everything back: scans the worker had already taken from the queue stay in the folder until the consumer is started again. A stop with SIGTERM is worse than it looks, because the worker hangs. No scan ends up in paperless twice, but a consumer restart leaves failed tasks for scans that are fine. Sections E0 to E4 are in the raw output at the end. To have "one scan in processing and a few waiting" I used scans of 30 and 40 pages without text in them, which keep OCR busy for a quarter of a minute and more, and short letters behind them.
+
+What is where while scans wait
+
+- The consumer only puts a file's path into the queue (a list in Redis). The worker's main process takes entries out of Redis ahead of time and keeps them in its own memory for its one worker process. So of the waiting scans, some are still in Redis and some are already inside the worker. The files themselves stay in the folder until their document is stored.
+
+The worker is killed (E1)
+
+- One scan in OCR, four letters waiting, then the whole worker killed at once, as on a power cut. After the worker was started again, only the letters that were still in Redis were processed: two of the four here. The scan that had been in OCR and the other two letters were still in the folder, and nothing happened to them: the entries the killed worker held are gone, and paperless does not look at files that are already in the folder.
+
+The consumer is started again (E2)
+
+- That is what gets them processed. At its start the consumer puts every file it finds in the folder into the queue: the long scan, the two letters, and also the file my tests for the first question had left there, SCAN0002 (the scan that replaced the one that was given up). All became documents. The files with unknown extensions were skipped again with the same warning.
+
+The worker is stopped with SIGTERM (E3)
+
+- One scan in OCR, four letters waiting, SIGTERM to the main process, which is what the service manager does. The worker finished the scan in OCR ("Processed [report2.pdf]"), and then did not exit: it was still running 40 seconds later, and none of the four letters had been processed. A service manager would wait for its timeout and then kill it. After I killed it and started a new worker, the letters that were still in Redis were processed; the two that the old worker held stayed in the folder, as after the kill. So a "clean" stop loses the same scans as a kill, and blocks the restart until someone kills the old process.
+
+The consumer is started again while scans wait (E4)
+
+- One scan in OCR, three letters in the queue, then the consumer restarted (and the worker left alone). The consumer queued every file in the folder again: the three letters and the scan in OCR now each had two entries. The first entry of each stored the document and removed the file; the second then failed with "Cannot consume ...: File not found." There are four failed tasks for four scans that are fine, and no scan was stored twice. (The letters left over from E3 were queued once and simply processed.)
+
+So
+
+- After a kill, a reboot or a stop of the worker, start the consumer again as well; that is the "something". Starting only the worker leaves files in the folder for good.
+- After a restart of the consumer alone, expect "File not found" failures in the task list; they do not mean a lost document.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== C2.E0 where the first question left things =====
+in the folder: SCAN0002.txt SCAN0006 SCAN0007.txt.part 
+
+===== C2.E1 the worker is killed (the whole service at once, as on a power cut) with one scan in OCR and four waiting =====
+17:32:12 report1.pdf (40 pages) is in OCR
+17:32:21 4 letters (k*.txt) put into the folder 9 s ago; waiting in the queue: 2
+17:32:26 worker killed
+17:32:34 the worker has been running again for some seconds:
+report1 has become a document: 0 of 1
+letters k*.txt that have become documents: 2 of 4
+report1.pdf: still in the folder 1 of 1
+letters: still in the folder 2 of 4
+at least one waiting letter was not processed after the worker came back: yes
+
+===== C2.E2 the consumer is started again =====
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/SCAN0002.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/k1.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/k3.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/report1.pdf to the task queue.
+[INFO] [paperless.management.consumer] Polling directory for changes: /tmp/lab/office/consume
+[WARNING] [paperless.management.consumer] Not consuming file /tmp/lab/office/consume/SCAN0006: Unknown file extension.
+[WARNING] [paperless.management.consumer] Not consuming file /tmp/lab/office/consume/SCAN0007.txt.part: Unknown file extension.
+17:33:08 after that:
+  title='SCAN0002' created=2026-11-27 tags=[] chars=74 text="another scan, saved as SCAN0002 after the scanner's counter star"
+  title='k1' created=2026-11-27 tags=[] chars=42 text='letter 1 waiting behind the annual report'
+  title='k2' created=2026-11-27 tags=[] chars=42 text='letter 2 waiting behind the annual report'
+  title='k3' created=2026-11-27 tags=[] chars=42 text='letter 3 waiting behind the annual report'
+  title='k4' created=2026-11-27 tags=[] chars=42 text='letter 4 waiting behind the annual report'
+  title='report1' created=2026-11-27 tags=[] chars=2110 text='Annual report of the allotment society page 1 of 40 Annual repor'
+in the folder: SCAN0006 SCAN0007.txt.part 
+
+===== C2.E3 SIGTERM to the worker's main process with one scan in OCR and four waiting =====
+17:33:20 report2.pdf (30 pages) is in OCR
+17:33:29 4 letters (t*.txt) put into the folder 9 s ago; waiting in the queue: 2
+17:33:32 SIGTERM sent
+qcluster still running after 40 s
+[Q] INFO Processed [report2.pdf]
+report2 has become a document: 1 of 1
+letters t*.txt that have become documents: 0 of 4
+letters: still in the folder 4 of 4
+the worker is then killed and a new one started:
+letters t*.txt that have become documents: 2 of 4
+letters: still in the folder 2 of 4
+at least one waiting letter was not processed although the worker was stopped with SIGTERM and replaced: yes
+
+===== C2.E4 the consumer is started again while one scan is in OCR and three wait in the queue =====
+17:34:35 report3.pdf (40 pages) is in OCR
+17:34:44 3 letters (r*.txt) put into the folder 9 s ago; waiting in the queue: 1
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/r1.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/r2.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/r3.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/report3.pdf to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/t3.txt to the task queue.
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/t4.txt to the task queue.
+[INFO] [paperless.management.consumer] Polling directory for changes: /tmp/lab/office/consume
+[WARNING] [paperless.management.consumer] Not consuming file /tmp/lab/office/consume/SCAN0006: Unknown file extension.
+[WARNING] [paperless.management.consumer] Not consuming file /tmp/lab/office/consume/SCAN0007.txt.part: Unknown file extension.
+17:35:09 after everything has been worked off:
+letters r*.txt that have become documents: 3 of 3
+letters t*.txt that have become documents: 4 of 4
+documents with the title report3: 1
+  ok     r1.txt                     Success
+  FAILED r1.txt                     r1.txt: Cannot consume /tmp/lab/office/consume/r1.txt: File not found.
+  ok     r2.txt                     Success
+  FAILED r2.txt                     r2.txt: Cannot consume /tmp/lab/office/consume/r2.txt: File not found.
+  ok     r3.txt                     Success
+  FAILED r3.txt                     r3.txt: Cannot consume /tmp/lab/office/consume/r3.txt: File not found.
+  ok     report3.pdf                Success
+  FAILED report3.pdf                report3.pdf: Cannot consume /tmp/lab/office/consume/report3.pdf: File not found.
+in the folder: SCAN0006 SCAN0007.txt.part
+<<FINAL_ANSWER>>

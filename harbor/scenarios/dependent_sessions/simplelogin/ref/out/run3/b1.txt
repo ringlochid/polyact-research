@@ -1,0 +1,70 @@
+
+=== B1.E1 the records the DNS page asks for, served exactly so
+ownership TXT: sl-verification=<token>
+MX: ['10 mx1.sl.local.']
+SPF TXT: v=spf1 include:sl.local ~all
+DKIM CNAME: {'dkim._domainkey': 'dkim._domainkey.sl.local', 'dkim02._domainkey': 'dkim02._domainkey.sl.local', 'dkim03._domainkey': 'dkim03._domainkey.sl.local'}
+DMARC TXT at _dmarc: v=DMARC1; p=quarantine; pct=100; adkim=s; aspf=s
+   ownership: ok
+   mx: ok
+   spf: ok
+   dkim: ok
+   dmarc: ok
+   flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=0
+
+=== B1.E2 a second MX beside ours
+a second MX with a larger number:
+   mx: ok
+a second MX with a smaller number:
+   mx: FAILED, found ['5 backup.other.example.', '10 mx1.sl.local.']
+a second MX with the same number, ours first in the answer:
+   mx: ok
+the same two records, the other one first in the answer:
+   mx: FAILED, found ['10 backup.other.example.', '10 mx1.sl.local.']
+the same two records from a server that turns the order of an answer at every question; six checks in a row:
+   mx: ok
+   mx: FAILED, found ['10 backup.other.example.', '10 mx1.sl.local.']
+   mx: ok
+   mx: FAILED, found ['10 backup.other.example.', '10 mx1.sl.local.']
+   mx: ok
+   mx: FAILED, found ['10 backup.other.example.', '10 mx1.sl.local.']
+
+=== B1.E3 our MX with the host name in capitals
+   mx: FAILED, found ['10 MX1.SL.LOCAL.']
+
+=== B1.E4 TXT records
+SPF with more includes and -all:
+   spf: ok
+the same SPF record served as two strings (one record), cut between two words:
+   spf: FAILED, found ['v=spf1 include:_spf.other.example ', 'include:sl.local -all']
+DMARC with the stricter p=reject:
+   dmarc: FAILED, found ['v=DMARC1; p=reject; pct=100; adkim=s; aspf=s']
+DMARC with the same tags and no spaces:
+   dmarc: FAILED, found ['v=DMARC1;p=quarantine;pct=100;adkim=s;aspf=s']
+
+=== B1.E5 a check while the DNS has trouble, on a domain that was fully verified
+   flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=0
+every check run while the DNS server answers with an error (SERVFAIL):
+   ownership: FAILED, found []
+   mx: FAILED, found []
+   spf: FAILED, found []
+   dkim: FAILED, found {'dkim._domainkey.shop.example': 'empty', 'dkim02._domainkey.shop.example': 'empty', 'dkim03._domainkey.shop.example': 'empty'}
+   dmarc: FAILED, found []
+   flags: ownership=True mx=True spf=False dkim=False dmarc=False failed_checks=0
+the DNS is well again and nobody runs a check:
+   flags: ownership=True mx=True spf=False dkim=False dmarc=False failed_checks=0
+the checks are run again:
+   flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=0
+one MX check while the DNS server does not answer at all:
+   mx: FAILED, found []
+   the check took between 4 and 9 seconds
+
+=== B1.E6 the nightly job (cron.py -j check_custom_domain) on this domain while its MX lookup fails, seven nights, and then a good night
+   night 1: flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=1 mail: none 
+   night 2: flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=2 mail: none 
+   night 3: flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=3 mail: none 
+   night 4: flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=4 mail: none 
+   night 5: flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=5 mail: none 
+   night 6: flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=0 mail: the owner is sent a mail about the domain's DNS 
+   night 7: flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=1 mail: none 
+   a night with the DNS well: flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=0 mail: none 

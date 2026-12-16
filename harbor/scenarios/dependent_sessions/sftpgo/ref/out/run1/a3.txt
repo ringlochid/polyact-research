@@ -1,0 +1,29 @@
+== E1. a session of anna, opened before any change
+  anna: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  the session: pwd -> [Remote working directory: /] ; ls -> [report.bin   second.bin   sub]
+  /api/v1/connection: [('anna', 'SFTP', 'transfers 0')]
+  fields of a connection: ['active_transfers', 'client_version', 'connection_id', 'connection_time', 'last_activity', 'protocol', 'remote_address', 'ssh_command', 'username']
+== E2. home_dir, uid and gid changed while the session is open
+  PUT {"home_dir": "/tmp/sa/homes/anna-moved", "uid": 1777, "gid": 1888}: 200  {"error":"","message":"User updated","status":200}
+  anna now: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna-moved', 'uid': 1777, 'gid': 1888, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  the open session: put during.bin -> [] ; ls -> [during.bin   report.bin   second.bin   sub]
+  on disk: -rw-r--r-- 1501:1601 /tmp/sa/homes/anna/during.bin;(not there) /tmp/sa/homes/anna-moved;(not there) /tmp/sa/homes/anna-moved/during.bin
+  /api/v1/connection: [('anna', 'SFTP', 'transfers 0')]
+== E3. a new login of anna, the first session still open
+  new login: ls -> [] ; put fresh.bin -> []
+  on disk: drwxr-xr-x 1777:1888 /tmp/sa/homes/anna-moved;-rw-r--r-- 1777:1888 /tmp/sa/homes/anna-moved/fresh.bin
+  old home: during.bin report.bin second.bin sub 
+  the open session after that: put later.bin -> []
+  on disk: -rw-r--r-- 1501:1601 /tmp/sa/homes/anna/later.bin;(not there) /tmp/sa/homes/anna-moved/later.bin
+== E4. the dump of the previous question loaded while the session is open
+  loaddata d1.json: 200  {"error":"","message":"Data restored","status":200}
+  anna now: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  the open session: put afterload.bin -> [] ; on disk: -rw-r--r-- 1501:1601 /tmp/sa/homes/anna/afterload.bin
+  PUT again to the moved values, then the open session once more:
+    put again.bin -> [] ; on disk: -rw-r--r-- 1501:1601 /tmp/sa/homes/anna/again.bin;(not there) /tmp/sa/homes/anna-moved/again.bin
+== E5. the session ended
+  /api/v1/connection: []
+  anna logs in again: ls -> [fresh.bin]
+== E6. what is left
+  the dump loaded once more, so that anna is as at the dump: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  homes: anna anna-moved ben mini tmp  ; in anna's: afterload.bin again.bin during.bin later.bin report.bin second.bin sub 

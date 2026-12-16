@@ -1,0 +1,34 @@
+== E1. the key for a site
+  getCartKeyForSiteSlug("example.blog") -> 1234 (number) | calls: GET example.blog
+  asked again -> 1234 (number) | calls: GET example.blog
+  getCartKeyForSiteSlug("other.blog"), a site this stand-in does not know and answers with a cart under the slug itself -> "other.blog" (string) | calls: GET other.blog
+== E2. the lookup when the endpoint lets it down
+  the request fails ("socket hang up"): the lookup gives "no-site" (string) | calls: GET example.blog
+  (again, to go on with: "no-site" (string))
+  an answer without a cart_key in it: the lookup gives undefined (undefined)
+  no answer for 2 s: the lookup's promise is pending
+== E3. what a page does with the key it got from a failed lookup
+  the cart of the site on the stand-in: 1234:[personal-bundle]  other.blog:[]
+  forCartKey("no-site").fetchInitialCart(): calls: GET no-site | resolved with []
+  addProductsToCart([domain_reg]) on it: calls: SET no-site [domain_reg] | resolved with [domain_reg]
+  the carts on the stand-in now: 1234:[personal-bundle]  other.blog:[]  no-site:[domain_reg]
+== E3b. one page, two parts that each look the key up when they mount; one lookup fails
+  the header part got 1234 (number) ; the checkout part, whose lookup failed, got "no-site" (string) | calls: GET example.blog ; GET example.blog
+  same manager: false | header shows responseCart.products=[personal-bundle] | checkout shows responseCart.products=[]
+  the user adds domain_reg in the checkout part: header shows responseCart.products=[personal-bundle] | checkout shows responseCart.products=[domain_reg]
+    calls: GET 1234 ; GET no-site ; SET no-site [domain_reg] | stored: 1234:[personal-bundle]  no-site:[domain_reg]
+== E4. the keys that are not a site
+  forCartKey("no-user").fetchInitialCart(): calls: (none) | resolved with [] | isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[]
+  addProductsToCart([personal-bundle]) on it: calls: SET no-user [personal-bundle] | resolved with [personal-bundle]
+  forCartKey(undefined): fetchInitialCart: resolved with [] | add: rejected: a string, not an Error: "Cart actions cannot be taken without a cart key." | reload: resolved with []
+    calls: (none) | state: isLoading=true isPendingUpdate=true loadingError=undefined loadingErrorType=undefined couponStatus=fresh responseCart.products=[]
+  forCartKey(""): fetchInitialCart: resolved with [] | add: rejected: a string, not an Error: "Cart actions cannot be taken without a cart key." | reload: resolved with []
+    calls: (none) | state: isLoading=true isPendingUpdate=true loadingError=undefined loadingErrorType=undefined couponStatus=fresh responseCart.products=[]
+  forCartKey(0): fetchInitialCart: resolved with [] | add: rejected: a string, not an Error: "Cart actions cannot be taken without a cart key." | reload: resolved with []
+    calls: (none) | state: isLoading=true isPendingUpdate=true loadingError=undefined loadingErrorType=undefined couponStatus=fresh responseCart.products=[]
+== E5. one manager per key
+  forCartKey(1234) === forCartKey(1234): true
+  forCartKey(1234) === forCartKey("1234"): false
+  forCartKey(1234) of one client === forCartKey(1234) of another client: false
+  a product added through forCartKey(1234): that manager shows responseCart.products=[personal-bundle], the manager of forCartKey("1234") shows responseCart.products=[]
+    calls: SET 1234 [personal-bundle] | stored: 1234:[personal-bundle]

@@ -1,0 +1,25 @@
+== E1: the layer as the first question left it (bound to UDP by destination port only)
+  sample.pcap (a request to the service's port, the reply from it) reads as: ['Ether/IP/UDP/Msg', 'Ether/IP/UDP/Raw']
+  the client's way of building a request, UDP(sport=40000)/Msg(...): sport 40000, dport 7700, read back as Ether/IP/UDP/Msg
+== E2: the reply direction is bound too: bind_layers(UDP, Msg, sport=7700)
+  sample.pcap reads as: ['Ether/IP/UDP/Msg', 'Ether/IP/UDP/Msg']
+  the client's way of building a request, UDP(sport=40000)/Msg(...): sport 40000, dport 53, read back as Ether/IP/UDP/DNS
+  with no port given at all, UDP()/Msg(...): sport 7700, dport 53, read back as Ether/IP/UDP/DNS
+  the packets that were read before the new binding: ['Ether/IP/UDP/Msg', 'Ether/IP/UDP/Raw']
+  the same reply built again from its own bytes: Ether/IP/UDP/Msg
+== E2b: the client's keep-alive, UDP(sport=40000)/Msg(recs=[Rec(kind=1, data=b"alpha")]), with both bindings made
+  its Msg bytes: beef01000c0105616c706861; UDP ports: sport 40000, dport 53
+  read back from its bytes: layers Ether/IP/UDP/DNS; summary: Ether / IP / UDP / DNS Qry "b'www.example.com.'" 
+  the DNS layer's fields: id=48879 rd=1 qdcount=3073 ancount=1377 nscount=27760 arcount=26721 qd=<DNSQR  |>
+  tcpdump -nr keepalive.pcap: IP 10.0.0.1.40000 > 10.0.0.2.53: 48879+ [1377a] [3073q] [27760n] [26721au] [|domain]
+== E3: the order of the two bindings the other way round (in a fresh interpreter)
+  sport first, then dport: UDP()/Msg(...) built without ports: sport 53, dport 7700
+  then one binding with both ports: sport 7700, dport 7700
+== E4: building with the destination port given
+  UDP(sport=40000, dport=7700)/Msg(...): sport 40000, dport 7700, read back as Ether/IP/UDP/Msg
+== E5: another class bound to the same port afterwards
+  after bind_layers(UDP, Other, dport=7700): sample.pcap reads as ['Ether/IP/UDP/Msg', 'Ether/IP/UDP/Msg']
+    scapy says: WARNING: No route found (no default route?)
+    scapy says: WARNING: No route found (no default route?)
+  UDP()/Other() built without ports: dport 7700
+  after split_layers(UDP, Msg, dport=7700): sample.pcap reads as ['Ether/IP/UDP/Other', 'Ether/IP/UDP/Msg']

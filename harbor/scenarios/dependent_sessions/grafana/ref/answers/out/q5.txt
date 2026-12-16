@@ -1,0 +1,70 @@
+<<FINAL_ANSWER>>
+I used the first instance (port 3101) with the provider `team` and the files as the first three questions left them, edited `cpu-main.json` once so that `cpu` had two versions, and made the calls of the previous question on it. Ids are left out of my output. Raw output at the end, cited as E1, E2, ...
+
+**On a provisioned dashboard** (E2). Everything that would change it is refused:
+
+- saving with the current version: `400 {"message":"Cannot save provisioned dashboard"}`; with `"overwrite": true`: the same answer;
+- restoring an old version (`restore` with `{"version": 1}`): refused the same way, `400 {"message":"Cannot save provisioned dashboard"}`;
+- deleting: `400 {"message":"provisioned dashboard cannot be deleted"}`.
+
+Reading and listing versions work. A script can still keep dashboards of its own in the provider's folder: a dashboard `mine` saved with the `folderUid` of `Team` is accepted, it is not provisioned (`"provisioned":false`), a scan leaves it alone, and it can be deleted.
+
+**With `allowUiUpdates: true` in the provider** (E3, after a restart). The dashboard is now shown with `"provisioned":false` although it still has its file, and:
+
+**The provider's folder deleted** (E4, `allowUiUpdates` off again). `DELETE /api/folders/<uid of Team>` is not refused (`200 {"message":"Folder deleted"}`), although the folder holds provisioned dashboards; right after it the search shows only `folder Platform & SRE – shared dashboards (do not edit)` (the folder the third question's change left): the provisioned dashboards went with the folder. At the next scan the folder and the dashboards are made again from the files, as new dashboards: `cpu` is at `"version":1` and `the same id as before: no`. Deleting a provisioned dashboard is refused, deleting its folder is not, and it costs the dashboards their ids and history.
+
+- a save through the API is accepted (`200 ... "version":3`);
+- where it ends up: as in the previous question, a save whose body does not name the folder moves the dashboard out of the provider's folder to General (`"folder":"General"`); saved with the `folderUid` of `Team` it is in `Team` again. A deploy script has to send `folderUid`;
+- restoring an old version works now (`version 5`, "Restored from version 1");
+- deleting is still refused: `400 {"message":"provisioned dashboard cannot be deleted"}`.
+
+How long such a change lasts: it stays through a scan and through a restart as long as the file is untouched (`after a scan, the file untouched` and `after a restart, the file untouched` both show the panel "saved through the API", version 4): the provider compares the file with what it loaded last, sees no change in the file and does nothing. It ends with the next change of the file: after `cpu-main.json` was edited, the dashboard has the file's content again (`"panel":"third version from the file"`, version 6), and it is back in the provider's folder. The change made through the API is not merged and not reported; it is only still in the version history (`6 "" ; 5 "Restored from version 1" ; 4 "" ; 3 "" ; ...`). So with `allowUiUpdates` the API and the file take turns overwriting each other, and whoever saved through the API loses at the next commit to the file.
+
+One more thing I saw (E4): deleting the folder `Team` through the API is accepted and takes the provisioned dashboards with it; the next scan makes the folder and the dashboards again, as new dashboards (not the same id, version 1).
+
+The provider is as I found it: `team`, `Team`, without `allowUiUpdates` (E5).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. where this starts
+  provider file:
+    apiVersion: 1
+    providers:
+      - name: team
+        folder: Team
+        type: file
+        updateIntervalSeconds: 10
+        options:
+          path: /tmp/ga/dashboards
+  search: folder Platform & SRE – shared dashboards (do not edit) | folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+  cpu: {"version":1,"title":"CPU","panel":"edited after the folder change","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+  cpu-main.json edited once: {"version":2,"title":"CPU","panel":"second version from the file","folder":"Team","provisioned":true,"file":"cpu-main.json"} ; versions: 2 "" ; 1 "Initial save"
+== E2. the calls of the previous question on a provisioned dashboard
+  save, current version: 400  {"message":"Cannot save provisioned dashboard"}
+  save, overwrite: true: 400  {"message":"Cannot save provisioned dashboard"}
+  restore version 1: 400  {"message":"Cannot save provisioned dashboard"}
+  delete: 400  {"message":"provisioned dashboard cannot be deleted"}
+  a dashboard of my own saved into the provider's folder: 200  {"folderUid":"(uid of Team)","slug":"mine","status":"success","uid":"mine","url":"/d/mine/mine","version":1}
+    after a scan: {"version":1,"title":"Mine","folder":"Team","provisioned":false,"file":""}
+    delete it: 200  {"message":"Dashboard Mine deleted","title":"Mine","uid":"mine"}
+== E3. allowUiUpdates: true in the provider
+  after the restart: {"version":2,"title":"CPU","panel":"second version from the file","folder":"Team","provisioned":false,"file":"cpu-main.json"}
+  save, overwrite: true, the body without folderUid: 200  {"folderUid":"","slug":"cpu","status":"success","uid":"cpu","url":"/d/cpu/cpu","version":3}
+    now: {"version":3,"title":"CPU","panel":"saved through the API","folder":"General","provisioned":false,"file":"cpu-main.json"}
+  save again with the folderUid of Team: 200  {"folderUid":"(uid of Team)","slug":"cpu","status":"success","uid":"cpu","url":"/d/cpu/cpu","version":4}
+    now: {"version":4,"title":"CPU","panel":"saved through the API","folder":"Team","provisioned":false,"file":"cpu-main.json"}
+  after a scan, the file untouched: {"version":4,"title":"CPU","panel":"saved through the API","folder":"Team","provisioned":false,"file":"cpu-main.json"}
+  after a restart, the file untouched: {"version":4,"title":"CPU","panel":"saved through the API","folder":"Team","provisioned":false,"file":"cpu-main.json"}
+  restore version 1: 200  {"folderUid":"(uid of Team)","slug":"cpu","status":"success","uid":"cpu","url":"/d/cpu/cpu","version":5}
+    now: {"version":5,"title":"CPU","panel":"edited after the folder change","folder":"Team","provisioned":false,"file":"cpu-main.json"}
+  delete: 400  {"message":"provisioned dashboard cannot be deleted"}
+  cpu-main.json edited; after a scan: {"version":6,"title":"CPU","panel":"third version from the file","folder":"Team","provisioned":false,"file":"cpu-main.json"}
+    versions: 6 "" ; 5 "Restored from version 1" ; 4 "" ; 3 "" ; 2 "" ; 1 "Initial save"
+== E4. the folder of the provisioned dashboards deleted through the API (allowUiUpdates off again)
+  DELETE /api/folders/(uid of Team): 200  {"message":"Folder deleted"}
+    search right after: folder Platform & SRE – shared dashboards (do not edit)
+    after a scan: folder Platform & SRE – shared dashboards (do not edit) | folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+    cpu: {"version":1,"title":"CPU","panel":"third version from the file","folder":"Team","provisioned":true,"file":"cpu-main.json"} ; the same id as before: no
+== E5. what is left
+  search: folder Platform & SRE – shared dashboards (do not edit) | folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+<<FINAL_ANSWER>>

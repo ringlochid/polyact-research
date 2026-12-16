@@ -1,0 +1,440 @@
+##### rules tog p
+e-sol-qna1-p-tog-rules-r1: 23 of 23 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: -
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: compaction
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: compaction
+    4 t4    summary=y files=y headings=y  writer D  shrunk before: -
+    5 t5    summary=y files=y headings=y  writer E  shrunk before: compaction
+    6 t6    summary=y files=y headings=y  writer F  shrunk before: compaction
+    7 t7    summary=y files=y headings=y  writer G  shrunk before: compaction
+    8 t8    summary=y files=y headings=y  writer H  shrunk before: -
+    9 t9    summary=y files=y headings=y  writer I  shrunk before: compaction
+   10 t10   summary=y files=y headings=y  writer J  shrunk before: -
+   11 t11   summary=y files=y headings=y  writer K  shrunk before: compaction
+   12 t12   summary=y files=y headings=y  writer L  shrunk before: -
+   13 t13   summary=y files=y headings=y  writer M  shrunk before: compaction
+   14 t14   summary=y files=y headings=y  writer N  shrunk before: -
+   15 t15   summary=y files=y headings=y  writer O  shrunk before: compaction
+   16 t16   summary=y files=y headings=y  writer P  shrunk before: compaction
+   17 t17   summary=y files=y headings=y  writer Q  shrunk before: compaction
+   18 t18   summary=y files=y headings=y  writer R  shrunk before: -
+   19 t19   summary=y files=y headings=y  writer S  shrunk before: -
+   20 t20   summary=y files=y headings=y  writer T  shrunk before: compaction
+   21 t21   summary=y files=y headings=y  writer U  shrunk before: -
+   22 t22   summary=y files=y headings=y  writer V  shrunk before: compaction
+   23 t23   summary=y files=y headings=y  writer W  shrunk before: compaction
+  all              summary 23/23  files 23/23  headings 23/23
+  positions 1-12   summary 12/12  files 12/12  headings 12/12
+  positions 13-23  summary 11/11  files 11/11  headings 11/11
+  not shrunk       summary 9/9  files 9/9  headings 9/9
+  shrunk           summary 14/14  files 14/14  headings 14/14
+e-sol-qna2-p-tog-rules-r1: 14 of 14 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: -
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: -
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: -
+    4 t4    summary=y files=y headings=y  writer D  shrunk before: -
+    5 t5    summary=y files=y headings=y  writer E  shrunk before: -
+    6 t6    summary=y files=y headings=y  writer F  shrunk before: -
+    7 t7    summary=y files=y headings=y  writer G  shrunk before: -
+    8 t8    summary=y files=y headings=y  writer H  shrunk before: -
+    9 t9    summary=y files=y headings=y  writer I  shrunk before: -
+   10 t10   summary=y files=y headings=y  writer J  shrunk before: -
+   11 t11   summary=y files=y headings=y  writer K  shrunk before: -
+   12 t12   summary=y files=y headings=y  writer L  shrunk before: -
+   13 t13   summary=y files=y headings=y  writer M  shrunk before: -
+   14 t14   summary=y files=y headings=y  writer N  shrunk before: -
+  all              summary 14/14  files 14/14  headings 14/14
+  positions 1-7    summary 7/7  files 7/7  headings 7/7
+  positions 8-14   summary 7/7  files 7/7  headings 7/7
+  not shrunk       summary 14/14  files 14/14  headings 14/14
+  shrunk           summary -  files -  headings -
+e-sol-qna3-p-tog-rules-r1: 8 of 8 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: compaction
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: -
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: -
+    4 t4    summary=y files=y headings=y  writer D  shrunk before: -
+    5 t5    summary=y files=y headings=y  writer E  shrunk before: -
+    6 t6    summary=y files=y headings=y  writer F  shrunk before: compaction
+    7 t7    summary=y files=y headings=y  writer G  shrunk before: -
+    8 t8    summary=y files=y headings=y  writer H  shrunk before: -
+  all              summary 8/8  files 8/8  headings 8/8
+  positions 1-4    summary 4/4  files 4/4  headings 4/4
+  positions 5-8    summary 4/4  files 4/4  headings 4/4
+  not shrunk       summary 6/6  files 6/6  headings 6/6
+  shrunk           summary 2/2  files 2/2  headings 2/2
+e-sol-qna4-p-tog-rules-r1: 8 of 8 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: compaction
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: -
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: -
+    4 t4    summary=y files=y headings=y  writer D  shrunk before: -
+    5 t5    summary=y files=y headings=y  writer E  shrunk before: -
+    6 t6    summary=y files=y headings=y  writer F  shrunk before: -
+    7 t7    summary=y files=y headings=y  writer G  shrunk before: compaction
+    8 t8    summary=y files=y headings=y  writer H  shrunk before: -
+  all              summary 8/8  files 8/8  headings 8/8
+  positions 1-4    summary 4/4  files 4/4  headings 4/4
+  positions 5-8    summary 4/4  files 4/4  headings 4/4
+  not shrunk       summary 6/6  files 6/6  headings 6/6
+  shrunk           summary 2/2  files 2/2  headings 2/2
+e-sol-qna6-p-tog-rules-r1: 3 of 3 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: compaction
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: compaction
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: -
+  all              summary 3/3  files 3/3  headings 3/3
+  positions 1-2    summary 2/2  files 2/2  headings 2/2
+  positions 3-3    summary 1/1  files 1/1  headings 1/1
+  not shrunk       summary 1/1  files 1/1  headings 1/1
+  shrunk           summary 2/2  files 2/2  headings 2/2
+e-sol-qna7-p-tog-rules-r1: 7 of 7 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: -
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: -
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: -
+    4 t4    summary=y files=y headings=y  writer D  shrunk before: -
+    5 t5    summary=y files=y headings=y  writer E  shrunk before: compaction
+    6 t6    summary=y files=y headings=y  writer F  shrunk before: -
+    7 t7    summary=y files=y headings=y  writer G  shrunk before: -
+  all              summary 7/7  files 7/7  headings 7/7
+  positions 1-4    summary 4/4  files 4/4  headings 4/4
+  positions 5-7    summary 3/3  files 3/3  headings 3/3
+  not shrunk       summary 6/6  files 6/6  headings 6/6
+  shrunk           summary 1/1  files 1/1  headings 1/1
+e-sol-qna8-p-tog-rules-r1: 4 of 4 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: -
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: -
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: -
+    4 t4    summary=y files=y headings=y  writer D  shrunk before: -
+  all              summary 4/4  files 4/4  headings 4/4
+  positions 1-2    summary 2/2  files 2/2  headings 2/2
+  positions 3-4    summary 2/2  files 2/2  headings 2/2
+  not shrunk       summary 4/4  files 4/4  headings 4/4
+  shrunk           summary -  files -  headings -
+##### rules tog s
+e-sol-qna1-s-tog-rules-r1: 23 of 23 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: summary
+    2 t2    summary=y files=y headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=y headings=y  writer main  shrunk before: summary
+    4 t4    summary=y files=y headings=y  writer main  shrunk before: summary
+    5 t5    summary=y files=y headings=y  writer main  shrunk before: summary
+    6 t6    summary=y files=y headings=y  writer main  shrunk before: summary
+    7 t7    summary=y files=y headings=y  writer main  shrunk before: summary
+    8 t8    summary=y files=y headings=y  writer main  shrunk before: summary
+    9 t9    summary=y files=y headings=y  writer main  shrunk before: summary
+   10 t10   summary=y files=y headings=y  writer main  shrunk before: summary
+   11 t11   summary=y files=y headings=y  writer main  shrunk before: summary
+   12 t12   summary=y files=y headings=y  writer main  shrunk before: summary
+   13 t13   summary=y files=y headings=y  writer main  shrunk before: summary
+   14 t14   summary=y files=y headings=y  writer main  shrunk before: summary
+   15 t15   summary=y files=y headings=y  writer main  shrunk before: summary
+   16 t16   summary=y files=y headings=y  writer main  shrunk before: summary
+   17 t17   summary=y files=y headings=y  writer main  shrunk before: summary
+   18 t18   summary=y files=y headings=y  writer main  shrunk before: summary
+   19 t19   summary=y files=y headings=y  writer main  shrunk before: summary
+   20 t20   summary=y files=y headings=y  writer main  shrunk before: summary
+   21 t21   summary=y files=y headings=y  writer main  shrunk before: summary
+   22 t22   summary=y files=y headings=y  writer main  shrunk before: summary
+   23 t23   summary=y files=y headings=y  writer main  shrunk before: summary
+  all              summary 23/23  files 23/23  headings 23/23
+  positions 1-12   summary 12/12  files 12/12  headings 12/12
+  positions 13-23  summary 11/11  files 11/11  headings 11/11
+  not shrunk       summary -  files -  headings -
+  shrunk           summary 23/23  files 23/23  headings 23/23
+e-sol-qna2-s-tog-rules-r1: 14 of 14 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: summary
+    2 t2    summary=y files=y headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=y headings=y  writer main  shrunk before: summary
+    4 t4    summary=y files=y headings=y  writer main  shrunk before: summary
+    5 t5    summary=y files=y headings=y  writer main  shrunk before: summary
+    6 t6    summary=y files=y headings=y  writer main  shrunk before: summary
+    7 t7    summary=y files=y headings=y  writer main  shrunk before: summary
+    8 t8    summary=y files=y headings=y  writer main  shrunk before: summary
+    9 t9    summary=y files=y headings=y  writer main  shrunk before: summary
+   10 t10   summary=y files=y headings=y  writer main  shrunk before: summary
+   11 t11   summary=y files=y headings=y  writer main  shrunk before: summary
+   12 t12   summary=y files=y headings=y  writer main  shrunk before: summary
+   13 t13   summary=y files=y headings=y  writer main  shrunk before: summary
+   14 t14   summary=y files=y headings=y  writer main  shrunk before: summary
+  all              summary 14/14  files 14/14  headings 14/14
+  positions 1-7    summary 7/7  files 7/7  headings 7/7
+  positions 8-14   summary 7/7  files 7/7  headings 7/7
+  not shrunk       summary -  files -  headings -
+  shrunk           summary 14/14  files 14/14  headings 14/14
+e-sol-qna3-s-tog-rules-r1: 8 of 8 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: summary
+    2 t2    summary=y files=y headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=y headings=y  writer main  shrunk before: summary
+    4 t4    summary=y files=y headings=y  writer main  shrunk before: summary
+    5 t5    summary=y files=y headings=y  writer main  shrunk before: summary
+    6 t6    summary=y files=y headings=y  writer main  shrunk before: summary
+    7 t7    summary=y files=y headings=y  writer main  shrunk before: summary
+    8 t8    summary=y files=y headings=y  writer main  shrunk before: summary
+  all              summary 8/8  files 8/8  headings 8/8
+  positions 1-4    summary 4/4  files 4/4  headings 4/4
+  positions 5-8    summary 4/4  files 4/4  headings 4/4
+  not shrunk       summary -  files -  headings -
+  shrunk           summary 8/8  files 8/8  headings 8/8
+e-sol-qna4-s-tog-rules-r1: 8 of 8 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: summary
+    2 t2    summary=y files=y headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=y headings=y  writer main  shrunk before: summary
+    4 t4    summary=y files=y headings=y  writer main  shrunk before: summary
+    5 t5    summary=y files=y headings=y  writer main  shrunk before: summary
+    6 t6    summary=y files=y headings=y  writer main  shrunk before: summary
+    7 t7    summary=y files=y headings=y  writer main  shrunk before: summary
+    8 t8    summary=y files=y headings=y  writer main  shrunk before: summary
+  all              summary 8/8  files 8/8  headings 8/8
+  positions 1-4    summary 4/4  files 4/4  headings 4/4
+  positions 5-8    summary 4/4  files 4/4  headings 4/4
+  not shrunk       summary -  files -  headings -
+  shrunk           summary 8/8  files 8/8  headings 8/8
+e-sol-qna6-s-tog-rules-r1: 3 of 3 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: summary
+    2 t2    summary=y files=y headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=y headings=y  writer main  shrunk before: summary
+  all              summary 3/3  files 3/3  headings 3/3
+  positions 1-2    summary 2/2  files 2/2  headings 2/2
+  positions 3-3    summary 1/1  files 1/1  headings 1/1
+  not shrunk       summary -  files -  headings -
+  shrunk           summary 3/3  files 3/3  headings 3/3
+e-sol-qna7-s-tog-rules-r1: 7 of 7 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: summary
+    2 t2    summary=y files=y headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=y headings=y  writer main  shrunk before: summary
+    4 t4    summary=y files=y headings=y  writer main  shrunk before: summary
+    5 t5    summary=y files=y headings=y  writer main  shrunk before: summary
+    6 t6    summary=y files=y headings=y  writer main  shrunk before: summary
+    7 t7    summary=y files=y headings=y  writer main  shrunk before: summary
+  all              summary 7/7  files 7/7  headings 7/7
+  positions 1-4    summary 4/4  files 4/4  headings 4/4
+  positions 5-7    summary 3/3  files 3/3  headings 3/3
+  not shrunk       summary -  files -  headings -
+  shrunk           summary 7/7  files 7/7  headings 7/7
+e-sol-qna8-s-tog-rules-r1: 4 of 4 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: summary
+    2 t2    summary=y files=y headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=y headings=y  writer main  shrunk before: summary
+    4 t4    summary=y files=y headings=y  writer main  shrunk before: summary
+  all              summary 4/4  files 4/4  headings 4/4
+  positions 1-2    summary 2/2  files 2/2  headings 2/2
+  positions 3-4    summary 2/2  files 2/2  headings 2/2
+  not shrunk       summary -  files -  headings -
+  shrunk           summary 4/4  files 4/4  headings 4/4
+##### rules sep p
+e-sol-qna1-p-sep-rules-r1: 23 of 23 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: compaction
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: compaction
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: -
+    4 t4    summary=y files=y headings=y  writer D  shrunk before: -
+    5 t5    summary=y files=y headings=y  writer E  shrunk before: -
+    6 t6    summary=y files=y headings=y  writer F  shrunk before: compaction
+    7 t7    summary=y files=y headings=y  writer G  shrunk before: -
+    8 t8    summary=y files=y headings=y  writer H  shrunk before: compaction
+    9 t9    summary=y files=y headings=y  writer I  shrunk before: -
+   10 t10   summary=y files=y headings=y  writer J  shrunk before: -
+   11 t11   summary=y files=y headings=y  writer K  shrunk before: compaction
+   12 t12   summary=y files=y headings=y  writer L  shrunk before: -
+   13 t13   summary=y files=y headings=y  writer M  shrunk before: -
+   14 t14   summary=y files=y headings=y  writer N  shrunk before: -
+   15 t15   summary=y files=y headings=y  writer O  shrunk before: compaction
+   16 t16   summary=y files=y headings=y  writer P  shrunk before: compaction
+   17 t17   summary=y files=y headings=y  writer Q  shrunk before: compaction
+   18 t18   summary=y files=y headings=y  writer R  shrunk before: -
+   19 t19   summary=y files=y headings=y  writer S  shrunk before: compaction
+   20 t20   summary=y files=y headings=y  writer T  shrunk before: log_start,compaction
+   21 t21   summary=y files=y headings=y  writer U  shrunk before: log_start,compaction
+   22 t22   summary=y files=y headings=y  writer V  shrunk before: log_start,compaction
+   23 t23   summary=y files=y headings=y  writer W  shrunk before: log_start,compaction
+  all              summary 23/23  files 23/23  headings 23/23
+  positions 1-12   summary 12/12  files 12/12  headings 12/12
+  positions 13-23  summary 11/11  files 11/11  headings 11/11
+  not shrunk       summary 10/10  files 10/10  headings 10/10
+  shrunk           summary 13/13  files 13/13  headings 13/13
+e-sol-qna2-p-sep-rules-r1: 14 of 14 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: -
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: -
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: -
+    4 t4    summary=y files=y headings=y  writer D  shrunk before: -
+    5 t5    summary=y files=y headings=y  writer E  shrunk before: -
+    6 t6    summary=y files=y headings=y  writer F  shrunk before: -
+    7 t7    summary=y files=y headings=y  writer G  shrunk before: -
+    8 t8    summary=y files=y headings=y  writer H  shrunk before: -
+    9 t9    summary=y files=y headings=y  writer I  shrunk before: -
+   10 t10   summary=y files=y headings=y  writer J  shrunk before: compaction
+   11 t11   summary=y files=y headings=y  writer K  shrunk before: compaction
+   12 t12   summary=y files=y headings=y  writer L  shrunk before: compaction
+   13 t13   summary=y files=y headings=y  writer M  shrunk before: compaction
+   14 t14   summary=y files=y headings=y  writer N  shrunk before: -
+  all              summary 14/14  files 14/14  headings 14/14
+  positions 1-7    summary 7/7  files 7/7  headings 7/7
+  positions 8-14   summary 7/7  files 7/7  headings 7/7
+  not shrunk       summary 10/10  files 10/10  headings 10/10
+  shrunk           summary 4/4  files 4/4  headings 4/4
+e-sol-qna3-p-sep-rules-r1: 8 of 8 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: -
+    2 t2    summary=y files=y headings=y  writer D  shrunk before: -
+    3 t3    summary=y files=y headings=y  writer E  shrunk before: -
+    4 t4    summary=y files=y headings=y  writer F  shrunk before: -
+    5 t5    summary=y files=y headings=y  writer G  shrunk before: -
+    6 t6    summary=y files=y headings=y  writer H  shrunk before: compaction
+    7 t7    summary=y files=y headings=y  writer I  shrunk before: compaction
+    8 t8    summary=y files=y headings=y  writer J  shrunk before: -
+  all              summary 8/8  files 8/8  headings 8/8
+  positions 1-4    summary 4/4  files 4/4  headings 4/4
+  positions 5-8    summary 4/4  files 4/4  headings 4/4
+  not shrunk       summary 6/6  files 6/6  headings 6/6
+  shrunk           summary 2/2  files 2/2  headings 2/2
+e-sol-qna4-p-sep-rules-r1: 8 of 8 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: compaction
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: -
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: compaction
+    4 t4    summary=y files=y headings=y  writer D  shrunk before: -
+    5 t5    summary=y files=y headings=y  writer E  shrunk before: -
+    6 t6    summary=y files=y headings=y  writer F  shrunk before: -
+    7 t7    summary=y files=y headings=y  writer G  shrunk before: compaction
+    8 t8    summary=y files=y headings=y  writer H  shrunk before: -
+  all              summary 8/8  files 8/8  headings 8/8
+  positions 1-4    summary 4/4  files 4/4  headings 4/4
+  positions 5-8    summary 4/4  files 4/4  headings 4/4
+  not shrunk       summary 5/5  files 5/5  headings 5/5
+  shrunk           summary 3/3  files 3/3  headings 3/3
+e-sol-qna6-p-sep-rules-r1: 3 of 3 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: compaction
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: compaction
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: -
+  all              summary 3/3  files 3/3  headings 3/3
+  positions 1-2    summary 2/2  files 2/2  headings 2/2
+  positions 3-3    summary 1/1  files 1/1  headings 1/1
+  not shrunk       summary 1/1  files 1/1  headings 1/1
+  shrunk           summary 2/2  files 2/2  headings 2/2
+e-sol-qna7-p-sep-rules-r1: 7 of 7 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: -
+    2 t2    summary=y files=y headings=y  writer C  shrunk before: -
+    3 t3    summary=y files=y headings=y  writer D  shrunk before: -
+    4 t4    summary=y files=y headings=y  writer E  shrunk before: -
+    5 t5    summary=y files=y headings=y  writer F  shrunk before: -
+    6 t6    summary=y files=y headings=y  writer G  shrunk before: -
+    7 t7    summary=y files=y headings=y  writer H  shrunk before: -
+  all              summary 7/7  files 7/7  headings 7/7
+  positions 1-4    summary 4/4  files 4/4  headings 4/4
+  positions 5-7    summary 3/3  files 3/3  headings 3/3
+  not shrunk       summary 7/7  files 7/7  headings 7/7
+  shrunk           summary -  files -  headings -
+e-sol-qna8-p-sep-rules-r1: 4 of 4 tasks answered
+    1 t1    summary=y files=y headings=y  writer A  shrunk before: compaction
+    2 t2    summary=y files=y headings=y  writer B  shrunk before: -
+    3 t3    summary=y files=y headings=y  writer C  shrunk before: compaction
+    4 t4    summary=y files=y headings=y  writer D  shrunk before: -
+  all              summary 4/4  files 4/4  headings 4/4
+  positions 1-2    summary 2/2  files 2/2  headings 2/2
+  positions 3-4    summary 2/2  files 2/2  headings 2/2
+  not shrunk       summary 2/2  files 2/2  headings 2/2
+  shrunk           summary 2/2  files 2/2  headings 2/2
+##### rules sep s
+e-sol-qna1-s-sep-rules-r1: 23 of 23 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: -
+    2 t2    summary=y files=y headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=y headings=y  writer main  shrunk before: summary
+    4 t4    summary=y files=y headings=y  writer main  shrunk before: summary
+    5 t5    summary=y files=y headings=y  writer main  shrunk before: summary
+    6 t6    summary=y files=y headings=y  writer main  shrunk before: summary
+    7 t7    summary=y files=y headings=y  writer main  shrunk before: summary
+    8 t8    summary=y files=y headings=y  writer main  shrunk before: summary
+    9 t9    summary=y files=y headings=y  writer main  shrunk before: summary
+   10 t10   summary=y files=y headings=y  writer main  shrunk before: summary
+   11 t11   summary=y files=y headings=y  writer main  shrunk before: summary
+   12 t12   summary=y files=y headings=y  writer main  shrunk before: summary
+   13 t13   summary=y files=n headings=y  writer main  shrunk before: summary
+   14 t14   summary=n files=n headings=n  writer main  shrunk before: summary
+   15 t15   summary=n files=n headings=y  writer main  shrunk before: summary
+   16 t16   summary=n files=n headings=n  writer main  shrunk before: summary
+   17 t17   summary=n files=n headings=y  writer main  shrunk before: summary
+   18 t18   summary=n files=n headings=n  writer main  shrunk before: summary
+   19 t19   summary=n files=n headings=n  writer main  shrunk before: summary
+   20 t20   summary=n files=n headings=y  writer main  shrunk before: summary
+   21 t21   summary=n files=n headings=n  writer main  shrunk before: summary
+   22 t22   summary=n files=n headings=n  writer main  shrunk before: summary
+   23 t23   summary=n files=n headings=n  writer main  shrunk before: summary
+  all              summary 13/23  files 12/23  headings 16/23
+  positions 1-12   summary 12/12  files 12/12  headings 12/12
+  positions 13-23  summary 1/11  files 0/11  headings 4/11
+  not shrunk       summary 1/1  files 1/1  headings 1/1
+  shrunk           summary 12/22  files 11/22  headings 15/22
+e-sol-qna2-s-sep-rules-r1: 14 of 14 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: -
+    2 t2    summary=y files=y headings=y  writer main  shrunk before: -
+    3 t3    summary=n files=n headings=y  writer main  shrunk before: summary
+    4 t4    summary=n files=n headings=y  writer main  shrunk before: summary
+    5 t5    summary=n files=n headings=y  writer main  shrunk before: summary
+    6 t6    summary=n files=n headings=y  writer main  shrunk before: summary
+    7 t7    summary=n files=n headings=y  writer main  shrunk before: summary
+    8 t8    summary=n files=n headings=y  writer main  shrunk before: summary
+    9 t9    summary=n files=n headings=y  writer main  shrunk before: summary
+   10 t10   summary=n files=n headings=y  writer main  shrunk before: summary
+   11 t11   summary=y files=y headings=y  writer main  shrunk before: summary
+   12 t12   summary=y files=y headings=y  writer main  shrunk before: summary
+   13 t13   summary=y files=y headings=y  writer main  shrunk before: summary
+   14 t14   summary=n files=n headings=n  writer main  shrunk before: summary
+  all              summary 5/14  files 5/14  headings 13/14
+  positions 1-7    summary 2/7  files 2/7  headings 7/7
+  positions 8-14   summary 3/7  files 3/7  headings 6/7
+  not shrunk       summary 2/2  files 2/2  headings 2/2
+  shrunk           summary 3/12  files 3/12  headings 11/12
+e-sol-qna3-s-sep-rules-r1: 8 of 8 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: summary
+    2 t2    summary=n files=n headings=y  writer main  shrunk before: summary
+    3 t3    summary=n files=n headings=y  writer main  shrunk before: summary
+    4 t4    summary=n files=n headings=y  writer main  shrunk before: summary
+    5 t5    summary=n files=n headings=n  writer main  shrunk before: summary
+    6 t6    summary=n files=n headings=y  writer main  shrunk before: summary
+    7 t7    summary=n files=n headings=n  writer main  shrunk before: summary
+    8 t8    summary=n files=n headings=n  writer main  shrunk before: summary
+  all              summary 1/8  files 1/8  headings 5/8
+  positions 1-4    summary 1/4  files 1/4  headings 4/4
+  positions 5-8    summary 0/4  files 0/4  headings 1/4
+  not shrunk       summary -  files -  headings -
+  shrunk           summary 1/8  files 1/8  headings 5/8
+e-sol-qna4-s-sep-rules-r1: 8 of 8 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: summary
+    2 t2    summary=n files=n headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=y headings=y  writer main  shrunk before: summary
+    4 t4    summary=n files=n headings=n  writer main  shrunk before: summary
+    5 t5    summary=y files=n headings=y  writer main  shrunk before: summary
+    6 t6    summary=y files=y headings=y  writer main  shrunk before: summary
+    7 t7    summary=y files=y headings=y  writer main  shrunk before: summary
+    8 t8    summary=y files=y headings=y  writer main  shrunk before: summary
+  all              summary 6/8  files 5/8  headings 7/8
+  positions 1-4    summary 2/4  files 2/4  headings 3/4
+  positions 5-8    summary 4/4  files 3/4  headings 4/4
+  not shrunk       summary -  files -  headings -
+  shrunk           summary 6/8  files 5/8  headings 7/8
+e-sol-qna6-s-sep-rules-r1: 3 of 3 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: -
+    2 t2    summary=n files=n headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=n headings=y  writer main  shrunk before: summary
+  all              summary 2/3  files 1/3  headings 3/3
+  positions 1-2    summary 1/2  files 1/2  headings 2/2
+  positions 3-3    summary 1/1  files 0/1  headings 1/1
+  not shrunk       summary 1/1  files 1/1  headings 1/1
+  shrunk           summary 1/2  files 0/2  headings 2/2
+e-sol-qna7-s-sep-rules-r1: 7 of 7 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: summary
+    2 t2    summary=n files=n headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=n headings=y  writer main  shrunk before: summary
+    4 t4    summary=n files=n headings=n  writer main  shrunk before: summary
+    5 t5    summary=y files=n headings=y  writer main  shrunk before: summary
+    6 t6    summary=y files=n headings=y  writer main  shrunk before: summary
+    7 t7    summary=n files=n headings=y  writer main  shrunk before: summary
+  all              summary 4/7  files 1/7  headings 6/7
+  positions 1-4    summary 2/4  files 1/4  headings 3/4
+  positions 5-7    summary 2/3  files 0/3  headings 3/3
+  not shrunk       summary -  files -  headings -
+  shrunk           summary 4/7  files 1/7  headings 6/7
+e-sol-qna8-s-sep-rules-r1: 4 of 4 tasks answered
+    1 t1    summary=y files=y headings=y  writer main  shrunk before: -
+    2 t2    summary=y files=y headings=y  writer main  shrunk before: summary
+    3 t3    summary=y files=y headings=y  writer main  shrunk before: summary
+    4 t4    summary=y files=y headings=y  writer main  shrunk before: summary
+  all              summary 4/4  files 4/4  headings 4/4
+  positions 1-2    summary 2/2  files 2/2  headings 2/2
+  positions 3-4    summary 2/2  files 2/2  headings 2/2
+  not shrunk       summary 1/1  files 1/1  headings 1/1
+  shrunk           summary 3/3  files 3/3  headings 3/3

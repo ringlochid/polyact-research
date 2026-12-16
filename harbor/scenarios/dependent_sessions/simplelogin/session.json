@@ -1,0 +1,188 @@
+{
+  "name": "simplelogin",
+  "task": "qa-6905333b74f22949d97ba9a4",
+  "repository": "/app",
+  "messages": [
+    {
+      "questions": [
+        {
+          "id": "q1",
+          "task": "A1",
+          "text": "tasks/A1.md",
+          "rubrics": "tasks/A1.rubrics.json",
+          "judged_with": [
+            "tasks/A-change.md"
+          ]
+        },
+        {
+          "id": "q2",
+          "task": "A2",
+          "text": "tasks/A2.md",
+          "rubrics": "tasks/A2.rubrics.json"
+        },
+        {
+          "id": "q3",
+          "task": "A3",
+          "text": "tasks/A3.md",
+          "rubrics": "tasks/A3.rubrics.json"
+        },
+        {
+          "id": "q4",
+          "task": "B1",
+          "text": "tasks/B1.md",
+          "rubrics": "tasks/B1.rubrics.json"
+        },
+        {
+          "id": "q5",
+          "task": "B2",
+          "text": "tasks/B2.md",
+          "rubrics": "tasks/B2.rubrics.json"
+        },
+        {
+          "id": "q6",
+          "task": "C1",
+          "text": "tasks/C1.md",
+          "rubrics": "tasks/C1.rubrics.json"
+        },
+        {
+          "id": "q7",
+          "task": "C2",
+          "text": "tasks/C2.md",
+          "rubrics": "tasks/C2.rubrics.json"
+        },
+        {
+          "id": "q8",
+          "task": "C3",
+          "text": "tasks/C3.md",
+          "rubrics": "tasks/C3.rubrics.json"
+        },
+        {
+          "id": "q9",
+          "task": "I1",
+          "text": "tasks/I1.md",
+          "rubrics": "tasks/I1.rubrics.json"
+        },
+        {
+          "id": "q10",
+          "task": "S1",
+          "text": "tasks/S1.md",
+          "rubrics": "tasks/S1.rubrics.json"
+        }
+      ],
+      "arrives": {
+        "afterSeconds": 0
+      }
+    },
+    {
+      "change": "tasks/A-change.md",
+      "of": "q1",
+      "arrives": {
+        "afterSeconds": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "disk",
+      "what": "the handler set-up, the stand-in outgoing server, the customer's keyring with the private keys, the mailboxes with their saved keys"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "context",
+      "what": "how a key is made, saved and a message read with it; which mailbox has which key"
+    },
+    {
+      "from": "q1",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the encrypted messages of the first tests and their email_log rows"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the messages that went out unencrypted after a key ran out, the handler's log of them, the mailboxes whose keys no longer work"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "context",
+      "what": "which message came from which test"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the stand-in DNS with the domain's records, the domain with its check states"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "context",
+      "what": "which check switches which state off when it fails, and how DNS trouble is produced"
+    },
+    {
+      "from": "q1",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the handler set-up, the stand-in outgoing server, the first key and the keyring that decrypts with it"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "disk",
+      "what": "the stand-in endpoint, the linked user and alias, the settings of the two processes"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "context",
+      "what": "how events are made and rows made older; what a listener stuck on an unanswering endpoint looks like"
+    },
+    {
+      "from": "q6",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the endpoint's record of the first tests and the rows they left"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the rows the restart tests left"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "context",
+      "what": "which row came from which test"
+    },
+    {
+      "from": "q2",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the states that go wrong silently"
+    },
+    {
+      "from": "q5",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q6",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q7",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    }
+  ]
+}

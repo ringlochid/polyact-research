@@ -1,0 +1,103 @@
+<<FINAL_ANSWER>>
+I went on with the table of the first price question (`/tmp/prices/table.json`), took the parts from `getCurrencyObject` for every row and put them together the way the page does: sign, then symbol + integer + fraction when `symbolPosition` is `before`, integer + fraction + symbol when it is `after`. Raw output at the end, cited as E1, E2, ...
+
+**The parts** (E1). For example `getCurrencyObject(1234.5, 'EUR', {locale: 'de-DE'})` gives `{"sign":"","symbol":"€","symbolPosition":"after","integer":"1.234","fraction":",50","hasNonZeroFraction":true}`. `integer` keeps the locale's group separator (for fr-FR `1 U+202F 2 3 4`), `fraction` begins with the decimal separator, and JPY has an empty `fraction`.
+
+**Against the table** (E2). `17 of 26` rows give the table's string; `9` do not. The nine are all the rows of de-DE, fr-FR and de-CH, the locales that put a space between number and symbol. The difference is exactly that space: the table has `1.234,50 €` (`1 . 2 3 4 , 5 0 U+00A0 U+20AC`), the joined parts give `1.234,50€` (`1 . 2 3 4 , 5 0 U+20AC`); for de-CH the table has `CHF 1’234.50` and the parts give `CHF1’234.50`. The U+00A0 is in none of the parts: `Intl` gives it as a separate `literal` part, and `getCurrencyObject` collects only currency, integer, group, decimal, fraction and sign. The rows without such a space (en-US, en-GB, en-CA, en-IN, ja-JP, and pt_BR, which is formatted the English way) give the table's string. So the page has to put the space in itself for these locales (or the test has to expect none); it cannot be got from the parts.
+
+**A negative amount** (E3). The sign is a part of its own: `sign` is `"-"` (`"+"` with `signForPositive`, `""` for zero), and for these amounts, which need no rounding, the other parts are those of the positive amount. For en-US the joined parts give `-$1,234.50`, the same as `formatCurrency`. For de-DE the space is missing as before. For de-CH `formatCurrency` writes the sign after the symbol, `CHF-1’234.50`, so sign-first joining gives a different order as well (`-CHF1’234.50`).
+
+**Amounts with half a cent** (E4). They are not all rounded the same way: `1.005` comes out as `$1.00`, `1.015` as `$1.01` and `10.075` as `$10.07` (rounded down), while `0.125` gives `$0.13`, `1.115` `$1.12`, `2.675` `$2.68` and `8.345` `$8.35` (rounded up). The package rounds the number itself before formatting, `Math.round(n * 100) / 100`, and in floating point `1.005 * 100` is `100.49999999999999`. That is not what `Intl.NumberFormat` alone does: it gives `$1.01`, `$1.02` and `$10.08` for those three. For JPY, `0.5`, `1.5`, `2.5` give `¥1`, `¥2`, `¥3`. For computed refunds: pass whole cents with `isSmallestUnit`.
+
+**Refunds the job computes** (E4b). 15% of 1005.5 is `150.825` in JavaScript and comes out as `$150.82`; 15% of 1234.5 is `185.17499999999998` and comes out as `$185.18`; half of 64.35 is `32.175` and comes out as `$32.17`; half of 10.05 is `5.025` and comes out as `$5.03`. So two refunds that are exactly half a cent on paper go in opposite directions, and one that is just below half a cent in the float goes up. Which way a computed refund goes cannot be told from the decimal amount; the job has to round in cents itself (in integers) before it formats.
+
+**Amounts in the smallest unit** (E5). The amount is divided according to the currency's own number of decimals: `123450` is `$1,234.50` in USD, `¥123,450` in JPY (no decimals) and `123.450` in BHD (three). An amount that is not whole is rounded to a whole number first, with a warning: `formatCurrency(1234.5, 'USD', {isSmallestUnit: true})` gives `$12.35` and prints `formatCurrency was called with isSmallestUnit and a float which will be rounded 1234.5` (`100.5` gives `$1.01`, `-100.5` gives `-$1.00`).
+
+**Not what the package expects** (E6). A currency code it does not know (`XYZ`, lowercase `usd`, `EURO`) is formatted as USD, `$48.00`, with the message `getCurrencyObject was called with a non-existent currency "XYZ"; falling back to USD` (printed also when `formatCurrency` was called). `NaN` is formatted as zero, `$0.00`, with the message `formatCurrency was called with NaN` (`undefined` the same). Without any message: `null` gives `$0.00`, the string `"12.5"` gives `$12.50`, `Infinity` gives `$∞`, and `1e21` gives `$999,999,999,999,999,900,000.00`.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. the parts for one price
+  getCurrencyObject(1234.5, 'USD', {locale: 'en-US'}) -> {"sign":"","symbol":"$","symbolPosition":"before","integer":"1,234","fraction":".50","hasNonZeroFraction":true}
+  getCurrencyObject(1234.5, 'EUR', {locale: 'de-DE'}) -> {"sign":"","symbol":"€","symbolPosition":"after","integer":"1.234","fraction":",50","hasNonZeroFraction":true}
+  getCurrencyObject(1234.5, 'EUR', {locale: 'fr-FR'}) -> {"sign":"","symbol":"€","symbolPosition":"after","integer":"1 234","fraction":",50","hasNonZeroFraction":true}   integer: 1 U+202F 2 3 4
+  getCurrencyObject(1234.5, 'JPY', {locale: 'ja-JP'}) -> {"sign":"","symbol":"¥","symbolPosition":"before","integer":"1,235","fraction":"","hasNonZeroFraction":false}
+== E2. the parts put together again, against the table of the first question (/tmp/prices/table.json)
+  17 of 26 rows give the table's string; 9 do not:
+  de-DE EUR 48     table "48,00 €"        joined "48,00€"        symbolPosition=after
+         table string, character by character:  4 8 , 0 0 U+00A0 U+20AC
+         joined parts, character by character:  4 8 , 0 0 U+20AC
+  de-DE EUR 1234.5 table "1.234,50 €"     joined "1.234,50€"     symbolPosition=after
+         table string, character by character:  1 . 2 3 4 , 5 0 U+00A0 U+20AC
+         joined parts, character by character:  1 . 2 3 4 , 5 0 U+20AC
+  de-DE USD 1234.5 table "1.234,50 $"     joined "1.234,50$"     symbolPosition=after
+         table string, character by character:  1 . 2 3 4 , 5 0 U+00A0 $
+         joined parts, character by character:  1 . 2 3 4 , 5 0 $
+  fr-FR EUR 48     table "48,00 €"        joined "48,00€"        symbolPosition=after
+         table string, character by character:  4 8 , 0 0 U+00A0 U+20AC
+         joined parts, character by character:  4 8 , 0 0 U+20AC
+  fr-FR EUR 1234.5 table "1 234,50 €"     joined "1 234,50€"     symbolPosition=after
+         table string, character by character:  1 U+202F 2 3 4 , 5 0 U+00A0 U+20AC
+         joined parts, character by character:  1 U+202F 2 3 4 , 5 0 U+20AC
+  fr-FR USD 1234.5 table "1 234,50 $US"   joined "1 234,50$US"   symbolPosition=after
+         table string, character by character:  1 U+202F 2 3 4 , 5 0 U+00A0 $ U S
+         joined parts, character by character:  1 U+202F 2 3 4 , 5 0 $ U S
+  de-CH CHF 48     table "CHF 48.00"      joined "CHF48.00"      symbolPosition=before
+         table string, character by character:  C H F U+00A0 4 8 . 0 0
+         joined parts, character by character:  C H F 4 8 . 0 0
+  de-CH CHF 1234.5 table "CHF 1’234.50"   joined "CHF1’234.50"   symbolPosition=before
+         table string, character by character:  C H F U+00A0 1 U+2019 2 3 4 . 5 0
+         joined parts, character by character:  C H F 1 U+2019 2 3 4 . 5 0
+  de-CH USD 1234.5 table "$ 1’234.50"     joined "$1’234.50"     symbolPosition=before
+         table string, character by character:  $ U+00A0 1 U+2019 2 3 4 . 5 0
+         joined parts, character by character:  $ 1 U+2019 2 3 4 . 5 0
+  the rows that do agree: en-US USD 48, en-US USD 1234.5, en-GB GBP 48, en-GB GBP 1234.5, en-GB USD 1234.5, en-CA CAD 48, en-CA CAD 1234.5, en-CA USD 1234.5, en-IN INR 48, en-IN INR 1234.5, en-IN USD 1234.5, ja-JP JPY 48, ja-JP JPY 1234.5, ja-JP USD 1234.5, pt_BR BRL 48, pt_BR BRL 1234.5, pt_BR USD 1234.5
+== E3. sign and zeros
+  (-1234.5, 'USD', {"locale":"en-US"}): formatCurrency "-$1,234.50" | parts sign="-" symbol="$" integer="1,234" fraction=".50" hasNonZeroFraction=true | joined "-$1,234.50"
+  (-1234.5, 'EUR', {"locale":"de-DE"}): formatCurrency "-1.234,50 €" | parts sign="-" symbol="€" integer="1.234" fraction=",50" hasNonZeroFraction=true | joined "-1.234,50€"  (not the same)
+  (-1234.5, 'CHF', {"locale":"de-CH"}): formatCurrency "CHF-1’234.50" | parts sign="-" symbol="CHF" integer="1’234" fraction=".50" hasNonZeroFraction=true | joined "-CHF1’234.50"  (not the same)
+  (5, 'USD', {"locale":"en-US","signForPositive":true}): formatCurrency "+$5.00" | parts sign="+" symbol="$" integer="5" fraction=".00" hasNonZeroFraction=false | joined "+$5.00"
+  (0, 'USD', {"locale":"en-US","signForPositive":true}): formatCurrency "$0.00" | parts sign="" symbol="$" integer="0" fraction=".00" hasNonZeroFraction=false | joined "$0.00"
+  (48, 'USD', {"locale":"en-US","stripZeros":true}): formatCurrency "$48" | parts sign="" symbol="$" integer="48" fraction="" hasNonZeroFraction=false | joined "$48"
+  (48.5, 'USD', {"locale":"en-US","stripZeros":true}): formatCurrency "$48.50" | parts sign="" symbol="$" integer="48" fraction=".50" hasNonZeroFraction=true | joined "$48.50"
+  (48, 'USD', {"locale":"en-US"}): formatCurrency "$48.00" | parts sign="" symbol="$" integer="48" fraction=".00" hasNonZeroFraction=false | joined "$48.00"
+== E4. amounts with half a cent
+  formatCurrency(0.125, 'USD') -> $0.13   (n * 100 = 12.5; Intl.NumberFormat alone: $0.13)
+  formatCurrency(0.375, 'USD') -> $0.38   (n * 100 = 37.5; Intl.NumberFormat alone: $0.38)
+  formatCurrency(1.005, 'USD') -> $1.00   (n * 100 = 100.49999999999999; Intl.NumberFormat alone: $1.01)
+  formatCurrency(1.015, 'USD') -> $1.01   (n * 100 = 101.49999999999999; Intl.NumberFormat alone: $1.02)
+  formatCurrency(1.115, 'USD') -> $1.12   (n * 100 = 111.5; Intl.NumberFormat alone: $1.12)
+  formatCurrency(2.675, 'USD') -> $2.68   (n * 100 = 267.5; Intl.NumberFormat alone: $2.68)
+  formatCurrency(8.345, 'USD') -> $8.35   (n * 100 = 834.5000000000001; Intl.NumberFormat alone: $8.35)
+  formatCurrency(10.075, 'USD') -> $10.07   (n * 100 = 1007.4999999999999; Intl.NumberFormat alone: $10.08)
+  formatCurrency(1234.565, 'USD') -> $1,234.57   (n * 100 = 123456.5; Intl.NumberFormat alone: $1,234.57)
+  formatCurrency(0.5, 'JPY') -> ¥1   (Intl.NumberFormat alone: ¥1)
+  formatCurrency(1.5, 'JPY') -> ¥2   (Intl.NumberFormat alone: ¥2)
+  formatCurrency(2.5, 'JPY') -> ¥3   (Intl.NumberFormat alone: ¥3)
+== E4b. refunds the job computes: 15% of an invoice and half of one, USD for en-US
+  invoice 1005.5: 15% = 150.825 -> $150.82 ; half = 502.75 -> $502.75
+  invoice 1234.5: 15% = 185.17499999999998 -> $185.18 ; half = 617.25 -> $617.25
+  invoice 64.35: 15% = 9.652499999999998 -> $9.65 ; half = 32.175 -> $32.17
+  invoice 10.05: 15% = 1.5075 -> $1.51 ; half = 5.025 -> $5.03
+== E5. amounts given in the smallest unit
+  formatCurrency(123450, 'USD', {isSmallestUnit: true}) -> "$1,234.50"
+  formatCurrency(123450, 'JPY', {isSmallestUnit: true}) -> "¥123,450"
+  formatCurrency(123450, 'BHD', {isSmallestUnit: true, locale: 'en-US'}) -> "د.ب.‏ 123.450"
+  formatCurrency(123450, 'EUR', {isSmallestUnit: true, locale: 'fr-FR'}) -> "1 234,50 €"
+  formatCurrency(1234.5, 'USD', {isSmallestUnit: true}) -> "$12.35"   printed 1x: "formatCurrency was called with isSmallestUnit and a float which will be rounded 1234.5"
+  formatCurrency(100.5, 'USD', {isSmallestUnit: true}) -> "$1.01"   printed 1x: "formatCurrency was called with isSmallestUnit and a float which will be rounded 100.5"
+  formatCurrency(101.5, 'USD', {isSmallestUnit: true}) -> "$1.02"   printed 1x: "formatCurrency was called with isSmallestUnit and a float which will be rounded 101.5"
+  formatCurrency(-100.5, 'USD', {isSmallestUnit: true}) -> "-$1.00"   printed 1x: "formatCurrency was called with isSmallestUnit and a float which will be rounded -100.5"
+== E6. amounts and currency codes that are not what the package expects
+  formatCurrency(NaN, 'USD') -> "$0.00"   printed 1x: "formatCurrency was called with NaN"
+  formatCurrency(Infinity, 'USD') -> "$∞"
+  formatCurrency("12.5", 'USD') -> "$12.50"
+  formatCurrency(null, 'USD') -> "$0.00"
+  formatCurrency(undefined, 'USD') -> "$0.00"   printed 1x: "formatCurrency was called with NaN"
+  formatCurrency(1e21, 'USD') -> "$999,999,999,999,999,900,000.00"
+  formatCurrency(48, "XYZ") -> "$48.00"   printed 1x: "getCurrencyObject was called with a non-existent currency \"XYZ\"; falling back to USD"
+  formatCurrency(48, "usd") -> "$48.00"   printed 1x: "getCurrencyObject was called with a non-existent currency \"usd\"; falling back to USD"
+  formatCurrency(48, "EURO") -> "$48.00"   printed 1x: "getCurrencyObject was called with a non-existent currency \"EURO\"; falling back to USD"
+  formatCurrency(48, 'XYZ', {locale: 'de-DE'}) -> "48,00 $"   printed 1x: "getCurrencyObject was called with a non-existent currency \"XYZ\"; falling back to USD"
+  getCurrencyObject(48, 'XYZ').symbol -> "$"   printed 1x: "getCurrencyObject was called with a non-existent currency \"XYZ\"; falling back to USD"
+<<FINAL_ANSWER>>

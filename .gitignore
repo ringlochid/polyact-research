@@ -1,0 +1,51 @@
+node_modules
+dist/
+.artifacts/
+*.log
+.DS_Store
+*.tsbuildinfo
+# packages/*/node_modules/
+packages/*/dist/
+packages/*/dist-chrome/
+packages/*/dist-firefox/
+# PolyAct: the generated model data is committed, so builds need no network (docs/harness_design.md section 1)
+packages/ai/src/providers/.model-generation-*/
+*.cpuprofile
+
+# Environment
+.env
+
+# Editor files
+.vscode/
+.zed/
+.idea/
+.claude/
+*.swp
+*.swo
+*~
+
+# Package specific
+.npm/
+coverage/
+.nyc_output/
+.pi_config/
+tui-debug.log
+compaction-results/
+.opencode/
+syntax.jsonl
+out.jsonl
+pi-*.html
+out.html
+packages/coding-agent/binaries/
+todo.md
+plans/
+.pi/settings.json
+
+# PolyAct: secrets never live in this repo; they are in %USERPROFILE%\.polyact
+auth.json
+.env.*
+*.key
+# PolyAct: run output
+runs/
+# Python's cache beside the Harbor scripts
+__pycache__/

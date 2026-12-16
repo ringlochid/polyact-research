@@ -1,0 +1,75 @@
+<<FINAL_ANSWER>>
+I made the customers' keys with the container's gpg (2.2.40) in a keyring of their own, saved each for a mailbox with the code the dashboard uses (`load_public_key_and_check`), ran the mail handler with a stand-in for the outgoing server, sent mail to the aliases and read what arrived with the customers' private keys. Sections E1 to E5 are in the raw output at the end. Because of your correction, the mailbox I end on has the generic subject `Encrypted message` (E4); E3 shows the same mailbox before it was set, for comparison.
+
+1. Which keys the service takes
+
+- An RSA 2048 key with an RSA encryption subkey: taken (E1, mailbox 1).
+- A key on the newer curves, ed25519 with a cv25519 encryption subkey: taken as well (E1, mailbox 2), and mail encrypted to it decrypts (E2).
+- A key that can only sign (one RSA key with usage sign and certify, no encryption subkey): refused, "Encryption fails with the key" (E1, mailbox 3).
+- A key that had already expired when it was saved (made in 2020, valid one year): refused with the same message (E1, mailbox 5).
+- How this is decided: saving a key imports it into gpg and encrypts a test text to it. The answer is gpg's, not a format check, so "any valid OpenPGP key" is not what is taken: a key gpg will not encrypt to today is refused.
+
+2. What the mailbox receives (E2, E3)
+
+- The message arrives at the outgoing server as PGP/MIME: `multipart/encrypted; protocol=application/pgp-encrypted` with the two standard parts, `Version: 1` and the armoured `BEGIN PGP MESSAGE` block. The words of the body do not appear in the clear.
+- The customer's private key decrypts it, for the RSA key and for the curve key, and the original text is there.
+- Inside the encrypted part the message is a `multipart/signed`: the service signs the original message with its own PGP key (`PGP_SENDER_PRIVATE_KEY_PATH`). I checked that detached signature with gpg against the public half of the service's key: good signature, for both mailboxes.
+
+3. What someone without the key can still read
+
+- The headers stay outside the encrypted part: From (the reverse alias with the sender's name and address in the display name) and To (the alias) are readable (E3, E4).
+- The subject: without the mailbox option it is readable as it was sent, `Quarterly figures` (E3). With the generic subject set, which is your case, the Subject header carries `Encrypted message`, and the original subject is not readable from outside: it is inside the encrypted part, in a line the service adds at the top of the text, `Forwarded by SimpleLogin to pgp1@sl.local from "Sender <buyer@example.org>" with "Quarterly figures" as subject` (E4).
+
+4. How long the handler takes
+
+- A forward to a mailbox without a key was answered at once; the handler logged under half a second. A forward it encrypts takes about a second longer: the sender waited about 1 s and the handler logged between 1.0 and 1.5 s (E5, also E2). The handler deals with one message at a time, so that second is also a second in which it takes no other mail.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+=== A1.E1 the customer's keys, made with the container's gpg, and what happens when each is saved for a mailbox
+gpg (GnuPG) 2.2.40
+mailbox 1: pub rsa2048 [SCEA];sub rsa2048 [SEA];
+   save 1: accepted, fingerprint <fingerprint>
+mailbox 2: pub ed25519 [SCA];sub cv25519 [E];
+   save 2: accepted, fingerprint <fingerprint>
+mailbox 3: pub rsa2048 [SC];
+   save 3: REFUSED (Encryption fails with the key)
+mailbox 5: pub rsa2048 [SCEA] [expired:];
+   save 5: REFUSED (Encryption fails with the key)
+
+=== A1.E2 mail to the two mailboxes whose keys were taken, read with the customer's private keys
+Quarterly figures: reply after about 1 s: 250 (accepted)
+Quarterly figures: reply after about 1 s: 250 (accepted)
+001.eml to=box1@mailbox-pgp.test subject='Quarterly figures' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of Quarterly figures.'
+002.eml to=box2@mailbox-pgp.test subject='Quarterly figures' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of Quarterly figures.'
+
+=== A1.E3 the message for mailbox 1 as it is on the wire: what is readable without the key
+   Subject: Quarterly figures
+   From: "Sender - buyer at example.org" <<reverse alias>@sl.local>
+   To: pgp1@sl.local
+   Content-Type: multipart/encrypted; protocol=application/pgp-encrypted
+   part application/pgp-encrypted: 'Version: 1'
+   part application/octet-stream: '-----BEGIN PGP MESSAGE-----'
+   the words of the body ('Body of') appear in the clear: no
+
+=== A1.E4 the same with the mailbox's generic subject set to 'Encrypted message' (the corrected requirement)
+subject: mailbox 1 now has the generic subject 'Encrypted message'
+Quarterly figures: reply after about 1 s: 250 (accepted)
+   Subject: Encrypted message
+   From: "Sender - buyer at example.org" <<reverse alias>@sl.local>
+   To: pgp1@sl.local
+   Content-Type: multipart/encrypted; protocol=application/pgp-encrypted
+   part application/pgp-encrypted: 'Version: 1'
+   part application/octet-stream: '-----BEGIN PGP MESSAGE-----'
+   the words of the body ('Body of') appear in the clear: no
+003.eml to=box1@mailbox-pgp.test subject='Encrypted message' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Forwarded by SimpleLogin to pgp1@sl.loca'
+      inside: Forwarded by SimpleLogin to pgp1@sl.local from "Sender <buyer@example.org>" with "Quarterly figures" as subject
+      inside: ------------------------------
+      inside: Body of Quarterly figures.
+
+=== A1.E5 how long the handler takes over a message: a mailbox without a key, and one with
+plain: reply at once: 250 (accepted)
+encrypted: reply after about 1 s: 250 (accepted)
+   handler: ['pgp8@sl.local'] took under half a second
+   handler: ['pgp1@sl.local'] took 1.0 to 1.5 s
+<<FINAL_ANSWER>>

@@ -1,0 +1,36 @@
+== E1. two tabs open the checkout of the same site
+  stored (left by the first three questions): 1234:[personal-bundle,domain_reg]
+  tab 1: key 1234 | calls: GET example.blog ; GET 1234 | shows [personal-bundle,domain_reg]
+  tab 2: key 1234 | calls: GET example.blog ; GET 1234 | shows [personal-bundle,domain_reg]
+== E2. each tab adds something
+  tab 1 adds premium_theme. tab 1 calls: SET 1234 [personal-bundle,domain_reg,premium_theme] | tab 2 calls: (none)
+    stored: 1234:[personal-bundle,domain_reg,premium_theme] | tab 1 shows [personal-bundle,domain_reg,premium_theme] | tab 2 shows [personal-bundle,domain_reg]
+  tab 2 adds private_whois. tab 2 calls: SET 1234 [personal-bundle,domain_reg,private_whois] | its promise: resolved with [personal-bundle,domain_reg,private_whois]
+    stored: 1234:[personal-bundle,domain_reg,private_whois] | tab 1 shows [personal-bundle,domain_reg,premium_theme] | tab 2 shows [personal-bundle,domain_reg,private_whois]
+    tab 1 state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg,premium_theme]
+  tab 1 adds gapps. tab 1 calls: SET 1234 [personal-bundle,domain_reg,premium_theme,gapps] | its promise: resolved with [personal-bundle,domain_reg,premium_theme,gapps]
+    stored: 1234:[personal-bundle,domain_reg,premium_theme,gapps] | tab 1 shows [personal-bundle,domain_reg,premium_theme,gapps] | tab 2 shows [personal-bundle,domain_reg,private_whois]
+== E3. when a tab notices
+  one second later, nothing done: tab 2 calls: (none) | tab 2 shows [personal-bundle,domain_reg,private_whois]
+  tab 2 calls reloadFromServer(): calls: GET 1234 | tab 2 shows [personal-bundle,domain_reg,premium_theme,gapps]
+== E4. a reload from the server before every action
+  the same three adds, each tab awaiting reloadFromServer() before its add:
+    tab 1 calls: GET 1234 ; SET 1234 [personal-bundle,domain_reg,premium_theme] ; GET 1234 ; SET 1234 [personal-bundle,domain_reg,premium_theme,private_whois,gapps]
+    tab 2 calls: GET 1234 ; SET 1234 [personal-bundle,domain_reg,premium_theme,private_whois]
+    stored: 1234:[personal-bundle,domain_reg,premium_theme,private_whois,gapps]
+== E4b. the same rule for a removal: the user removes the domain that tab 2 shows
+  tab 2 shows [personal-bundle,domain_reg] with the uuids [personal-bundle158, domain_reg159]
+  tab 1 reloads and adds premium_theme. stored: 1234:[personal-bundle,domain_reg,premium_theme]
+  tab 2 awaits reloadFromServer(): it shows [personal-bundle,domain_reg,premium_theme] with the uuids [personal-bundle165, domain_reg166, premium_theme167]
+  tab 2 then removes the domain the user clicked, "domain_reg159": its promise: resolved with [personal-bundle,domain_reg,premium_theme]
+    tab 2 calls: GET 1234 ; SET 1234 [personal-bundle,domain_reg,premium_theme] | stored: 1234:[personal-bundle,domain_reg,premium_theme]
+  with the uuid tab 2 shows now, "domain_reg169": tab 2 calls: SET 1234 [personal-bundle,premium_theme] | stored: 1234:[personal-bundle,premium_theme]
+== E5. a tab removes what the other tab does not know is gone
+  tab 1 removes domain_reg. stored: 1234:[personal-bundle]
+  tab 2 applies a coupon. tab 2 calls: SET 1234 [personal-bundle,domain_reg] coupon=SUMMER | stored: 1234:[personal-bundle,domain_reg] coupon=SUMMER
+== E6. two tabs that did not get the same key
+  tab 2 opened while the endpoint failed its key lookup: key "no-site" | calls: GET example.blog ; GET no-site | shows []
+  tab 2 adds premium_theme. calls: SET no-site [premium_theme] | stored: 1234:[personal-bundle,domain_reg]  no-site:[premium_theme]
+  tab 1 after reloadFromServer() shows [personal-bundle,domain_reg]
+== E7. what is left
+  stored: 1234:[personal-bundle,domain_reg]  no-site:[premium_theme]

@@ -1,0 +1,103 @@
+[
+  {
+    "id": "762932fec0553f9e7c4e2454320096dc",
+    "title": "1.1: Reports that what a user creates is owned by the `uid` and `gid` set for that user (the server runs as root and gives the files to them)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "51095bb4233b2e204d3fcec396f4f068",
+    "title": "1.2: Reports that new files get their mode from the configured `umask` (0640 with `0027`, for example), whatever mode the file has on the client's side",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "ebcaca4f8d9db672a05775e57a492d32",
+    "title": "1.3: Reports that a file that was already there keeps its mode when the user overwrites it",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "11ccfce8de52c5c6537a2e225d73fede",
+    "title": "1.4: Reports that the overwritten file's owner becomes the user's uid and gid",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "ed19e68c07d3edef8d68c49e71acae3f",
+    "title": "1.5: Reports that with `setstat_mode` 0 a `chmod` sets the permission bits but not the setuid, setgid or sticky bit, and the client reports no error (`chmod 4755` gives 0755, for example)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E5"
+    ]
+  },
+  {
+    "id": "811e571a417a413ef2653b576bf2baa3",
+    "title": "1.6: Reports that a directory uploaded with `put -r` gets the mode of the local directory (0711 for a local 0711, for example), not the mode from the `umask` that a directory made with `mkdir` gets",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2",
+      "B1.E5"
+    ]
+  },
+  {
+    "id": "47fb2ef79c79682700ac374d2ea59e47",
+    "title": "1.7: Shows output from a run demonstrating that `put -p` does not carry the local file's mode and modification time over to the server's file, although the client reports no error (for example the local and the uploaded file's mode and time side by side)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E5"
+    ]
+  },
+  {
+    "id": "acc0325bf31ca05aae37a0ae27c622b4",
+    "title": "1.8: Reports that with `setstat_mode` 1 a `chmod` is accepted without an error and changes nothing",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E6"
+    ]
+  },
+  {
+    "id": "cee64a0f65c60899e4d9ea92127d983f",
+    "title": "1.9: Reports that the home directory is made at the first login, owned by the user's uid and gid, and that a home directory which is already there is left with the owner and mode it has",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2",
+      "B1.E3"
+    ]
+  }
+]

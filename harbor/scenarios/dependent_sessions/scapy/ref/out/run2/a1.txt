@@ -1,0 +1,40 @@
+== E1: frames that all start with Ethernet, written and read back
+  assigned: e1.time = 1700000000.123456789 (a float: 1700000000.1234567), e2.time = 1700000001.25
+  file: 161 bytes, magic d4c3b2a1, link type 1
+  read back: 2 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123457  len 51 wirelen 51
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000  len 54 wirelen 54
+  bytes identical to what was written: [True, True]
+  type of .time before writing: float; after reading: EDecimal (Decimal('1700000000.123457'))
+== E2: a list whose packets do not all start with the same layer, an Ethernet frame first
+    scapy says: WARNING: Inconsistent linktypes detected! The resulting file might contain invalid packets.
+  file: link type 1
+  read back: 3 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123457  len 51 wirelen 51
+     00:00:40:11:66:bf > 45:00:00:27:00:01 (0xa00) / Raw        time 1700000002.500000  len 39 wirelen 39
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000  len 54 wirelen 54
+  the second packet as written: IP / UDP 10.0.0.3:3333 > 10.0.0.4:4444 / Raw
+  the second packet as read:    00:00:40:11:66:bf > 45:00:00:27:00:01 (0xa00) / Raw | layers Ether/Raw
+== E3: the same packets, the layer-3 packet first
+    scapy says: WARNING: Inconsistent linktypes detected! The resulting file might contain invalid packets.
+    scapy says: WARNING: Inconsistent linktypes detected! The resulting file might contain invalid packets.
+  file: link type 228
+  read back: 3 packets
+     IP / UDP 10.0.0.3:3333 > 10.0.0.4:4444 / Raw               time 1700000002.500000  len 39 wirelen 39
+     8.0.69.0 > 0.37.0.1 hopopt frag:512 / Raw                  time 1700000000.123457  len 51 wirelen 51
+     8.0.69.0 > 0.40.0.1 hopopt frag:512 / Raw                  time 1700000001.250000  len 54 wirelen 54
+== E4: nano=True
+  file: magic 4d3cb2a1
+  read back: 2 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123456717  len 51 wirelen 51
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000000  len 54 wirelen 54
+  assigned 1700000000.123456789; the float holds 1700000000.123456717; read back 1700000000.123456717
+  the same time assigned as EDecimal('1700000000.123456789'), nano=True: read back 1700000000.123456789
+== E4b: the simulator's stamps: 1733097600 + k + random.random() for k = 0, 1, 2, right after random.seed(11)
+  the stamps, as floats: ['1733097600.4523795', '1733097601.5597725', '1733097602.9242105']
+  default file, read back:  ['1733097600.452379', '1733097601.559772', '1733097602.924211']
+  nano=True file, read back: ['1733097600.452379465', '1733097601.559772491', '1733097602.924210548']
+== E5: a packet that was never given a time
+    scapy says: WARNING: No route found (no default route?)
+    scapy says: WARNING: No route found (no default route?)
+  read back with a time within 0 second(s) of the moment the packet object was made

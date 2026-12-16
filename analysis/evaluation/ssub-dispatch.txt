@@ -1,0 +1,6 @@
+Sol QnA at once      processes   7, dispatched   7; first dispatch: 72 tasks, median 451 chars, question median 2844 chars; subcontexts 78, read like not knowing what was asked 0 (0 calls)
+Sol QnA one by one   processes   7, dispatched   6; first dispatch: 9 tasks, median 260 chars, question median 2970 chars; subcontexts 33, read like not knowing what was asked 0 (0 calls)
+Pro N=5              processes  48, dispatched  46; first dispatch: 214 tasks, median 170 chars, question median 4063 chars; subcontexts 315, read like not knowing what was asked 30 (142 calls)
+Pro N=10             processes  24, dispatched  24; first dispatch: 240 tasks, median 133 chars, question median 4171 chars; subcontexts 441, read like not knowing what was asked 52 (251 calls)
+Dependent sessions   processes   7, dispatched   7; first dispatch: 22 tasks, median 710 chars, question median 1712 chars; subcontexts 55, read like not knowing what was asked 1 (31 calls)
+Science              processes  59, dispatched  59; first dispatch: 87 tasks, median 525 chars, question median 3684 chars; subcontexts 317, read like not knowing what was asked 1 (20 calls)

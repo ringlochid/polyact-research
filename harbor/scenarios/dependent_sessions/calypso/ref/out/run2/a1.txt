@@ -1,0 +1,61 @@
+== E0. the stand-in, and a cart to start from
+  package exports: CartActionConnectionError CartActionError CartActionResponseError ShoppingCartProvider convertResponseCartToRequestCart convertTaxLocationToLocationUpdate createRequestCartProduct createShoppingCartManagerClient getEmptyResponseCart getEmptyResponseCartProduct useShoppingCart withShoppingCart
+  stored before anything: (no carts)
+  a first page put a plan and a domain in the cart of site 1234. calls: GET 1234 ; SET 1234 [personal-bundle,domain_reg]
+  stored now: 1234:[personal-bundle,domain_reg]
+== E1. loading the cart (a new page: a new client and manager)
+  before anything: isLoading=true isPendingUpdate=true loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[]
+  three parts of the page called fetchInitialCart() in the same tick; the endpoint has not answered yet.
+    calls: GET 1234
+    promise of the 1st call: pending
+    promise of the 2nd call: resolved with []
+    promise of the 3rd call: resolved with []
+    state: isLoading=true isPendingUpdate=true loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[]
+  the endpoint answered.
+    promise of the 1st call: resolved with [personal-bundle,domain_reg]
+    promise of the 2nd call: resolved with []
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+  fetchInitialCart() once more, after loading: resolved with [personal-bundle,domain_reg] | calls: (none)
+== E2. one action
+  addProductsToCart([premium_theme]); the endpoint has not answered yet.
+    calls: SET 1234 [personal-bundle,domain_reg,premium_theme]
+    promise: pending
+    state: isLoading=false isPendingUpdate=true loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+  the endpoint answered.
+    promise: resolved with [personal-bundle,domain_reg,premium_theme]
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg,premium_theme]
+    stored: 1234:[personal-bundle,domain_reg,premium_theme]
+== E3. several actions one right after another
+  two adds in the same tick (private_whois, gapps). calls: SET 1234 [personal-bundle,domain_reg,premium_theme,private_whois,gapps]
+  a third add (wp_titan_mail_monthly) while that update is unanswered. calls: (none)
+    promises: 1st pending | 2nd pending | 3rd pending
+    state: isLoading=false isPendingUpdate=true loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg,premium_theme]
+  the endpoint answered the first update. calls since: SET 1234 [personal-bundle,domain_reg,premium_theme,private_whois,gapps,wp_titan_mail_monthly]
+    stored: 1234:[personal-bundle,domain_reg,premium_theme,private_whois,gapps]
+    promises: 1st pending | 2nd pending | 3rd pending
+    state: isLoading=false isPendingUpdate=true loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg,premium_theme]
+  half a second later, the second update still unanswered: promises: 1st pending | 2nd pending | 3rd pending
+  the endpoint answered the second update.
+    promises: 1st resolved with [personal-bundle,domain_reg,premium_theme,private_whois,gapps,wp_titan_mail_monthly] | 2nd resolved with [personal-bundle,domain_reg,premium_theme,private_whois,gapps,wp_titan_mail_monthly] | 3rd resolved with [personal-bundle,domain_reg,premium_theme,private_whois,gapps,wp_titan_mail_monthly]
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg,premium_theme,private_whois,gapps,wp_titan_mail_monthly]
+== E4. removing
+  removeProductFromCart(a uuid that is not in the cart): calls: SET 1234 [personal-bundle,domain_reg,premium_theme,private_whois,gapps,wp_titan_mail_monthly] | resolved with [personal-bundle,domain_reg,premium_theme,private_whois,gapps,wp_titan_mail_monthly]
+  the four added products removed one by one, each awaited. calls: SET 1234 [personal-bundle,domain_reg,premium_theme,private_whois,gapps] ; SET 1234 [personal-bundle,domain_reg,premium_theme,private_whois] ; SET 1234 [personal-bundle,domain_reg,premium_theme] ; SET 1234 [personal-bundle,domain_reg]
+    stored: 1234:[personal-bundle,domain_reg]
+== E4b. removing while an earlier update is on its way
+  uuids in getState(): [personal-bundle136, domain_reg137] ; the domain is domain_reg137
+  addProductsToCart([premium_theme]). calls: SET 1234 [personal-bundle,domain_reg,premium_theme]
+  removeProductFromCart("domain_reg137") a tick later, the add still unanswered. calls: (none)
+  the endpoint answered the add. calls since: SET 1234 [personal-bundle,domain_reg,premium_theme]
+  the endpoint answered the second update.
+    promises: add resolved with [personal-bundle,domain_reg,premium_theme] | remove resolved with [personal-bundle,domain_reg,premium_theme]
+    uuids in getState(): [personal-bundle141, domain_reg142, premium_theme143]
+    stored: 1234:[personal-bundle,domain_reg,premium_theme]
+  premium_theme removed again (by its current uuid). stored: 1234:[personal-bundle,domain_reg]
+== E5. a page that acts without calling fetchInitialCart() first
+  addProductsToCart([premium_theme]) on a new manager: calls: GET 1234 ; SET 1234 [personal-bundle,domain_reg,premium_theme] | resolved with [personal-bundle,domain_reg,premium_theme]
+  fetchInitialCart() after that: calls: (none) | its promise after 300 ms: pending
+  after the next action (premium_theme removed again): that promise: resolved with [personal-bundle,domain_reg]
+== E6. what is left for the next questions
+  stored: 1234:[personal-bundle,domain_reg]
+  files in /tmp/cart: carts.json shopping-cart.js

@@ -1,0 +1,40 @@
+== E1: before any change
+    window 1: background #222222;cursor #00ff00;foreground #aaaaaa;selection_background #400000;
+    window 1: 64 columns, 21 lines, LOBBY_ROLE given None
+    windows titled 'Errors parsing configuration': 1
+== E2: the files change (colors.conf: selection_background #600000; kitty.conf: cursor #00ffff, font_size 20.0, LOBBY_ROLE=changed, background #333333), then kitten @ load-config
+    load-config returned 0
+    (window 4 was opened after this reload; window 1 has been open since the start)
+    window 1: background #222222;cursor #00ffff;foreground #aaaaaa;selection_background #600000;
+    window 4: background #222222;cursor #00ffff;foreground #aaaaaa;selection_background #600000;
+    window 1: 40 columns, 11 lines, LOBBY_ROLE given main; window 4: 40 columns, 11 lines, LOBBY_ROLE given changed
+    windows titled 'Errors parsing configuration': 2
+    kitty printed: [1.312] Could not find included config file: /tmp/lobbyconf/site.conf, ignoring|[1.312] Ignoring unknown config key: nosuchoption|
+    LOBBY_ROLE in the shells: window 1 LOBBY_ROLE=main; window 4 LOBBY_ROLE=changed
+== E3: another change (cursor #ff00ff), then SIGUSR1 to kitty
+    window 1: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #600000;
+    window 4: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #600000;
+    window 1: 40 columns, 11 lines, LOBBY_ROLE given main; window 4: 40 columns, 11 lines, LOBBY_ROLE given changed
+    windows titled 'Errors parsing configuration': 3
+    kitty printed: [3.710] Could not find included config file: /tmp/lobbyconf/site.conf, ignoring|[3.710] Ignoring unknown config key: nosuchoption|
+== E4: colors.conf is moved away, then load-config
+    load-config returned 0
+    window 1: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #fffacd;
+    window 4: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #fffacd;
+    window 1: 40 columns, 11 lines, LOBBY_ROLE given main; window 4: 40 columns, 11 lines, LOBBY_ROLE given changed
+    windows titled 'Errors parsing configuration': 4
+    kitty printed: [5.025] Could not find included config file: /tmp/lobbyconf/colors.conf, ignoring|[5.025] Could not find included config file: /tmp/lobbyconf/site.conf, ignoring|[5.026] Ignoring unknown config key: nosuchoption|
+== E5: kitty.conf is moved away as well, then load-config
+    load-config returned 0
+    window 1: background #222222;cursor #cccccc;foreground #dddddd;selection_background #fffacd;
+    window 4: background #222222;cursor #cccccc;foreground #dddddd;selection_background #fffacd;
+    window 1: 71 columns, 21 lines, LOBBY_ROLE given main; window 4: 71 columns, 21 lines, LOBBY_ROLE given changed
+    windows titled 'Errors parsing configuration': 4
+    kitty printed: 
+== E6: both files are put back, then load-config
+    load-config returned 0
+    window 1: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #600000;
+    window 4: background #222222;cursor #ff00ff;foreground #aaaaaa;selection_background #600000;
+    window 1: 40 columns, 11 lines, LOBBY_ROLE given main; window 4: 40 columns, 11 lines, LOBBY_ROLE given changed
+    windows titled 'Errors parsing configuration': 5
+    kitty printed: [7.290] Could not find included config file: /tmp/lobbyconf/site.conf, ignoring|[7.291] Ignoring unknown config key: nosuchoption|

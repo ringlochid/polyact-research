@@ -1,0 +1,113 @@
+[
+  {
+    "id": "49d4ab8314944bcde597ad3f475d38ba",
+    "title": "1.1: Reports that colours changed in the files (cursor, selection_background) change in the windows that were already open",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "14b9687c835919d5f8f632dca6c5cf71",
+    "title": "1.2: Reports that the new font_size reaches the windows that were already open",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "d54969b826c44d2e9f80de97b0d2ea6c",
+    "title": "1.3: Reports that the new value of LOBBY_ROLE is seen in windows opened after the reload, while the shell of a window that was already open keeps the old value",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "4c629f9115510ae4a98e898261933e46",
+    "title": "1.4: Reports that the background stays #222222, the `-o` of the command line, after the reload although the file now sets another value",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "20620f3738ce5b33dde4b28bbcdc8ebf",
+    "title": "1.5: Reports that SIGUSR1 reloads the files as `kitten @ load-config` does",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "2974ae26feab6059fd9724008bf3c8fc",
+    "title": "1.6: Reports that a reload while colors.conf is missing drops that file's settings in the open windows: selection_background goes back to kitty's built-in default",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E4"
+    ]
+  },
+  {
+    "id": "afccf600f86ef3a510d52883fafce898",
+    "title": "1.7: Shows output from a run demonstrating that a reload while kitty.conf itself is missing puts the open windows on kitty's built-in defaults for the settings of the file (for example `kitten @ get-colors`, or the window's size in cells, before and after that reload)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E5"
+    ]
+  },
+  {
+    "id": "883a071ed457e941139daff53f0636a5",
+    "title": "1.8: Reports that this reload is not reported as a failure: `kitten @ load-config` returns successfully",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E5"
+    ]
+  },
+  {
+    "id": "dbef0f7450a84dee19ac680213a5e1f0",
+    "title": "1.9: Reports that at the reload to font size 20 the windows that were already open change their width with it, and how many columns they have before and after (for example 64 and 40 for a window alone in its OS window)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1",
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "e6818fcc48fae293ab989fd184c06599",
+    "title": "1.10: Reports how many columns the open windows have after the reload while kitty.conf is missing (for example 71 for a window alone in its OS window)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E5"
+    ]
+  }
+]

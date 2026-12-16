@@ -1,0 +1,79 @@
+[
+  {
+    "id": "75fa8feae64a9ffb4b3a8559934c340a",
+    "title": "1.1: Reports that events for changes made while no listener was running are not posted when the listener starts: their rows stay untaken",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1"
+    ]
+  },
+  {
+    "id": "fe785e6a78fc786aee56bfa4db8dabb3",
+    "title": "1.2: Reports that after a restart of PostgreSQL the running listener reconnects by itself and keeps running",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "98c2ece6a49ba83f53da4d9bb1c1eba0",
+    "title": "1.3: Shows output from a run demonstrating that the first change made after a restart of PostgreSQL is not posted by the listener that was running through the restart (for example the endpoint's record of requests, or the row left untaken in sync_event)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "1c2d47d7c8f217c6c5def64b65df5958",
+    "title": "1.4: Reports that when PostgreSQL stays away for longer (for example 12 seconds) the listener process ends and does not come back by itself, so that changes made afterwards are not posted",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E4"
+    ]
+  },
+  {
+    "id": "5e4d10c7afb547b0353b90c2e2a43359",
+    "title": "1.5: Reports that two running listeners post one event once, not twice",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E5"
+    ]
+  },
+  {
+    "id": "a475458255200206e091b8ae433acdf8",
+    "title": "1.6: Shows output from a run demonstrating that a second listener started beside one that is stuck on an endpoint that does not answer posts the changes made from then on (for example the endpoint's record of the requests that came after the second listener was started)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E6"
+    ]
+  },
+  {
+    "id": "6774499565ca657605067cdd2928e84d",
+    "title": "2.1: Concludes that a listener that is running posts every change made while it runs",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  }
+]

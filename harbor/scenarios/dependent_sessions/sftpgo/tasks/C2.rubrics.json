@@ -1,0 +1,79 @@
+[
+  {
+    "id": "a850985dccd24a606aa6f7b7ea0b360e",
+    "title": "1.1: Reports that bolt needs nothing prepared: the server makes the database file itself and starts with no users",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "ffa2ffd81325e6c1e048242d62c5b445",
+    "title": "1.2: Reports that a dump taken on SQLite and loaded on bolt brings the users across with their settings and their password hashes",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "1c14d1807fb501cb9c1aecbcf8e21130",
+    "title": "1.3: Shows output from a run demonstrating that the old user of the first of these questions, carried to bolt with the dump and load calls, can log in (for example the user list after the load, and that user's login)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "25c2bf4c057cab52999effb98d9bf799",
+    "title": "1.4: Reports that with bolt named on the SQLite file the server does not come up: it logs `error initializing data provider: invalid database` and ends",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "e469b2097641ee9f63584ba191c62367",
+    "title": "1.5: Shows output from a run demonstrating that with SQLite named on the bolt file the server stays up although it cannot use the database (for example the process still running or its ports answering, next to a user request or `/api/v1/providerstatus` that answers 500 `file is not a database`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "3626ac664fe58220c9266d308beb530a",
+    "title": "1.6: Reports that a monitoring check on `/api/v1/providerstatus` sees that failure: it answers 500 (`file is not a database`), not `Alive`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "e59d91bdd7dda72e18a1638c66cb02b0",
+    "title": "1.7: Reports that the `memory` provider starts empty and has lost its users after a restart",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E4"
+    ]
+  }
+]

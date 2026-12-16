@@ -1,0 +1,19 @@
+17:29:27 c1 starts
+17:32:04 c1 ended with exit 0 after 157 seconds
+17:32:04 c2 starts
+17:35:14 c2 ended with exit 0 after 190 seconds
+17:35:14 c3 starts
+17:35:28 c3 ended with exit 0 after 14 seconds
+17:35:28 a1 starts
+17:36:25 a1 ended with exit 0 after 57 seconds
+17:36:25 a2 starts
+17:37:30 a2 ended with exit 0 after 65 seconds
+17:37:30 a3 starts
+17:37:40 a3 ended with exit 0 after 10 seconds
+17:37:40 b1 starts
+17:38:53 b1 ended with exit 0 after 73 seconds
+17:38:53 b2 starts
+17:39:11 b2 ended with exit 0 after 18 seconds
+17:39:11 i1 starts
+17:41:47 i1 ended with exit 0 after 156 seconds
+chain done

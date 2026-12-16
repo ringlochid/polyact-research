@@ -1,0 +1,112 @@
+[
+  {
+    "id": "338c79461aa1c8d8aea6eb40755ae63e",
+    "title": "1.1: Shows output from a run demonstrating that a GET without `limit` returns at most 100 annotations, the newest ones, although more match (for example the number returned when more than 100 annotations match, next to the number returned with a larger `limit`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3"
+    ]
+  },
+  {
+    "id": "a65330f81e0330afbee87aa8a4769382",
+    "title": "1.2: Shows output from a run demonstrating that among annotations with the same time the ones written last come first, so that the limit leaves out the ones written first (for example 130 annotations with one time: the GET returns the 100 written last)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3"
+    ]
+  },
+  {
+    "id": "8f9c531d28f9c71a6e82d7a1cf40419b",
+    "title": "1.3: Reports that without `from` and `to` no range of time is applied: the newest annotations are returned, however old they are, up to the limit on their number",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "1188ff0f232dc8ea0eda3230d6630c82",
+    "title": "1.4: Shows output from a run demonstrating that a negative `limit` (`-1`, for example), with no dashboard in the query, returns all the matching annotations, more than 100",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3"
+    ]
+  },
+  {
+    "id": "0bc0675adffed267fe2be8aa7017f2d1",
+    "title": "1.5: Reports that several `tags` parameters must all match, and that `matchAny=true` turns that into any of them",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "550526827d566973ad96774cff4a792a",
+    "title": "1.6: Reports that a region is returned when the asked range overlaps it, also when the range does not cover the whole region",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "003522772c8f897faf22aa928f3d3646",
+    "title": "1.7: Reports that a `timeEnd` before the `time` is accepted, and the two are stored swapped",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E1"
+    ]
+  },
+  {
+    "id": "50cb8ea01671bb611f4f97f9f4a64bac",
+    "title": "1.8: Reports that an annotation without text is refused (400)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E1"
+    ]
+  },
+  {
+    "id": "f3618fbb1d870e982763049e1d6e7fa1",
+    "title": "1.9: Reports that `PUT` replaces the annotation (tags that are not in the body are gone from it) while `PATCH` changes only the fields it is given",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  },
+  {
+    "id": "e749e16e7ee6da36383c6e1192f400de",
+    "title": "1.10: Reports that deleting the dashboard removes its annotations: they are no longer returned",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E5"
+    ]
+  }
+]

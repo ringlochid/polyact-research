@@ -1,0 +1,90 @@
+[
+  {
+    "id": "3dae200d19bcd6c4239aabb11861c3fa",
+    "title": "1.1: Reports that while both kittys run, commands sent to the socket path are answered by the first kitty",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "94ba28841fe37830ec53fcf50cb135dd",
+    "title": "1.2: Reports that the second kitty comes up and runs without listening at the socket path",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "48bde9cb13b57eb6b2c23fca0e95db0c",
+    "title": "1.3: Reports the second kitty's own message about it: `Invalid listen_on=unix:/tmp/lobby/kitty.sock, ignoring`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "4201e825bd8bfea53625f8ddeaed4a14",
+    "title": "1.4: Shows output from a run demonstrating that after the second kitty has ended in an orderly way (for example by SIGTERM, or by closing its last window) the socket file is gone while the first kitty is still running (for example a listing of /tmp/lobby next to the process list, or the `no such file or directory` error of `kitten @` with the first kitty's pid still alive)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "a3d2e30ee3038119786c293ba14434f3",
+    "title": "1.5: Reports that programs in the first kitty's windows have KITTY_LISTEN_ON set to the socket path",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "a77322ed0e5f3abe35a9282d1aa21195",
+    "title": "1.6: Reports that programs in the second kitty's windows have no KITTY_LISTEN_ON",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "a37cdd61265c8be3cf31c77cc1c2589d",
+    "title": "2.1: Concludes that while both run the second kitty has taken the socket over, so that commands sent to the path reach the second kitty",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "06ff80684e0cad1658d9edf2b5236b43",
+    "title": "1.7: Reports that the lobby kitty, started with the watchdog's command line, gives the programs on its screen 71 columns and 22 lines",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  }
+]

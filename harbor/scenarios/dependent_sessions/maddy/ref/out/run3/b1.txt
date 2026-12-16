@@ -1,0 +1,64 @@
+
+===== B1.E0 the rules =====
+smtp tcp://127.0.0.1:2555 {
+    modify {
+        replace_rcpt /(.+)\+(.+)@(.+)/ $1@$3
+        replace_rcpt /(.+)@old-staff.test/ $1@staff.test
+        replace_rcpt jobs@staff.test hr@staff.test
+        replace_rcpt postmaster postmaster@staff.test
+    }
+    default_source {
+        default_destination {
+            deliver_to smtp_downstream tcp://127.0.0.1:2556 {
+                attempt_starttls no
+            }
+        }
+    }
+}
+
+===== B1.E1 the plus rule =====
+anna+news@staff.test                         handed on for: anna@staff.test
+anna@staff.test                              handed on for: anna@staff.test
+Anna+News@Staff.Test                         handed on for: Anna@staff.test
+anna+a+b@staff.test                          handed on for: anna+a@staff.test
+anna+news@elsewhere.test                     handed on for: anna@elsewhere.test
+
+===== B1.E2 the old domain, and more than one rule on one address =====
+anna@old-staff.test                          handed on for: anna@staff.test
+Anna@OLD-Staff.Test                          handed on for: Anna@staff.test
+jobs@old-staff.test                          handed on for: hr@staff.test
+jobs+x@old-staff.test                        handed on for: hr@staff.test
+anna@very-old-staff.test                     handed on for: anna@very-old-staff.test
+
+===== B1.E3 the two rules for single addresses =====
+jobs@staff.test                              handed on for: hr@staff.test
+JOBS@Staff.Test                              handed on for: hr@staff.test
+hr@staff.test                                handed on for: hr@staff.test
+postmaster                                   handed on for: postmaster@staff.test
+POSTMASTER                                   handed on for: postmaster@staff.test
+postmaster@elsewhere.test                    handed on for: postmaster@elsewhere.test
+postmaster@staff.test                        handed on for: postmaster@staff.test
+
+===== B1.E4 several recipients in one message =====
+anna@staff.test,bob@staff.test               handed on for: anna@staff.test , bob@staff.test
+anna@staff.test,anna+x@staff.test            handed on for: anna@staff.test , anna@staff.test
+jobs@staff.test,hr@staff.test,jobs@old-staff.test handed on for: hr@staff.test , hr@staff.test , hr@staff.test
+-- the next server's record of the last message's envelope:
+{"conn": 20, "from": "x@out.test", "rcpts": ["hr@staff.test", "hr@staff.test", "hr@staff.test"]}
+===== B1.E5 the message itself as the next server got it =====
+anna+news@staff.test,jobs@old-staff.test     handed on for: anna@staff.test , hr@staff.test
+Received: from client.lab.test (localhost [127.0.0.1]) by mx.lab.test
+ (envelope-sender <x@out.test>) with ESMTP id 1d1d3888; Sat, 28 Nov 2026
+ 01:11:12 +0000
+From: <x@out.test>
+To: <anna+news@staff.test>, <jobs@old-staff.test>
+Subject: t
+Message-ID: <1795828272124.1@client.lab.test>
+
+body of t
+-- maddy's log for that message (RCPT lines):
+smtp: RCPT ok	{"msg_id":"1d1d3888","rcpt":"anna+news@staff.test"}
+smtp: RCPT ok	{"msg_id":"1d1d3888","rcpt":"jobs@old-staff.test"}
+
+===== B1 done =====
+2026-11-28T01:11:12Z

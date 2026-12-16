@@ -1,0 +1,102 @@
+[
+  {
+    "id": "89e10372a4f812281f966d14b29820fd",
+    "title": "1.1: Reports that after a change of `uid` and `gid` the files and the home directory that were there keep their old owner: nothing changes them",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E2"
+    ]
+  },
+  {
+    "id": "ace6b7e842d2a0fb24a48e58ee90fa11",
+    "title": "1.2: Reports that what the user uploads after that is owned by the new uid and gid, so that the home holds files of both owners",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E2"
+    ]
+  },
+  {
+    "id": "2db46b2404429035903393d70af609a8",
+    "title": "1.3: Shows output from a run demonstrating that after a change of `home_dir` the user's next login starts in a new, empty directory while the files stay at the old place (for example the listing the user gets after the change, next to the listing of the old directory on disk)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "f14ed8543fb7b883066c7ab97c1ad4ca",
+    "title": "1.4: Reports that the new home is made at that login, owned by the user's current uid and gid",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "5c46df678d77a7da8c2dec12dc4e9416",
+    "title": "1.5: Reports that a directory moved by hand and named as `home_dir` is used as it is: the user sees its files, and their owners are left as they were",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E4"
+    ]
+  },
+  {
+    "id": "daec13fa25124b20e91713175ca7b01d",
+    "title": "1.6: Shows output from a run demonstrating that a session that stays open goes on with the `uid`, `gid` and `home_dir` the user had when it logged in: after they are changed, what it uploads lands at the old place, with the old owner (for example the place and the owner of a file uploaded in the open session after the change)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E4b"
+    ]
+  },
+  {
+    "id": "44577638c911d07d839010df1813b19c",
+    "title": "1.7: Reports that once the home directory itself has been moved away by hand, an upload in the session that is still open fails (`No such file or directory`), while a new login works on the new `home_dir`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E4b"
+    ]
+  },
+  {
+    "id": "11742c5f09df2aaac614c8e2f0249cbe",
+    "title": "1.8: Shows output from a run demonstrating that loading the dump that the earlier questions kept puts `uid`, `gid` and `home_dir` of the users in it back to the old values, so that a user whose files were moved away by hand gets, at the next login, a new empty home at the old path while the files stay where they were moved (for example the user's settings after the load, its login, and both directories on disk)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E4",
+      "B2.E5"
+    ]
+  },
+  {
+    "id": "8072be768107adf79b5ec991ea76f3ed",
+    "title": "1.9: Shows output from a run demonstrating that the sftp client's `ls -l` shows the owner and group of every file as numbers, also where the host has a name for them, such as root's `0 0` (for example the user's `ls -l` next to the owners of the files on disk)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E6"
+    ]
+  }
+]

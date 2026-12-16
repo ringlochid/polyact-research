@@ -1,0 +1,41 @@
+== E1. writing
+  no dashboard (an annotation of the organisation): 200  {"id":1,"message":"Annotation added"}
+  on a dashboard and panel: 200  {"id":2,"message":"Annotation added"}
+  a region, 20 to 30 minutes: 200  {"id":3,"message":"Annotation added"}
+  a region whose timeEnd is before its time (50, then 40): 200  {"id":4,"message":"Annotation added"}
+    stored as: time +40 min, timeEnd +50 min
+  without text: 400  {"message":"Failed to save annotation"}
+  without time: 200  {"id":5,"message":"Annotation added"} ; stored with the time of the call: true
+  a dashboardUID that does not exist: 200  {"id":6,"message":"Annotation added"}
+== E2. reading back
+  no parameters: 6: no time given, ghost, backwards, migration, deploy web, deploy api
+  from/to around the first hour of the day: 4: backwards, migration, deploy web, deploy api
+  from/to 25 to 26 minutes (inside the region): 1: migration
+  from/to 31 to 39 minutes (between things): 0
+  tags=deploy&tags=api: 1: deploy api
+  tags=deploy&tags=api&matchAny=true: 4: backwards, migration, deploy web, deploy api
+  tags=deploy,api (one parameter): 0
+  dashboardUID=svc: 2: migration, deploy web
+  dashboardUID=svc&panelId=1: 1: deploy web
+  dashboardUID=nope: {"message":"Invalid dashboard UID in annotation request"}
+  /api/annotations/tags: api:1 db:1 deploy:4 note:1 web:1
+== E3. many annotations
+  120 annotations with the tag bulk written (bulk 1 the oldest, bulk 120 the newest).
+  tags=bulk: 100 (first "bulk 120", last "bulk 21")
+  tags=bulk&limit=500: 120 (first "bulk 120", last "bulk 1")
+  tags=bulk&limit=0: 100 (first "bulk 120", last "bulk 21")
+  no parameters: 100 (first "no time given", last "bulk 22")
+  the tag count says: bulk:120
+  limit=-1, no other parameter: 126 (first "no time given", last "deploy api")
+  130 annotations with the same time, written one after the other (release 1 first, release 130 last):
+  tags=release: 100 (first "release 130", last "release 31")
+  tags=release&limit=500: 130 (first "release 130", last "release 1")
+== E4. changing
+  before: {"text":"deploy api","tags":["deploy","api"],"time":0,"timeEnd":0}
+  PATCH with only text: 200  {"message":"Annotation patched"} -> {"text":"deploy api v2","tags":["deploy","api"],"time":0,"timeEnd":0}
+  PUT with only text: 200  {"message":"Annotation updated"} -> {"text":"deploy api v3","tags":null,"time":0,"timeEnd":0}
+== E5. the dashboard deleted
+  before: dashboardUID=svc: 2: migration, deploy web ; tags=deploy: 4: backwards, migration, deploy web, deploy api v3
+  DELETE /api/dashboards/uid/svc: 200  {"message":"Dashboard Service deleted","title":"Service
+  after: tags=deploy: 2: backwards, deploy api v3 ; dashboardUID=svc: {"message":"Invalid dashboard UID in annotation request"}
+  a dashboard saved again with the uid svc: dashboardUID=svc: 0

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "9f96e91f3af26cbec5f633e479ce0845",
+    "title": "1.1: Reports that the title filter ignores case only for plain letters: a query with a lower-case umlaut does not find a title that has the same umlaut in upper case (müller does not find MÜLLER), while mueller finds Mueller whatever the case",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  },
+  {
+    "id": "81052b70f2011a9ec4420db732c85be5",
+    "title": "1.2: Reports that the full-text search finds the documents whatever the case of the umlaut (müller finds both Müller and MÜLLER)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "1a769bbd60783604c7969f8e971caee4",
+    "title": "1.3: Shows output from a run demonstrating that the report that starts with a byte-order mark is found by a full-text search for its first word (for example the request and what it returns)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "71593215896fbb5c90ac95a7e6597448",
+    "title": "1.4: Reports that the tag name filter does not ignore the case of an umlaut either: ärzte does not find the tag Ärzte",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "8b3ccab8dff92a2f76e6db1b67a47bc7",
+    "title": "1.5: Shows output from a run demonstrating that a full-text query of several words finds nothing as soon as one of them is a small word such as an or in (for example the request for brief an den kunden and what it returns)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E5"
+    ]
+  },
+  {
+    "id": "4caee1daa1f6c6c40bb5f451d4670e5b",
+    "title": "1.6: Reports that sorting by title goes by character codes: titles that start with a lower-case letter come after all titles that start with a capital letter, and a title that starts with an umlaut comes after both",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E4"
+    ]
+  },
+  {
+    "id": "0d173c3f7b8d43b67da59a92d4b49639",
+    "title": "2.1: Concludes that the filters and the search ignore case for our names",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1",
+      "A3.E3"
+    ]
+  }
+]

@@ -1,0 +1,77 @@
+<<FINAL_ANSWER>>
+I went on with the instance on port 3101 and the dashboards `cpu` and `mem` as the first two questions left them, and gave `mem` one more version first so that it had a history to lose (`3 "" ; 2 "" ; 1 "Initial save"`). Each change was made in `/tmp/ga/provisioning/dashboards/team.yaml` and followed by a restart. My output does not print ids (they depend on what happened before); it says whether an id is the same as before. Raw output at the end, cited as E1, E2, ...
+
+**The provider given another name** (E2: `name: team` became `name: platform`, nothing else). After the restart the dashboards are there, with the same uids, titles, content and folder, but `the same ids as before: cpu no, mem no`, and both are at `"version":1`; the history of `mem` is only `1 "Initial save"`. Grafana treats the dashboards of a provider name that is no longer in the configuration as orphans and deletes them at the start, and the provider under its new name makes them again from the files. Links by uid still work; the ids and the version histories are gone.
+
+**The folder changed** (E3: `folder: Team` became `folder: "Platform & SRE – shared dashboards (do not edit)"`). After the restart the new folder exists and is empty, and the dashboards that were already provisioned are still in the old folder: `search: folder Platform & SRE – shared dashboards (do not edit) | folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team`. The new folder's address does not have its name in it: the search gives `/dashboards/f/<uid>/1288eea`, because Grafana writes a name longer than 50 characters into an address as the first seven hex digits of its SHA-1 hash (shorter names are written out, `team`). Nothing moves them, because their files have not changed and the provider leaves an unchanged file alone. A dashboard moves when its file next changes: after I edited `cpu-main.json`, `cpu` is in the new folder (version 2, the same id) and `mem` is still in `Team`. So after such a change the dashboards of one provider are spread over two folders for as long as some files stay untouched. Ids and histories are kept.
+
+**`disableDeletion: true`** (E4). With it the dashboard of a removed file is not deleted: `disk` stays, but it is no longer provisioned (`"provisioned":false`, no file), an ordinary dashboard that nobody maintains, and it can then be deleted through the API (`200 {"message":"Dashboard Disk deleted",...}`).
+
+**The path changed** (E5). While the new path does not exist yet, nothing happens to the dashboards: they stay as they were (their file is now shown relative to the new path, `../dashboards/cpu-main.json`). As soon as the directory exists and is empty, the dashboards are deleted at the next scan: `cpu: 404 {"message":"Dashboard not found"}`, and the search shows only the two folders. Once the files are in the new directory the dashboards are made anew, with new ids (`the same ids as before the path change: cpu no, mem no`), at version 1, both in the provider's folder. So moving the files to a new path costs ids and histories.
+
+**The path a symbolic link that a deploy switches** (E6). I pointed the provider at `/tmp/ga/current`, a link to `rel1`, with the same files, and edited `cpu-main.json` there (and put the same edited file into `rel2`), so that `cpu` had version 2. Then the link was switched to `rel2`, without a restart. At the next scans both dashboards were made anew: `the same ids as before the switch: cpu no, mem no`, `cpu` back at `"version":1` and its history only `1 "Initial save"`, although not one file changed. Grafana follows the link to the real directory and keeps the dashboards by that real path, so a switch is, for it, every file removed from one place and new files at another. A deploy that switches a release link loses the ids and the history of every dashboard of the provider at every deploy.
+
+**The provider taken out of the configuration** (E7, the only provider of the instance). At the next start its dashboards are deleted (`cpu: 404`); the folders stay.
+
+So: `folder` can be changed without loss (but the move happens file by file); `name`, `path` and removing the provider all delete the dashboards, and where the files are still found they come back as new dashboards under the old uids.
+
+I put the provider back (E7): name `team`, folder `Team`, the files in `/tmp/ga/dashboards`; `cpu` and `mem` are in `Team` again (as new dashboards, version 1), and the folder `Platform & SRE – shared dashboards (do not edit)` is left over, empty.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. where this starts (provider team, folder Team)
+  files: cpu-main.json mem.json 
+  search: folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+    mem: {"version":2,"title":"Memory","panel":"edited while the duplicate is there","folder":"Team","provisioned":true,"file":"mem.json"}
+  mem.json edited once more: {"version":3,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"mem.json"}
+    versions of mem: 3 "" ; 2 "" ; 1 "Initial save"
+== E2. the provider renamed (name: team -> platform), nothing else
+  after the restart:
+    cpu: {"version":1,"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"mem.json"}
+    search: folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+    the same ids as before: cpu no, mem no
+    versions of mem: 1 "Initial save"
+== E3. the provider's folder changed (folder: Team -> Platform & SRE – shared dashboards (do not edit))
+  after the restart:
+    cpu: {"version":1,"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"mem.json"}
+    search: folder Platform & SRE – shared dashboards (do not edit) | folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+    the folders' addresses: "Platform & SRE – shared dashboards (do not edit)" => /dashboards/f/<uid>/1288eea | "Team" => /dashboards/f/<uid>/team
+  cpu-main.json edited; after a scan:
+    cpu: {"version":2,"title":"CPU","panel":"edited after the folder change","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"mem.json"}
+    search: folder Platform & SRE – shared dashboards (do not edit) | folder Team | dashboard cpu "CPU" in Platform & SRE – shared dashboards (do not edit) | dashboard mem "Memory" in Team
+    the same ids as before the folder change: cpu yes, mem yes
+== E4. disableDeletion: true, then a file removed
+  disk.json added: {"version":1,"title":"Disk","panel":"panel","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"disk.json"}
+  disk.json removed; after a scan: {"version":1,"title":"Disk","panel":"panel","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":false,"file":""}
+  delete through the API now: 200  {"message":"Dashboard Disk deleted","title":"Disk","uid":"disk"}
+== E5. the path changed to a directory that does not exist yet
+  after the restart:
+    cpu: {"version":2,"title":"CPU","panel":"edited after the folder change","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"../dashboards/cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"../dashboards/mem.json"}
+  the directory created, empty; after a scan: cpu: 404  {"message":"Dashboard not found"} ; search: folder Platform & SRE – shared dashboards (do not edit) | folder Team
+  the files copied into it; after a scan:
+    cpu: {"version":1,"title":"CPU","panel":"edited after the folder change","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"mem.json"}
+    the same ids as before the path change: cpu no, mem no
+== E6. the path a symbolic link that a deploy switches to another directory with the same files
+  path /tmp/ga/current, a link to rel1 (the same files as before); after the restart:
+    cpu: {"version":1,"title":"CPU","panel":"edited after the folder change","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"mem.json"}
+  cpu-main.json edited in rel1 (and the same file put into rel2); after a scan:
+    cpu: {"version":2,"title":"CPU","panel":"edited in rel1","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"mem.json"}
+    versions of cpu: 2 "" ; 1 "Initial save"
+  the link switched to rel2, which holds the same files; no restart; after the next scans:
+    cpu: {"version":1,"title":"CPU","panel":"edited in rel1","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"mem.json"}
+    the same ids as before the switch: cpu no, mem no ; versions of cpu: 1 "Initial save"
+== E7. the provider removed from the configuration
+  after the restart: cpu: 404  {"message":"Dashboard not found"} ; search: folder Platform & SRE – shared dashboards (do not edit) | folder Team
+== E8. put back for the next questions (provider team, folder Team, the files in /tmp/ga/dashboards)
+  search: folder Platform & SRE – shared dashboards (do not edit) | folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+    cpu: {"version":1,"title":"CPU","panel":"edited after the folder change","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"mem.json"}
+<<FINAL_ANSWER>>

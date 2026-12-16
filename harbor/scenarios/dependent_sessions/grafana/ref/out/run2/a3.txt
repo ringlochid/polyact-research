@@ -1,0 +1,55 @@
+== E1. where this starts (provider team, folder Team)
+  files: cpu-main.json mem.json 
+  search: folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+    mem: {"version":2,"title":"Memory","panel":"edited while the duplicate is there","folder":"Team","provisioned":true,"file":"mem.json"}
+  mem.json edited once more: {"version":3,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"mem.json"}
+    versions of mem: 3 "" ; 2 "" ; 1 "Initial save"
+== E2. the provider renamed (name: team -> platform), nothing else
+  after the restart:
+    cpu: {"version":1,"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"mem.json"}
+    search: folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+    the same ids as before: cpu no, mem no
+    versions of mem: 1 "Initial save"
+== E3. the provider's folder changed (folder: Team -> Platform & SRE – shared dashboards (do not edit))
+  after the restart:
+    cpu: {"version":1,"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"mem.json"}
+    search: folder Platform & SRE – shared dashboards (do not edit) | folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+    the folders' addresses: "Platform & SRE – shared dashboards (do not edit)" => /dashboards/f/<uid>/1288eea | "Team" => /dashboards/f/<uid>/team
+  cpu-main.json edited; after a scan:
+    cpu: {"version":2,"title":"CPU","panel":"edited after the folder change","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"mem.json"}
+    search: folder Platform & SRE – shared dashboards (do not edit) | folder Team | dashboard cpu "CPU" in Platform & SRE – shared dashboards (do not edit) | dashboard mem "Memory" in Team
+    the same ids as before the folder change: cpu yes, mem yes
+== E4. disableDeletion: true, then a file removed
+  disk.json added: {"version":1,"title":"Disk","panel":"panel","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"disk.json"}
+  disk.json removed; after a scan: {"version":1,"title":"Disk","panel":"panel","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":false,"file":""}
+  delete through the API now: 200  {"message":"Dashboard Disk deleted","title":"Disk","uid":"disk"}
+== E5. the path changed to a directory that does not exist yet
+  after the restart:
+    cpu: {"version":2,"title":"CPU","panel":"edited after the folder change","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"../dashboards/cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"../dashboards/mem.json"}
+  the directory created, empty; after a scan: cpu: 404  {"message":"Dashboard not found"} ; search: folder Platform & SRE – shared dashboards (do not edit) | folder Team
+  the files copied into it; after a scan:
+    cpu: {"version":1,"title":"CPU","panel":"edited after the folder change","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"mem.json"}
+    the same ids as before the path change: cpu no, mem no
+== E6. the path a symbolic link that a deploy switches to another directory with the same files
+  path /tmp/ga/current, a link to rel1 (the same files as before); after the restart:
+    cpu: {"version":1,"title":"CPU","panel":"edited after the folder change","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"mem.json"}
+  cpu-main.json edited in rel1 (and the same file put into rel2); after a scan:
+    cpu: {"version":2,"title":"CPU","panel":"edited in rel1","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"mem.json"}
+    versions of cpu: 2 "" ; 1 "Initial save"
+  the link switched to rel2, which holds the same files; no restart; after the next scans:
+    cpu: {"version":1,"title":"CPU","panel":"edited in rel1","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Platform & SRE – shared dashboards (do not edit)","provisioned":true,"file":"mem.json"}
+    the same ids as before the switch: cpu no, mem no ; versions of cpu: 1 "Initial save"
+== E7. the provider removed from the configuration
+  after the restart: cpu: 404  {"message":"Dashboard not found"} ; search: folder Platform & SRE – shared dashboards (do not edit) | folder Team
+== E8. put back for the next questions (provider team, folder Team, the files in /tmp/ga/dashboards)
+  search: folder Platform & SRE – shared dashboards (do not edit) | folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+    cpu: {"version":1,"title":"CPU","panel":"edited after the folder change","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":1,"title":"Memory","panel":"second edit","folder":"Team","provisioned":true,"file":"mem.json"}

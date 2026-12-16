@@ -1,0 +1,44 @@
+== E1. where this starts
+  files: cpu-main.json mem.json 
+  cpu: {"version":1,"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+  mem: {"version":1,"title":"Memory","panel":"panel","folder":"Team","provisioned":true,"file":"mem.json"}
+== E2. a second file with the uid of cpu
+  cpu-copy.json added (uid cpu, title "CPU (copy)", another panel). Some scans later:
+    dashboards with the uid cpu: 1
+    its content is that of one of the two files: yes
+  the log since the copy was added (warnings about provisioning, each once):
+    logger=provisioning.dashboard level=warn msg="dashboards provisioning provider has no database write permissions because of duplicates" provider=team orgId=1
+    logger=provisioning.dashboard level=warn msg="the same UID is used more than once" orgId=1 uid=cpu times=2 providers=[team]
+== E3. the other files of the provider, while both files are there
+  mem before: {"version":1,"title":"Memory","panel":"panel","folder":"Team","provisioned":true,"file":"mem.json"}
+  mem.json edited and disk.json added. After a scan:
+    mem: {"version":1,"title":"Memory","panel":"panel","folder":"Team","provisioned":true,"file":"mem.json"}
+    disk: 404  {"message":"Dashboard not found"}
+    log since, about these two files:
+      logger=provisioning.dashboard type=file name=team level=warn msg="Not saving new dashboard due to restricted database access" provisioner=team file=/tmp/ga/dashboards/disk.json folderId=1
+      logger=provisioning.dashboard type=file name=team level=warn msg="Not saving new dashboard due to restricted database access" provisioner=team file=/tmp/ga/dashboards/mem.json folderId=1
+== E4. the copy removed again
+  cpu-copy.json removed. Some scans later:
+    cpu: {"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+    mem: {"version":2,"title":"Memory","panel":"edited while the duplicate is there","folder":"Team","provisioned":true,"file":"mem.json"}
+    disk: {"version":1,"title":"Disk","panel":"panel","folder":"Team","provisioned":true,"file":"disk.json"}
+== E5. a copy saved with a byte order mark (the same uid as cpu)
+  cpu-bom.json: the bytes of cpu-main.json (the file of cpu) after EF BB BF. After a scan: cpu: {"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+  the log since:
+    logger=provisioning.dashboard type=file name=team level=error msg="failed to load dashboard from " file=/tmp/ga/dashboards/cpu-bom.json error="invalid character 'ï' looking for beginning of value"
+  a new file added while cpu-bom.json is there gets its dashboard: {"version":1,"title":"BOM check","panel":"panel","folder":"Team","provisioned":true,"file":"bomcheck.json"}
+  warnings about duplicates since cpu-bom.json arrived: 0
+== E6. two files with the same title, different uids
+  mem2.json added (uid mem2, title Memory, like mem.json). Some scans later: search: folder Team | dashboard cpu "CPU" in Team | dashboard disk "Disk" in Team | dashboard mem "Memory" in Team | dashboard mem2 "Memory" in Team
+  the log since:
+    logger=provisioning.dashboard level=warn msg="dashboard title is not unique in folder" orgId=1 title=Memory folderID=1 times=2 providers=[team]
+    logger=provisioning.dashboard level=warn msg="dashboards provisioning provider has no database write permissions because of duplicates" provider=team orgId=1
+  mem2.json and disk.json removed. After a scan: search: folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+  a copy with a uid and a title of its own: cpu-copy.json (uid cpu-copy, title "CPU main – copy for the eu-west-1 migration (do not use)")
+    the search: "CPU main – copy for the eu-west-1 migration (do not use)" => /d/cpu-copy/d2917d7 ; meta.url: /d/cpu-copy/d2917d7
+    removed again
+== E7. what is left for the next question
+  files: cpu-main.json mem.json 
+  search: folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+  cpu: {"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+  mem: {"version":2,"title":"Memory","panel":"edited while the duplicate is there","folder":"Team","provisioned":true,"file":"mem.json"}

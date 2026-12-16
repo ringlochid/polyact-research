@@ -1,0 +1,12 @@
+group,cell,tasks,sessions,diff,lo,hi,word
+Single tasks,"QnA, Sol",66,0,0.091,0.0,0.182,not worse
+Single tasks,"QnA, Luna",75,0,0.08,0.0,0.16,not worse
+Single tasks,"SWE-bench Pro, Luna",240,0,0.113,0.058,0.167,better
+Single tasks,"Terminal-Bench-Science, Sol",59,0,-0.051,-0.153,0.051,cannot tell
+Single tasks,All four pooled,440,0,0.082,0.045,0.12,better
+"Sessions, tasks together","QnA, Sol",66,7,0.318,0.194,0.475,better
+"Sessions, tasks together","SWE-bench Pro, Luna, N = 5",240,48,0.367,0.3,0.438,better
+"Sessions, tasks together","SWE-bench Pro, Luna, N = 10",240,24,0.533,0.454,0.617,better
+"Sessions, tasks one by one","QnA, Sol",66,7,0.0,-0.098,0.127,not worse
+"Sessions, tasks one by one","SWE-bench Pro, Luna, N = 20",240,12,0.058,0.0,0.117,not worse
+"Sessions, tasks one by one","SWE-bench Pro, Luna, N = 40",240,6,0.042,0.008,0.075,better

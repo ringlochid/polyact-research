@@ -1,0 +1,74 @@
+<<FINAL_ANSWER>>
+The same kitty, as the reload question left it: window 1 open since the start, window 4 opened after the first reload (the numbers in between are the error windows for the `url_color` line; I leave those out); the files now say foreground #aaaaaa, cursor #ff00ff, background #333333, font_size 20.0; kitty was started with foreground #aaaaaa, cursor #00ff00 and `-o background=#222222` (E1). Raw output at the end, cited as E1, E2, ...
+
+**A window whose colour was set by hand** (`kitten @ set-colors --match id:1 foreground=#123456`, E2):
+
+- A reload with the files unchanged leaves it at #123456 (E3).
+- A reload after the files got a new value (foreground #eeeeee) leaves it at #123456 as well (E4). The window no longer follows the files for that colour.
+- The other windows do follow: window 4 goes to #eeeeee at that reload, and a window opened afterwards (window 10) has #eeeeee (E4).
+
+**The font size set by hand** (`kitten @ set-font-size 9`: windows go from 40 to 91 columns, E2): the next reload undoes it. After a plain `load-config` with the files unchanged the windows are back at 40 columns, the font_size of the files (E3). So the two hand changes behave in opposite ways: the colour stays for good, the font size is gone at the next reload.
+
+**After one `load-config --ignore-overrides`** (E5): the background becomes #333333, the value of the files; that much is what the option says. But the `-o background=#222222` of the command line is not applied by later plain reloads either: after a plain `kitten @ load-config`, and after SIGUSR1, the background is still #333333. One use of `--ignore-overrides` drops the command line's `-o` for the rest of this kitty's life; before it, every plain reload kept #222222 (the reload question).
+
+**`set-colors --reset`** takes a window back to the colours kitty had when it was started, not to what the files say now and not to the last reload (E6). Window 1 after the reset: background #222222, cursor #00ff00, foreground #aaaaaa, while the files now have cursor #ff00ff and foreground #eeeeee and the other windows show those. It is the same for a window that did not exist at the start: window 4, opened after the first reload, also goes to #222222 / #00ff00 / #aaaaaa. A reload after the reset does not move these windows to the files' values either (E7): the reset counts as a hand change.
+
+For the operators: the reliable way to make a hand-coloured window follow the files again is to close it and open a new one; `--reset` gives the start values, which are the files' values only if nothing was reloaded since.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+(window 1 has been open since the start; window 4 was opened after the first reload of the question before)
+== E1: the kitty as the earlier questions left it
+    window 1: background #222222;cursor #ff00ff;foreground #aaaaaa;
+    window 4: background #222222;cursor #ff00ff;foreground #aaaaaa;
+    window 1: 40 columns; window 4: 40 columns
+    files: foreground #aaaaaa;cursor #ff00ff;background #333333;font_size 20.0;
+== E2: by hand: set-colors foreground=#123456 on window 1, set-font-size 9
+    window 1: background #222222;cursor #ff00ff;foreground #123456;
+    window 4: background #222222;cursor #ff00ff;foreground #aaaaaa;
+    window 1: 91 columns; window 4: 91 columns
+== E3: a reload with the files unchanged (kitten @ load-config)
+    window 1: background #222222;cursor #ff00ff;foreground #123456;
+    window 4: background #222222;cursor #ff00ff;foreground #aaaaaa;
+    window 1: 40 columns; window 4: 40 columns
+== E4: the files get a new foreground (#eeeeee in kitty.conf), then a reload; a window opened afterwards
+    (window 10 was opened after this reload)
+    window 1: background #222222;cursor #ff00ff;foreground #123456;
+    window 4: background #222222;cursor #ff00ff;foreground #eeeeee;
+    window 10: background #222222;cursor #ff00ff;foreground #eeeeee;
+    window 1: 40 columns; window 4: 40 columns; window 10: 40 columns
+== E5: kitten @ load-config --ignore-overrides, then plain reloads
+    background in the files: background #333333; on the command line: -o background=#222222
+  after load-config --ignore-overrides:
+    window 1: background #333333;cursor #ff00ff;foreground #123456;
+    window 4: background #333333;cursor #ff00ff;foreground #eeeeee;
+    window 10: background #333333;cursor #ff00ff;foreground #eeeeee;
+    window 1: 40 columns; window 4: 40 columns; window 10: 40 columns
+  after a plain load-config:
+    window 1: background #333333;cursor #ff00ff;foreground #123456;
+    window 4: background #333333;cursor #ff00ff;foreground #eeeeee;
+    window 10: background #333333;cursor #ff00ff;foreground #eeeeee;
+    window 1: 40 columns; window 4: 40 columns; window 10: 40 columns
+  after SIGUSR1:
+    window 1: background #333333;cursor #ff00ff;foreground #123456;
+    window 4: background #333333;cursor #ff00ff;foreground #eeeeee;
+    window 10: background #333333;cursor #ff00ff;foreground #eeeeee;
+    window 1: 40 columns; window 4: 40 columns; window 10: 40 columns
+== E6: set-colors --reset on window 1 (open since the start), then on window 4 (opened after the first reload)
+    kitty was started with: foreground #aaaaaa, cursor #00ff00, background #222222 (-o); the files say now: foreground #eeeeee;cursor #ff00ff;background #333333;
+  after the reset of window 1:
+    window 1: background #222222;cursor #00ff00;foreground #aaaaaa;
+    window 4: background #333333;cursor #ff00ff;foreground #eeeeee;
+    window 10: background #333333;cursor #ff00ff;foreground #eeeeee;
+    window 1: 40 columns; window 4: 40 columns; window 10: 40 columns
+  after the reset of window 4:
+    window 1: background #222222;cursor #00ff00;foreground #aaaaaa;
+    window 4: background #222222;cursor #00ff00;foreground #aaaaaa;
+    window 10: background #333333;cursor #ff00ff;foreground #eeeeee;
+    window 1: 40 columns; window 4: 40 columns; window 10: 40 columns
+== E7: a reload after the resets
+    window 1: background #222222;cursor #00ff00;foreground #aaaaaa;
+    window 4: background #222222;cursor #00ff00;foreground #aaaaaa;
+    window 10: background #333333;cursor #ff00ff;foreground #eeeeee;
+    window 1: 40 columns; window 4: 40 columns; window 10: 40 columns
+<<FINAL_ANSWER>>

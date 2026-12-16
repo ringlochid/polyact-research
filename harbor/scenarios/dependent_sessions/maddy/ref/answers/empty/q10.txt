@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+From the earlier questions I have nothing for this list. In my tests everything behaved as configured and as the documentation describes. I found no state that does not clear by itself and nothing in the configurations that keeps mail from arriving where it should, so I see no problem to put on the on-call sheet.
+<<FINAL_ANSWER>>

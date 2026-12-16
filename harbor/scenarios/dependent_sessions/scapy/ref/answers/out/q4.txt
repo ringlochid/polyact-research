@@ -1,0 +1,47 @@
+<<FINAL_ANSWER>>
+A capture of my own in /tmp/night: ten packets numbered 0 to 9 by their source port, one per second of packet time, even numbers UDP and odd numbers TCP. Raw output at the end, cited as E1, E2, ...
+
+**`count` with `lfilter`** (E1): `count` counts the packets that pass `lfilter`, not the packets read. `lfilter=UDP, count=3` returns packets 0, 2, 4: three UDP packets, found among the first five of the file.
+
+**`stop_filter`** (E2): the packet on which it answers true is itself part of the result, and reading stops after it: with a stop on packet 4, packets 0 to 4 come back. Together with `lfilter` it is applied only to the packets that pass `lfilter`:
+
+- `lfilter=UDP`, stop on packet 4 (a UDP packet): 0, 2, 4. Stops as expected.
+- `lfilter=TCP`, stop on packet 4: 1, 3, 5, 7, 9. Packet 4 is rejected by `lfilter` before `stop_filter` ever sees it, so the read never stops and runs to the end of the file. A report that stops "at the marker packet" and filters for something the marker is not will read everything.
+
+**`timeout`** (E3): time on the clock, not packet time. `timeout=2` on this capture, which spans nine seconds of packet time, returns all ten packets, because reading the file takes a few milliseconds. It never means "two seconds of traffic" offline; for that the report has to compare `pkt.time` itself.
+
+**`prn` with `store=False`** (E4): the call returns an empty list, and `prn` is still called for every packet (all ten). What `prn` returns is printed by sniff when it is not None.
+
+**The sample for the slow pass** (E4b). `lfilter=lambda p: random.random() < 0.3` draws one number per packet that is read, in order, so after `random.seed(2025)` the sample is always the same: the packets numbered 3, 4, 7 and 9 (the 4th, 5th, 8th and 10th). With `count=2` the reading stops once two have passed: 3 and 4. A sample that is meant to differ from night to night does not, and one that counts on `count` gets the first ones that pass.
+
+**Several files in one call** (E5): the packets do not come one file after the other. They come interleaved, one from each file in turn: `offline=[early, late]` gives 0, 5, 1, 6, 2, 7, 3, 8, 4, 9 and `[late, early]` gives 5, 0, 6, 1, ... When one file is used up the rest of the other follows (`[three, late]`: 0, 5, 1, 6, 2, 7, 8, 9). So the order of the list decides only who goes first in each round; the result is neither yesterday-then-today nor in time order. Sorting the result by `pkt.time` puts it right, and `pkt.sniffed_on` says which file a packet came from (E5).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+the capture: ten packets, numbered 0 to 9 by their source port, one per second of packet time; even numbers are UDP, odd numbers TCP
+== E1: count, lfilter, and both
+  count=3                        -> [0, 1, 2]
+  lfilter=UDP                    -> [0, 2, 4, 6, 8]
+  lfilter=UDP, count=3           -> [0, 2, 4]
+== E2: stop_filter, alone and with lfilter
+  stop_filter: packet 4          -> [0, 1, 2, 3, 4]
+  stop_filter: packet 4, lfilter=UDP -> [0, 2, 4]
+  stop_filter: packet 4, lfilter=TCP -> [1, 3, 5, 7, 9]
+== E3: timeout
+  timeout=2 on a capture that spans 9 seconds of packet time -> 10 packets
+  (the call took well under a second: True)
+== E4: prn and store
+  store=False: the call returned 0 packets; prn was called for [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+line for packet 2
+  (the line above was printed by sniff itself: what prn returns is printed when it is not None)
+== E4b: a sample for the slow pass: lfilter=lambda p: random.random() < 0.3 after random.seed(2025)
+  without count  -> [3, 4, 7, 9]
+  with count=2   -> [3, 4]
+== E5: several files in one call
+  early.pcap holds packets 0-4, late.pcap packets 5-9
+  offline=[early, late] -> [0, 5, 1, 6, 2, 7, 3, 8, 4, 9]
+  offline=[late, early] -> [5, 0, 6, 1, 7, 2, 8, 3, 9, 4]
+  offline=[three (packets 0-2), late (5-9)] -> [0, 5, 1, 6, 2, 7, 8, 9]
+  sorted by time afterwards -> [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  where each packet came from (sniffed_on): ['/tmp/night/early.pcap', '/tmp/night/late.pcap']
+<<FINAL_ANSWER>>

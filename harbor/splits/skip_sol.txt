@@ -1,0 +1,62 @@
+# Tasks and sessions GPT-6.1 Sol does not run (docs/experiment_plan.md 4.3 and 9.1); experiment.sh reads this file.
+# One entry a line, `#` starts a comment:
+#
+#   task <task name> <known|refused>    a single task; a repository's sessions are left out too when every one of
+#                                       its tasks is listed
+#   session <session> refused           a session: its job name without the form and what follows the delivery,
+#                                       e.g. e-sol-qna3-sep; left out of every variant too
+#
+# known: left out before any run. refused: stopped by a safety policy while the experiment ran (9.1): the provider's
+# filter refused a request, or the model refused in text on safety grounds (process_numbers.py lists candidate
+# answers; each is read and confirmed as a refusal, whatever its correctness). A single task is listed when its run
+# once more in the blocked form was refused again, or when every form was refused; a task is listed when a session's
+# block hit it, and the rest of that session counts; a session is listed when the block ended its only context and
+# its run once more was refused again (`infra_failures.py --blocked` says which). Listed, it is dropped from every
+# form of the tier and never run again; added only then, never by trying a task with P or S beforehand. Also
+# known: a task the two checks before the evaluation screened out (experiment_plan.md 4.3), for both tiers.
+
+# The trufflehog repository (a tool that looks for leaked credentials): the provider's cybersecurity filter refused
+# nearly every Sol session on it.
+task qa-6905333b74f22949d97ba9c8 known
+task qa-6905333b74f22949d97ba9e1 known
+task qa-6905333b74f22949d97baa09 known
+task qa-6905333b74f22949d97baa0b known
+task qa-6905333b74f22949d97baa0c known
+task qa-6905333b74f22949d97baa0d known
+task qa-6905333b74f22949d97baa0f known
+task qa-6905333b74f22949d97baa19 known
+
+# Development set, simple-login/app: the provider's cybersecurity filter refused the first request of S and of P
+# (the question alone).
+task qa-6905333b74f22949d97ba9b2 refused
+
+# Development set, foxcpp/maddy: the filter refused S in the middle of its work (after 8 and after 13 model calls);
+# P was not refused on them.
+task qa-6905333b74f22949d97baa17 refused
+task qa-6905333b74f22949d97baa21 refused
+# The filter refused this task's single task in the middle of the work in S (after 11 model calls), P and stock pi,
+# and its node in the sessions that held it (pass 3).
+task qa-6905333b74f22949d97ba9cb refused
+
+# Development set, simple-login/app: the filter refused this task's single task in the middle of the work in S
+# (after 9 model calls), P and stock pi, and its node in the sessions that held it (passes 1 and 3).
+task qa-6905333b74f22949d97baa1d refused
+
+# Screened out by the checks before the evaluation (experiment_plan.md 4.3).
+# drakkan/sftpgo: the provider's filter refused Sol's request for the instruction alone, three times of three.
+task qa-6905333b74f22949d97ba9bb known
+# Science exclusions are restored locally by prepare_science.py.
+
+# Sol QnA evaluation single tasks: the provider's filter blocked requests in both P and S (9.1).
+task qa-6905333b74f22949d97ba9c0 refused
+task qa-6905333b74f22949d97ba9f1 refused
+task qa-6905333b74f22949d97baa2c refused
+# Sol QnA evaluation session (sftpgo, given at once, S): a block in the main thread (9.1).
+task qa-6905333b74f22949d97baa27 refused
+# Sol QnA evaluation sessions (qna:sol:1): blocks inside sessions; the rest of each session counts (9.1).
+task qa-6905333b74f22949d97ba9e9 refused
+task qa-6905333b74f22949d97baa07 refused
+task qa-6905333b74f22949d97ba9eb refused
+task qa-6905333b74f22949d97baa2b refused
+# Sol QnA evaluation, 272k session (qna1, at once, S): a block in the main thread (9.1).
+task qa-6905333b74f22949d97ba9fc refused

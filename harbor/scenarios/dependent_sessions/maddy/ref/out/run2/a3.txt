@@ -1,0 +1,93 @@
+
+===== A3.E0 the mail stored so far =====
+-- alice, INBOX:
+messages: 8
+uid 11  FLAGS (\Recent)  size 83  Delivered-To: None  To: None  Subject: added-after-the-restart-1
+files in the messages folder: 9
+a file stored before any change starts with:  44 65 6c 69  (text: Delivered-To: bob@staff.test)
+
+===== A3.E1 compression zstd is turned on =====
+maddy is gone (SIGTERM)
+the sql block is now:
+sql local_mailboxes local_authdb {
+    driver sqlite3
+    dsn all.db
+    compression zstd
+}
+maddy is running
+-- an old message (uid 11) opened by a client: added with maddyctl
+(text of 'stored-compressed') -> 250 2.0.0 OK: queued
+-- the new message (uid 19) opened by a client: body of stored-compressed
+the newest file starts with:  28 b5 2f fd
+the oldest file starts with:  44 65 6c 69  (text: Delivered-To: bob@staff.test)
+
+===== A3.E2 compression is turned off again =====
+maddy is gone (SIGTERM)
+the sql block is now:
+sql local_mailboxes local_authdb {
+    driver sqlite3
+    dsn all.db
+}
+maddy is running
+-- the message stored compressed (uid 19) opened by a client: body of stored-compressed
+(text of 'stored-plain-again') -> 250 2.0.0 OK: queued
+the newest file starts with:  44 65 6c 69  (text: Delivered-To: alice@staff.te)
+
+===== A3.E3 fsstore points to another folder; nothing is copied =====
+maddy is gone (SIGTERM)
+the sql block is now:
+sql local_mailboxes local_authdb {
+    driver sqlite3
+    dsn all.db
+    fsstore /tmp/lab/mbox/bigdisk
+}
+maddy is running
+-- the mailbox listed by a client:
+-- alice, INBOX:
+messages: 10
+uid 11  FLAGS (\Recent)  size 83  Delivered-To: None  To: None  Subject: added-after-the-restart-1
+-- an old message (uid 11) opened by a client: FETCH failed: NO [b'openBody: open /tmp/lab/mbox/bigdisk/a04abf20abd2867e44ac9258ff12e9aa: no such file or directory']
+(text of 'stored-in-the-new-folder') -> 250 2.0.0 OK: queued
+-- the new message (uid 21) opened by a client: body of stored-in-the-new-folder
+files in the old folder: 11; files in the new folder: 1
+
+===== A3.E4 the administration steps of the previous question with the folder moved =====
+-- maddyctl removes message 1 of alice's INBOX (stored before the change):
+sql: DelMessages [false 1]: remove /tmp/lab/mbox/bigdisk/a04abf20abd2867e44ac9258ff12e9aa: no such file or directory 	{"mbox":"INBOX","mboxId":1,"username":"alice@staff.test","uid":1}	
+DelMessages: remove /tmp/lab/mbox/bigdisk/a04abf20abd2867e44ac9258ff12e9aa: no such file or directory
+exit status of maddyctl: 0
+-- what the connected client got:
+> SELECT "INBOX"
+  * 11 EXISTS
+  c2 OK [READ-WRITE] SELECT completed
+> FETCH 1:* (UID FLAGS)
+  c7 OK FETCH completed
+> FETCH 1 (BODY.PEEK[HEADER.FIELDS (SUBJECT)])
+  * 1 FETCH (BODY[HEADER.FIELDS (SUBJECT)] {38}
+  Subject: added-after-the-restart-1
+  
+  )
+  c8 OK FETCH completed
+-- alice, INBOX:
+messages: 11
+files in the old folder: 11; files in the new folder: 1
+-- maddyctl removes the account bob (its mail was stored before the change):
+DeleteUser: remove /tmp/lab/mbox/bigdisk/fc31f8bbaf866a3f4a2010169a6de3b7: no such file or directory
+accounts: alice@staff.test bob@staff.test 
+files in the old folder: 11; files in the new folder: 1
+
+===== A3.E5 the change is taken back =====
+maddy is gone (SIGTERM)
+the sql block is now:
+sql local_mailboxes local_authdb {
+    driver sqlite3
+    dsn all.db
+}
+maddy is running
+-- an old message (uid 11) opened by a client: added with maddyctl
+-- the message stored while the folder was moved (uid 21) opened by a client: FETCH failed: NO [b'openBody: open messages/76874f233865e3a7d8444b7e0409f4f4: no such file or directory']
+-- the files of the other folder are copied into the folder in use:
+-- the same message opened by a client: body of stored-in-the-new-folder
+
+===== A3 done =====
+2026-11-28T01:08:10Z

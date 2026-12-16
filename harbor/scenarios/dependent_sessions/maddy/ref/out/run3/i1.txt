@@ -1,0 +1,64 @@
+
+===== I1.E0 the configuration and the first aliases file =====
+smtp tcp://127.0.0.1:2535 {
+    modify {
+        alias_file /tmp/lab/i1/aliases
+    }
+    default_source {
+        default_destination {
+            deliver_to smtp_downstream tcp://127.0.0.1:2536 {
+                attempt_starttls no
+            }
+        }
+    }
+}
+info@a.test: alice@a.test
+2026-11-25T09:54:52Z maddy started
+
+===== I1.E1 an alias from the file is in effect =====
+2026-11-25T09:54:52Z mail for info@a.test was handed on for: alice@a.test
+
+===== I1.E2 a line is added to the file in place =====
+2026-11-25T09:54:52Z line added; the file's modification time is 09:54:52
+2026-11-25T09:54:52Z mail for sales@a.test was handed on for: sales@a.test
+2026-11-25T09:55:09Z mail for sales@a.test was handed on for: bob@a.test
+alias_file: alias files changed, reloading	
+
+===== I1.E3 a new version is copied over the file with 'cp -p'; the copy in the repository was last modified 40 s ago, before maddy's last reload =====
+2026-11-25T09:55:09Z copied; the file's modification time is 09:54:29; its last line: jobs@a.test: carol@a.test
+2026-11-25T09:55:25Z mail for jobs@a.test was handed on for: jobs@a.test
+2026-11-25T09:55:41Z mail for jobs@a.test was handed on for: jobs@a.test
+reloads logged so far: 1
+2026-11-25T09:55:41Z touch: the file's modification time is now 09:55:41
+2026-11-25T09:55:58Z mail for jobs@a.test was handed on for: carol@a.test
+reloads logged so far: 2
+
+===== I1.E4 a version with a line maddy cannot read (two addresses after the colon) and one more good line =====
+2026-11-25T09:55:58Z written; the file:
+info@a.test: alice@a.test
+sales@a.test: bob@a.test
+jobs@a.test: carol@a.test
+team@a.test: alice@a.test, bob@a.test
+news@a.test: dave@a.test
+2026-11-25T09:56:14Z mail for news@a.test was handed on for: news@a.test
+2026-11-25T09:56:14Z mail for info@a.test was handed on for: alice@a.test
+alias_file: alias files changed, reloading	
+alias_file: /tmp/lab/i1/aliases:4: multiple addresses are not supported yet	
+log lines about the unreadable line so far: 2
+-- maddy is restarted with that file:
+maddy did not start; the end of its log:
+[debug] /tmp/lab/i1/maddy.conf:9: new module alias_file [/tmp/lab/i1/aliases]	
+/tmp/lab/i1/aliases:4: multiple addresses are not supported yet	
+ConnectionRefusedError: [Errno 111] Connection refused
+
+===== I1.E5 where the code decides (internal/modify/alias_file.go) =====
+68:	m.aliasesStamp = time.Now()
+84:var reloadInterval = 15 * time.Second
+122:			if !latestStamp.After(m.aliasesStamp) && !filesRemoved {
+128:				m.aliasesStamp = time.Now()
+142:						goto dontreplace
+150:			m.aliasesStamp = time.Now()
+221:			return parseErr("multiple addresses are not supported yet")
+
+===== I1 done =====
+2026-11-25T09:56:32Z

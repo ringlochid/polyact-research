@@ -1,0 +1,74 @@
+
+===== B2.E0 the rules inside the block for staff.test =====
+maddy is gone (SIGTERM)
+smtp tcp://127.0.0.1:2545 {
+    default_source {
+        destination staff.test {
+            modify {
+                replace_rcpt /(.+)\+(.+)@(.+)/ $1@$3
+                replace_rcpt /(.+)@old-staff.test/ $1@staff.test
+                replace_rcpt jobs@staff.test hr@staff.test
+                replace_rcpt postmaster postmaster@staff.test
+            }
+            deliver_to &local_mailboxes
+        }
+        default_destination {
+            reject 550 5.1.1 "User not local"
+        }
+    }
+}
+maddy is running
+accounts: alice@staff.test bob@staff.test 
+
+===== B2.E1 a plus address, into the mailbox that the earlier tests filled =====
+alice's INBOX before: 11 messages; its last one:
+uid 21  FLAGS (\Recent)  size 382  Delivered-To: alice@staff.test  To: <alice@staff.test>  Subject: stored-in-the-new-folder
+-- message 'plus-tag' for alice+news@staff.test:
+RCPT TO:<alice+news@staff.test> -> 250 2.0.0 I'll make sure <alice+news@staff.test> gets this
+DATA -> 354 2.0.0 Go ahead. End your data with <CR><LF>.<CR><LF>
+(text of 'plus-tag') -> 250 2.0.0 OK: queued
+(text of 'plus-tag-other-spelling') -> 250 2.0.0 OK: queued
+alice's INBOX after: 13 messages; its last two:
+uid 22  FLAGS (\Recent)  size 355  Delivered-To: alice@staff.test  To: <alice+news@staff.test>  Subject: plus-tag
+uid 23  FLAGS (\Recent)  size 385  Delivered-To: alice@staff.test  To: <Alice+News@Staff.Test>  Subject: plus-tag-other-spelling
+-- message 'two-tags' for alice+a+b@staff.test:
+RCPT TO:<alice+a+b@staff.test> -> 550 5.1.1 User does not exist (msg ID = ae6fd54c)
+smtp: RCPT error	{"effective_rcpt":"alice+a@staff.test","rcpt":"alice+a+b@staff.test","reason":"imap: user doesn't exists","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"User does not exist","target":"sql"}
+
+===== B2.E2 two recipients that the rules turn into one account =====
+alice's INBOX before: 13 messages; files in the messages folder: 14
+-- message 'both-forms' for alice@staff.test,alice+x@staff.test:
+RCPT TO:<alice@staff.test> -> 250 2.0.0 I'll make sure <alice@staff.test> gets this
+RCPT TO:<alice+x@staff.test> -> 250 2.0.0 I'll make sure <alice+x@staff.test> gets this
+DATA -> 354 2.0.0 Go ahead. End your data with <CR><LF>.<CR><LF>
+(text of 'both-forms') -> 250 2.0.0 OK: queued
+alice's INBOX after: 14 messages; files in the messages folder: 15
+uid 24  FLAGS (\Recent)  size 376  Delivered-To: alice@staff.test  To: <alice@staff.test>, <alice+x@staff.test>  Subject: both-forms
+
+===== B2.E3 the rules for the old domain and for postmaster =====
+account anna@staff.test created
+account postmaster@staff.test created
+-- message 'old-domain' for anna@old-staff.test:
+RCPT TO:<anna@old-staff.test> -> 550 5.1.1 User not local (msg ID = 88e4f478)
+-- message 'bare-postmaster' for postmaster:
+RCPT TO:<postmaster> -> 550 5.1.1 User not local (msg ID = 339e11ed)
+(text of 'postmaster-with-domain') -> 250 2.0.0 OK: queued
+smtp: RCPT error	{"effective_rcpt":"anna@old-staff.test","rcpt":"anna@old-staff.test","reason":"reject directive used","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"User not local"}
+smtp: RCPT error	{"effective_rcpt":"postmaster","rcpt":"postmaster","reason":"reject directive used","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"User not local"}
+smtp: RCPT ok	{"msg_id":"3490af2f","rcpt":"postmaster@staff.test"}
+
+===== B2.E4 an address that a rule turns into one without an account =====
+account jobs@staff.test created
+-- message 'for-jobs' for jobs@staff.test:
+RCPT TO:<jobs@staff.test> -> 550 5.1.1 User does not exist (msg ID = 6b303b1f)
+smtp: RCPT error	{"effective_rcpt":"hr@staff.test","rcpt":"jobs@staff.test","reason":"imap: user doesn't exists","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"User does not exist","target":"sql"}
+jobs's INBOX: 0 messages
+account hr@staff.test created
+(text of 'for-jobs-again') -> 250 2.0.0 OK: queued
+jobs's INBOX: 0 messages; hr's INBOX: 1 messages
+-- hr, INBOX:
+messages: 1
+uid 1  FLAGS (\Recent)  size 358  Delivered-To: hr@staff.test  To: <jobs@staff.test>  Subject: for-jobs-again
+
+===== B2 done =====
+2026-11-28T01:08:23Z

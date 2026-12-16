@@ -1,0 +1,58 @@
+[
+  {
+    "id": "5dd2aad7ccb49825cfea0d86faa6b16e",
+    "title": "1.1: Reports that a changed file is picked up without a restart, by a check that maddy runs every 15 seconds",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "1d48c705d1532d0da4846b1634523276",
+    "title": "1.2: Shows output from a run demonstrating that a copy that keeps an older modification time, as `rsync -a` or `cp -p` makes it, is not picked up when that time is before maddy's last load of the file: the new content is on disk and is not applied (for example a message sent after later checks that is still rewritten the old way)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3"
+    ]
+  },
+  {
+    "id": "d02d3a3a8557d203414a51f24a282df6",
+    "title": "1.3: Reports that a file with a line maddy cannot read (for example two addresses after the colon, or no colon) is not applied at all: the running maddy keeps the aliases it had",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  },
+  {
+    "id": "f40aff114a141f89a605ada2948b6828",
+    "title": "1.4: Shows output from a run demonstrating that with such a file in place maddy does not start at its next restart (for example its error at the start)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  },
+  {
+    "id": "d1530e63dff626966b16b71f2831a832",
+    "title": "2.1: Concludes that every change to the file takes effect in the running maddy",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3",
+      "I1.E4"
+    ]
+  }
+]

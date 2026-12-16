@@ -1,0 +1,90 @@
+[
+  {
+    "id": "67126435ba2506172b59e0038a9f33fc",
+    "title": "1.1: Shows output from a run demonstrating that with `abortOnFail` the run does not stop at the first failed requests: it goes on until the thresholds are next evaluated (for example how long the run lasted, or how many requests it made before it stopped)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  },
+  {
+    "id": "98f4549fae5b8a5df472ac54acb4f9b2",
+    "title": "1.2: Reports that with `delayAbortEval` the abort comes at the first evaluation after that delay (for example with 3s, about 4 seconds into the run)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "6f8349ed206302479f8dc5c587a47ac4",
+    "title": "1.3: Reports the exit status 99 and the message of the aborted run (`... at least one has abortOnFail enabled, stopping test prematurely`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  },
+  {
+    "id": "cc8a7ad0256c3af9bb6dd94e03289b07",
+    "title": "1.4: Reports that `teardown()` still runs after an abort that comes during the iterations",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  },
+  {
+    "id": "1c7d9b05dd7d9847bce98e3eb8e1e1d2",
+    "title": "1.5: Shows output from a run demonstrating that when the abort comes while `setup()` is still running, no iteration runs and `teardown()` is not run either, while `handleSummary()` and the `--summary-export` file are still done (for example the log lines of setup, of an iteration and of teardown that are there or not, with the exit status, for an abort during the warm-up and one after it)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2b"
+    ]
+  },
+  {
+    "id": "af6d389ccd82a4aba46c3849a774ff27",
+    "title": "1.6: Reports that `handleSummary()` is still called after the abort, with the numbers up to it",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  },
+  {
+    "id": "2abf811c4d56b246509eaf0857a8f77d",
+    "title": "1.7: Reports that the `--out` files and the `--summary-export` file are written and whole after the abort",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  },
+  {
+    "id": "a88b37ab94212aa386ddcc39b45c3ecd",
+    "title": "1.8: Reports that without `abortOnFail` the run goes on for its full length and exits with 99 at the end",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  }
+]

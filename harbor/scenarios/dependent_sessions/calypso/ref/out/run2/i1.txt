@@ -1,0 +1,29 @@
+  require('/app/packages/photon'): fails: Cannot find module '/app/packages/photon/dist/cjs/index.js'. Please verify that the package.json has a valid "main" entry
+  bundled with esbuild to /tmp/photon-i1/photon.js
+== E1. an image of a site, over http and https, with the options our templates use
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team.jpg") -> "https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg"
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team.jpg", {"secure":false}) -> "http://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg"
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team.jpg", {"width":300}) -> "https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg?w=300"
+  photon("https://lobby.example.com/wp-content/uploads/2026/12/team.jpg") -> "https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg?ssl=1"
+  photon("https://lobby.example.com/wp-content/uploads/2026/12/team.jpg", {"secure":false}) -> "http://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg?ssl=1"
+  photon("https://lobby.example.com/wp-content/uploads/2026/12/team.jpg", {"width":300}) -> "https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg?ssl=1&w=300"
+== E2. which of the three hosts: other images, with { secure: false }
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team-2.jpg", {"secure":false}) -> "http://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team-2.jpg"
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/banner.png", {"secure":false}) -> "http://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/banner.png"
+  photon("http://shop.example.org/img/a.gif", {"secure":false}) -> "http://i0.wp.com/shop.example.org/img/a.gif"
+  photon("http://shop.example.org/img/b.gif", {"secure":false}) -> "http://i0.wp.com/shop.example.org/img/b.gif"
+  photon("http://shop.example.org/img/c.gif", {"secure":false}) -> "http://i0.wp.com/shop.example.org/img/c.gif"
+== E3. a site with an internationalized domain name, and a file name with spaces and umlauts
+  photon("http://bücher-café.example/bilder/titel.jpg") -> "https://i0.wp.com/xn--bcher-caf-j4a4r.example/bilder/titel.jpg"
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/Grüße aus Köln.jpg") -> "https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/Gr%C3%BC%C3%9Fe%20aus%20K%C3%B6ln.jpg"
+== E4. a cache buster in the query string
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team.jpg?ver=2") -> null
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team.jpg?ver=2", {"width":300}) -> null
+== E5. images that are already Photon addresses
+  photon("http://i1.wp.com/lobby.example.com/a.jpg") -> "https://i1.wp.com/lobby.example.com/a.jpg"
+  photon("https://i2.wp.com/lobby.example.com/a.jpg") -> "https://i0.wp.com/lobby.example.com/a.jpg"
+  photon("https://i2.wp.com/lobby.example.com/a.jpg", {"width":300}) -> "https://i0.wp.com/lobby.example.com/a.jpg?w=300"
+== E6. an image given relative to the site
+  photon("/wp-content/uploads/relative.jpg") -> "https://i0.wp.com/wp-content/uploads/relative.jpg?ssl=1"
+  photon("wp-content/uploads/relative.jpg") -> "https://i0.wp.com/wp-content/uploads/relative.jpg?ssl=1"
+  photon("/wp-content/uploads/relative.jpg", {"secure":false}) -> "http://i0.wp.com/wp-content/uploads/relative.jpg?ssl=1"

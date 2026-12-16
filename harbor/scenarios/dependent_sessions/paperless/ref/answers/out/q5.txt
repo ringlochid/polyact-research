@@ -1,0 +1,65 @@
+<<FINAL_ANSWER>>
+The title can be relied on; the creation date cannot. Sections E1 to E4 are in the raw output at the end. I continued on the instance and the samples of the previous question.
+
+Where the creation date comes from
+
+- In this order: a timestamp at the start of the file name; else the first date that paperless finds in the text; else the modification time of the file.
+
+A file with no date in its text (E1)
+
+- Saved into the share today: creation date today.
+- Copied over with its old timestamp (I gave a file a modification time of 4 March 2019 and copied it with the timestamp kept, as the sync tool does): creation date 2019-03-04. So for such files the date is whatever the file's timestamp says, not the day the document arrived and not a date of the document.
+
+Dates in the text (E2)
+
+- 12.01.2021 is read as 12 January 2021. When there are two dates, the first one counts.
+- 01/12/2021 is read as 1 December 2021: day first, which is the default (PAPERLESS_DATE_ORDER is DMY).
+- 2021-01-12, year first, is not read as that date. "Datum: 2021-01-12" gave 1 December 2021: day and month exchanged. The same date inside a sentence ("Rechnung vom 2021-01-12, zahlbar bis 2021-01-26") gave no date at all, and the document got the file's date, today. I cannot tell from the outside which of the two happens for a given text; neither is right.
+- The bank export of the previous question (semicolons, rows starting 02.05.2022 and 03.05.2022) has the creation date 2022-05-02: the first date in its rows, not the day it was saved.
+
+Titles and file names (E3)
+
+- The title is the file name without its extension, umlauts and capitals as written: "Müller Befund", "MÜLLER Auszug", "Mueller Brief". The folder gives the tag, not the title.
+- A name that starts with a timestamp, "20200102Z - Vertrag.txt", gives the creation date 2020-01-02 and the title "Vertrag": the timestamp part is taken out of the title.
+
+A file name that is not valid UTF-8 (E4)
+
+- I saved a file whose name has the ü as the single byte 0xFC, as the old Windows programs write it. The consumer put it into the queue. The worker failed when it stored the document: "'utf-8' codec can't encode character '\udcfc' in position 1: surrogates not allowed". The error is in paperless's log, but the number of task records did not change: there is no failed task for it, because the record could not be written either. No document; the file stays in the folder.
+
+What you cannot rely on
+
+- The creation date of anything without a date in its text (it is the file's timestamp), of anything with year-first dates (wrong or missing), and of lists whose first date is not the document's date. And a file with an old-encoding name does not arrive at all, without a failed task to show it.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== A2.E1 a file without a date in its text: saved today, and copied over with its old timestamp =====
+17:36:27 Brief alt.txt copied with its timestamp kept (2019-03-04); today is TODAY
+  title='Brief alt' created=2019-03-04 tags=[] md5=67cbd2b5 chars=56 text='Ein Brief ohne Datum, vor Jahren auf dem PC gespeichert'
+  title='Brief heute' created=TODAY tags=[] md5=57ceb508 chars=40 text='Ein Brief ohne Datum, heute gespeichert'
+  ok     Brief alt.txt              Success
+  ok     Brief heute.txt            Success
+
+===== A2.E2 dates in the text, in three notations, and the bank export of the previous question =====
+  title='Datum ISO' created=2021-12-01 tags=[] md5=ea4e620a chars=18 text='Datum: 2021-01-12'
+  title='Datum ISO im Satz' created=TODAY tags=[] md5=2cfb03e9 chars=48 text='Rechnung vom 2021-01-12, zahlbar bis 2021-01-26'
+  title='Datum Punkt' created=2021-01-12 tags=[] md5=855b7e7c chars=48 text='Rechnung vom 12.01.2021, zahlbar bis 26.01.2021'
+  title='Datum Schraegstrich' created=2021-12-01 tags=[] md5=4a043e1c chars=24 text='Rechnung vom 01/12/2021'
+  title='Umsaetze' created=2022-05-02 tags=[] md5=d5fb34ff chars=72 text='Datum;Betrag;Text 02.05.2022;120,50;Gartenmauer 03.05.2022;19,99'
+
+===== A2.E3 titles and file names =====
+  title='Mueller Brief' created=TODAY tags=['ärzte'] md5=8caecda5 chars=20 text='Brief an den Kunden'
+  title='MÜLLER Auszug' created=TODAY tags=['Bank'] md5=d516bbc5 chars=26 text='Kontoauszug der Sparkasse'
+  title='Müller Befund' created=TODAY tags=['Ärzte'] md5=b589a90f chars=20 text='Befund vom Hausarzt'
+  title='Vertrag' created=2020-01-02 tags=[] md5=276f8487 chars=27 text='Vertrag ohne Datum im Text'
+  title='anhang zum Vertrag' created=TODAY tags=[] md5=311bd1d1 chars=26 text='Anhang, klein geschrieben'
+  title='Ärztebrief' created=TODAY tags=[] md5=798eef70 chars=17 text='Brief der Praxis'
+tags: ['Bank', 'Ärzte', 'ärzte']
+
+===== A2.E4 a file whose name has an umlaut in the old Windows encoding =====
+17:37:16 saved; its name as bytes:   M 374   l   l   e   r       R   e   c   h   n   u   n   g   
+[INFO] [paperless.management.consumer] Adding /tmp/lab/exports/consume/Mller Rechnung.txt to the task queue.
+[ERROR] [paperless.consumer] The following error occured while consuming Mller Rechnung.txt: 'utf-8' codec can't encode character '\udcfc' in position 1: surrogates not allowed
+task records before: task records for documents: 20 (failed: 5); waiting in the queue: 0
+task records after:  task records for documents: 20 (failed: 5); waiting in the queue: 0
+files in the folder whose name contains ller: 1; documents whose text starts with 'Rechnung, deren': 0
+<<FINAL_ANSWER>>

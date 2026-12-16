@@ -1,0 +1,182 @@
+{
+  "name": "scapy",
+  "task": "qa-6905333b74f22949d97ba9bd",
+  "repository": "/app",
+  "messages": [
+    {
+      "questions": [
+        {
+          "id": "q1",
+          "task": "A1",
+          "text": "tasks/A1.md",
+          "rubrics": "tasks/A1.rubrics.json"
+        },
+        {
+          "id": "q2",
+          "task": "A2",
+          "text": "tasks/A2.md",
+          "rubrics": "tasks/A2.rubrics.json"
+        },
+        {
+          "id": "q3",
+          "task": "A3",
+          "text": "tasks/A3.md",
+          "rubrics": "tasks/A3.rubrics.json"
+        },
+        {
+          "id": "q4",
+          "task": "B1",
+          "text": "tasks/B1.md",
+          "rubrics": "tasks/B1.rubrics.json"
+        },
+        {
+          "id": "q5",
+          "task": "B2",
+          "text": "tasks/B2.md",
+          "rubrics": "tasks/B2.rubrics.json"
+        },
+        {
+          "id": "q6",
+          "task": "C1",
+          "text": "tasks/C1.md",
+          "rubrics": "tasks/C1.rubrics.json",
+          "judged_with": [
+            "tasks/C-change.md"
+          ]
+        },
+        {
+          "id": "q7",
+          "task": "C2",
+          "text": "tasks/C2.md",
+          "rubrics": "tasks/C2.rubrics.json"
+        },
+        {
+          "id": "q8",
+          "task": "C3",
+          "text": "tasks/C3.md",
+          "rubrics": "tasks/C3.rubrics.json"
+        },
+        {
+          "id": "q9",
+          "task": "I1",
+          "text": "tasks/I1.md",
+          "rubrics": "tasks/I1.rubrics.json"
+        },
+        {
+          "id": "q10",
+          "task": "S1",
+          "text": "tasks/S1.md",
+          "rubrics": "tasks/S1.rubrics.json"
+        }
+      ],
+      "arrives": {
+        "afterSeconds": 0
+      }
+    },
+    {
+      "change": "tasks/C-change.md",
+      "of": "q6",
+      "arrives": {
+        "afterSeconds": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "disk",
+      "what": "the rig's files: a run of Ethernet frames written with the defaults, and one written with nano=True"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "context",
+      "what": "which file holds which kind of packet and which time resolution, and how the times were assigned"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the day's file with everything that was appended to it"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "context",
+      "what": "what was appended where: to tell what a cut does from what the appends did"
+    },
+    {
+      "from": "q1",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the file with nanosecond times"
+    },
+    {
+      "from": "q2",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the day's file with the appended layer-3 packet"
+    },
+    {
+      "from": "q3",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the copy of the day's file that ends inside its last packet"
+    },
+    {
+      "from": "q2",
+      "to": "q5",
+      "kind": "context",
+      "what": "which packet of the day's file is the appended one and why it reads as nonsense"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "context",
+      "what": "how the options of an offline read behave, lfilter among them, and how the packets were told apart"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "disk",
+      "what": "the corrected layer file"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "context",
+      "what": "what was wrong in the layer and what a well-formed message looks like in bytes"
+    },
+    {
+      "from": "q6",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the corrected layer file, with the service's corrected port"
+    },
+    {
+      "from": "q6",
+      "to": "q8",
+      "kind": "context",
+      "what": "how a request and a reply are built and read with the layer, and what the first binding did"
+    },
+    {
+      "from": "q2",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the cases without error or warning, as the answers wrote them down"
+    },
+    {
+      "from": "q3",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q7",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    }
+  ]
+}

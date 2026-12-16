@@ -1,0 +1,79 @@
+[
+  {
+    "id": "54609429d1585f882d6837ba1d80f141",
+    "title": "1.1: Reports that with the script a Windows-1252 report is taken with its umlauts intact",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "573226e104e5bee5daf403a832252425",
+    "title": "1.2: Reports that what paperless keeps as the original is the file as the script left it (UTF-8): the bytes the program wrote are kept nowhere",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "83c99c7afb2f4e36d838c6b437af5ce6",
+    "title": "1.3: Reports that the same Windows-1252 report saved a second time is not stopped by the duplicate check: it goes through the script and fails only when it is stored, with a database error that the checksum is not unique; no second document is created and the file stays in the folder",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "337b12396d9cce64b388eb75869ec021",
+    "title": "1.4: Shows output from a run demonstrating that one mistaken second copy of the Windows-1252 report leaves two failed tasks without anyone touching the file again (for example the two task records)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "eed3b493592083dd96bbc30be55a53ac",
+    "title": "1.5: Reports that a copy of that report which is UTF-8 already is refused by the duplicate check with its ordinary message ('It is a duplicate')",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "9811529c81597b269348957902f1bd10",
+    "title": "1.6: Reports that a non-zero exit status of the script does not stop the document: it is processed as if the script had succeeded",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E4"
+    ]
+  },
+  {
+    "id": "51f93cc32caa279483f94e9e6adb45b6",
+    "title": "2.1: Concludes that with the script in place the same report saved twice is recognised by the duplicate check as before",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  }
+]

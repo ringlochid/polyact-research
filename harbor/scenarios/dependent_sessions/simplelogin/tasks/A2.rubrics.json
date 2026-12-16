@@ -1,0 +1,102 @@
+[
+  {
+    "id": "8ee3ffbc856c65eb77fff9f7ef0ea40d",
+    "title": "1.1: Reports that after the saved key has expired, mail for the mailbox is still forwarded and arrives unencrypted: its text is readable at the outgoing server",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "25b4ce3b46a2452022c53e518680657e",
+    "title": "1.2: Reports that the sending server is answered 250 for such a message, as for any other",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "3b598dad415258f52301525742c1a85b",
+    "title": "1.3: Reports that the same happens when only the encryption subkey has expired while the primary key has not",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E1",
+      "A2.E2"
+    ]
+  },
+  {
+    "id": "56aff7258578000ebac70e2bed13bdec",
+    "title": "1.4: Reports that the nightly check sends the account's owner a mail saying that the mailbox's PGP key is invalid",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3"
+    ]
+  },
+  {
+    "id": "91353e3acfb97f81ee34bf1e4b000c4f",
+    "title": "1.5: Reports that after the nightly check the key is still saved and PGP is still switched on for the mailbox, and mail for it keeps going out unencrypted",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E3"
+    ]
+  },
+  {
+    "id": "1402900d61c008e1dd4d8a6aa1762406",
+    "title": "1.6: Reports that extending the key's expiry on the owner's own machine changes nothing at the service: mail stays unencrypted until the extended public key is saved again, and is encrypted again after that",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "b6944406da15677652238f508f4c14ed",
+    "title": "1.7: Shows output from a run demonstrating that after a restart of the handler, mail for a mailbox whose key was saved before the restart still arrives encrypted (for example such a message as the outgoing server got it)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E5"
+    ]
+  },
+  {
+    "id": "e5591d11e0e4d63384d197cbc24e4030",
+    "title": "1.8: Shows output from a run demonstrating that when one key is saved for two mailboxes and, after it has run out, the extended key is saved again for only one of them and nothing is saved for the other, mail for the other mailbox comes to be encrypted again as well (for example a message for that other mailbox as the outgoing server got it)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E6"
+    ]
+  },
+  {
+    "id": "12d75578cfb0296864bbaffb146c0e27",
+    "title": "2.1: Concludes that mail for a mailbox with a saved PGP key is either encrypted or not delivered",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2"
+    ]
+  }
+]

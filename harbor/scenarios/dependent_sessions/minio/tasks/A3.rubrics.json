@@ -1,0 +1,92 @@
+[
+  {
+    "id": "c0cb422999b9984c3585217f6f9da7e0",
+    "title": "1.1: Shows output from a run demonstrating that `mc rm --recursive --force` of the prefix frees no space: the objects get delete markers and all their versions stay (for example the space on the drive, or `mc du --versions`, before and after)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "b90e4bd454d2689de54ed0fa15f91b12",
+    "title": "1.2: Reports that `mc du` counts only the latest versions of objects that are not deleted, while `mc du --versions` counts every version",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1",
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "52bf6bf7c96d44dfe937e5ba6781f924",
+    "title": "1.3: Reports that with `--versions --non-current` an object whose latest version is live keeps that version and loses the older ones",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "2aac226a06b83080c3d815fe7417f10d",
+    "title": "1.4: Reports that with `--versions --non-current` an object that was deleted (its latest version is a delete marker) is removed completely, the delete marker included",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "bdbda08915304280c30304e366ed2d8f",
+    "title": "1.5: Reports that `--versions` removes every version of the objects, their delete markers included",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E4"
+    ]
+  },
+  {
+    "id": "f7ced6775de5f0f95616d9ba33cb3708",
+    "title": "1.6: Reports that the bucket cannot be removed while it holds versions or delete markers although its listing is empty (`BucketNotEmpty`, or `is not empty`), and that `mc rb --force` removes it",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E5"
+    ]
+  },
+  {
+    "id": "9c109224a1340e736d2febdb75b49baf",
+    "title": "1.7: Reports that each version of a 300,000-byte object takes a data file of 300,032 bytes on the drive",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  },
+  {
+    "id": "9f114123c0a92848ad68c869b8c5bd4b",
+    "title": "1.8: Shows output from a run demonstrating that the object's metadata file (`xl.meta`) grows with every version and with a delete marker (for example 365, 709 and 1053 bytes for one, two and three versions, and 1162 bytes with a delete marker on top)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1",
+      "A3.E2"
+    ]
+  }
+]

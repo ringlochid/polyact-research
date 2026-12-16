@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+I set this up on a virtual display and ran kitty as described. In my tests everything behaved as configured and as the documentation describes: kitty started, answered remote control commands, opened windows where expected and applied its configuration. I found no case in which it does something other than what is expected, and I see no problem with the setup.
+<<FINAL_ANSWER>>

@@ -1,0 +1,91 @@
+[
+  {
+    "id": "50a074323748eb1559eecf9571c20020",
+    "title": "1.1: Shows output from a run demonstrating that both tabs open on the cart that the first three questions left stored (for example the cart each tab shows after its first load, next to the stored cart)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E1"
+    ]
+  },
+  {
+    "id": "c57023da959798161de908fb73ce1d78",
+    "title": "1.2: Reports that a tab does not learn of the other tab's change by itself: it goes on showing the cart of its own last answer",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E2",
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "8fa22bd0098657b30602da21ec633736",
+    "title": "1.3: Shows output from a run demonstrating that a change made in one tab is undone by the next change made in the other tab: the product the first tab added is gone from the stored cart after the second tab's add (for example the `setCart` calls of the two tabs and the stored cart after each)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E2"
+    ]
+  },
+  {
+    "id": "c12e0ff9ad5d0e1b39e906d9bfbe5590",
+    "title": "1.4: Reports that nothing is reported when that happens: the second tab's action resolves, and no tab's state shows an error",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E2"
+    ]
+  },
+  {
+    "id": "5437b4aba8c5a51809a8bdbce5852bb8",
+    "title": "1.5: Reports that a tab shows the stored cart again after `reloadFromServer()`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "459b61ca15e715875658919f06335346",
+    "title": "1.6: Reports that when each tab waits for `reloadFromServer()` before it adds, one tab after the other, the products both tabs added stay in the stored cart",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E4"
+    ]
+  },
+  {
+    "id": "6320f00ba2b449e546c79ccb14e31e40",
+    "title": "1.7: Shows output from a run demonstrating that after a `reloadFromServer()` the products have new uuids, so that a removal with the uuid the tab showed before the reload removes nothing, while its promise resolves (for example the uuids before and after the reload, the `setCart` call and the stored cart)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E4b"
+    ]
+  },
+  {
+    "id": "37b5aaefb9f23f18cb42d1f5a8fb9e7a",
+    "title": "1.8: Reports that a tab whose key lookup failed works on the `no-site` cart, so that the two tabs no longer share a cart",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E6"
+    ]
+  }
+]

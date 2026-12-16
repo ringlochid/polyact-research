@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+I set this up in the container and ran the packages as described. In my tests everything behaved as documented: the cart manager loaded the cart and sent the user's changes to the endpoint, prices were formatted for the locale they were asked for, and the viewport helpers answered for the window's width. I found no case in which the packages do something other than what is expected, and I see no problem with the setup.
+<<FINAL_ANSWER>>

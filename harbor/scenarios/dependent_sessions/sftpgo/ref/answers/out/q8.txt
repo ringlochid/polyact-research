@@ -1,0 +1,48 @@
+<<FINAL_ANSWER>>
+I went on with the instance in `/tmp/sc` on SQLite, with the users `old` and `two`, and made a copy of the database for later with the server stopped (`backup-copy.db`, in which I set every user's `max_sessions` to 5 so that it can be told apart). Raw output at the end, cited as E1, E2, ...
+
+**The file moved away** (E2). After `mv sftpgo.db moved-away.db` there is no `sftpgo.db` any more, and the running server does not notice: `/api/v1/user` still lists `old` and `two`, `old` can log in (`accepted`), and `providerstatus` answers `Alive`. It goes on with the file it has open, which is now the one called `moved-away.db`. What it can no longer do is write: adding a user answers `500 {"error":"attempt to write a readonly database", ...}`, a `PUT` the same, and the log gets `error updating last login for user ...: attempt to write a readonly database` at each login.
+
+**Another file put at the path** (E3). I made a fresh, empty database at `sftpgo.db` (a new file). The running server does not use it: it still lists `old` and `two` and lets `old` in, and writes still fail (`attempt to write a readonly database`); the new file has 0 users, the users are in `moved-away.db`. Only after a restart does the server open the file at the path: then `/api/v1/user` is `[]` and `old` is refused. An operator who "restored" this way sees the old users until the next restart and an empty installation after it.
+
+**A copy written over the file in place** (E4, E6). With the old file back in place (restored with the server stopped), I ran `cp backup-copy.db sftpgo.db` while the server was running. This time the server sees the new content at once: the list shows `max_sessions 5` for both users, without a restart, and it can write (a user was added). But that is not always so (E6): with a copy whose change counter (bytes 24 to 27 of an SQLite file, counted up at each write) is the same as the file's, the running server goes on showing what it had (`max_sessions` not 9, and the user `six`, which the copy does not have), and its next write (adding `seven`) puts its own state back over the copy: the copy's content is gone from the file. SQLite keeps pages it has read and reads them again only when that counter has changed. `cp` writes into the same file the server has open; `mv` and "delete and create" put a different file at the path. So overwriting in place is not a way to restore: whether the server takes the copy depends on a counter in the file, and it changes the database under a process that may be in the middle of a query or a write.
+
+**Can an operator tell which file is in use?** (E2, E4, E5) Not from `providerstatus`: it answered `Alive` in every one of these situations. Not from the answers either, except that writes fail with `attempt to write a readonly database` once the file was moved. The log names only the path it was told to open, once at each start (`sqlite database handle created, connection string: "file:/tmp/sc/sftpgo.db?cache=shared"`), never the file actually behind it. The signs are indirect: that write error, and `ls -l /proc/<pid>/fd` on the host, which shows the open file (as `moved-away.db` or as deleted).
+
+**The safe way to restore a copy.** Stop the server, put the copy in place at the configured path, start the server. Or leave the file alone and use the REST API's dump and load. Not `mv` or `cp` under a running server.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. where this starts
+  /api/v1/user: [(1, 'old', 'max_sessions 2'), (2, 'two', 'max_sessions 0')] ; providerstatus: 200  {"error":"","message":"Alive","status":200}
+  database files: /tmp/sc/good.db /tmp/sc/sftpgo.db 
+  (a copy made for later, with the server stopped: backup-copy.db, in which every user has max_sessions 5)
+== E2. the file moved away under the running server
+  mv sftpgo.db moved-away.db ; files: backup-copy.db good.db moved-away.db 
+  /api/v1/user: [(1, 'old', 'max_sessions 2'), (2, 'two', 'max_sessions 0')] ; login of old: accepted ; providerstatus: 200  {"error":"","message":"Alive","status":200}
+  add a user: 500  {"error":"attempt to write a readonly database","message":"","status":500}
+  PUT on a user: 500  {"error":"attempt to write a readonly database","message":"","status":500}
+  a file sftpgo.db now: ls: cannot access '/tmp/sc/sftpgo.db': No such file or directory
+== E3. another file put at the path
+  a fresh, empty database made at sftpgo.db (a new file). /api/v1/user: [(1, 'old', 'max_sessions 2'), (2, 'two', 'max_sessions 0')] ; login of old: accepted
+  add a user: 500  {"error":"attempt to write a readonly database","message":"","status":500}
+  in the new file: 0 users ; in moved-away.db: old two 
+  after a restart: /api/v1/user: [] ; login of old: refused (old: Permission denied (password,publickey).;Connection closed)
+== E4. the old file put back by renaming, then a copy written over it in place
+  restored with the server stopped: /api/v1/user: [(1, 'old', 'max_sessions 2'), (2, 'two', 'max_sessions 0')]
+  cp backup-copy.db sftpgo.db (onto the file in place, the server running). /api/v1/user: [(1, 'old', 'max_sessions 5'), (2, 'two', 'max_sessions 5')]
+  add a user: 200  {"id":3,"status":1,"username":"five","expiration_date": ; /api/v1/user: [(3, 'five', 'max_sessions 0'), (1, 'old', 'max_sessions 5'), (2, 'two', 'max_sessions 5')]
+  providerstatus: 200  {"error":"","message":"Alive","status":200}
+== E5. what the log has of all this
+  lines of the log that name the database file or say that it cannot be written (each kind once):
+    {"level":"debug","sender":"sqlite","message":"sqlite database handle created, connection string: \"file:/tmp/sc/sftpgo.bolt?cache=shared\""}
+    {"level":"debug","sender":"sqlite","message":"sqlite database handle created, connection string: \"file:/tmp/sc/sftpgo.db?cache=shared\""}
+    {"level":"warn","sender":"sqlite","message":"error updating last login for user (name): attempt to write a readonly database"}
+== E6. a copy written over the file in place, with the same change counter as the file
+  a copy made with the server stopped, then six added through the API and every max_sessions set to 9 in the copy;
+  the change counter (bytes 24 to 27 of the file) is the same in both: yes
+  cp same-counter.db sftpgo.db (in place, the server running). in the file: old 9,two 9,five 9,
+  /api/v1/user right after: [(3, 'five', 'max_sessions 0'), (1, 'old', 'max_sessions 5'), (4, 'six', 'max_sessions 0'), (2, 'two', 'max_sessions 5')]
+  add seven: 200  {"id":5,"status":1,"username":"seven","expiration_date"
+  in the file after that write: old 5,two 5,five 0,six 0,seven 0,
+<<FINAL_ANSWER>>

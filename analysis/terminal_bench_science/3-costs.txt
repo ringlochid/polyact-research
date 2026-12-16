@@ -1,0 +1,20 @@
+##### Science: S -- P
+left:  e-sol-tbs-s-r1-q1 e-sol-tbs-s-r1-q2 e-sol-tbs-s-r1-q3 e-sol-tbs-s-r1-q4
+right: e-sol-tbs-p-r1-q1 e-sol-tbs-p-r1-q2 e-sol-tbs-p-r1-q3 e-sol-tbs-p-r1-q4
+tasks on both sides: 59 (left only 0, right only 0)
+solved   left      21.0   right      18.0   right / left 0.86
+score    left     21.00   right     18.00   right / left 0.86
+fine     left     21.00   right     18.00   right / left 0.86
+calls    left      4388   right      6879   right / left 1.57
+usd      left     60.82   right     64.15   right / left 1.05
+seconds  left     56602   right     69694   right / left 1.23
+wall     left    180916   right    207484   right / left 1.15
+largest  left     39663   right     40872   right / left 1.03
+tasks where right solved more: 4, where left solved more: 7
+95% intervals, 10000 draws of the tasks:
+  solved   right minus left, per task: -0.051  (-0.153 to +0.051)
+  score    right minus left, per task: -0.051  (-0.153 to +0.051)
+  fine     right minus left, per task: -0.051  (-0.153 to +0.051)
+  calls    right / left: 1.57  (1.36 to 1.80)
+  usd      right / left: 1.05  (0.81 to 1.36)
+  wall     right / left: 1.15  (0.93 to 1.45)

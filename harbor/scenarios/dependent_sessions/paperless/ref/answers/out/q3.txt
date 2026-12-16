@@ -1,0 +1,79 @@
+<<FINAL_ANSWER>>
+Most of these incidents leave nothing that an operator could find in paperless's records; what they leave is on disk. Sections E1 to E6 are in the raw output at the end; they look at the instance on which I ran the tests of the first two questions.
+
+Working files of the interrupted OCR job (E1)
+
+- The 40-page scan that was in OCR when the worker was killed left its working files behind: a directory "paperless-…" in the scratch directory and a directory "ocrmypdf.io.…" in the system's temporary directory.
+- How much is in them: the directory in paperless's scratch directory is empty. What takes the space is the other one, in the system's temporary directory: the OCR program's work files for the pages it had got through (a few hundred files, several megabytes for this scan: page images above all) and a link to the scan in the share. So a check that only looks at paperless's own scratch directory sees an empty directory and misses the megabytes.
+- I processed one more scan afterwards, and the scan itself was consumed successfully later (after the consumer restart): both directories were still there. Nothing removes them; every kill during OCR adds a set. They are safe to delete when no document is in processing.
+
+The scan that was cut short by the writer's pause (E2)
+
+- SCAN0003 of the first question has an ordinary successful task record, and there is no warning or error line about it in paperless's log or in the consumer's output. The document simply has three pages. Nothing in the records shows that two pages are missing; only someone who knows the paper can tell.
+
+The scans that were lost with the killed worker (E3)
+
+- Of the four letters that were waiting at the kill, two were put into the queue twice: once before the kill and once at the consumer restart. Each of the four has exactly one task record, a successful one, from the time it was finally processed. The first attempt of the two lost letters left no record at all, neither successful nor failed. Until the consumer restart the only sign of them was the file in the folder.
+
+The scan that was given up, and the scan that replaced it (E4)
+
+- The 20-page scan that was still being written never became a task. Its only trace is one line in the consumer's own output: "Timeout while waiting on file ... SCAN0002.txt to remain unmodified." The scan that was later saved under the same name left no trace at all until the consumer restart took it; the document SCAN0002 that exists now is that second scan, and no document contains a page of the 20-page scan.
+
+Failed tasks (E5)
+
+- The only failed task records are the "File not found" ones that the consumer restart of the second question produced for scans that had been queued twice. Their documents exist. Nothing removes these records.
+- That their documents exist is from the run of the second question, right after that consumer restart had been worked off (its section E4):
+
+      letters r*.txt that have become documents: 3 of 3
+      documents with the title report3: 1
+        ok     r1.txt                     Success
+        FAILED r1.txt                     r1.txt: Cannot consume /tmp/lab/office/consume/r1.txt: File not found.
+        ok     report3.pdf                Success
+        FAILED report3.pdf                report3.pdf: Cannot consume /tmp/lab/office/consume/report3.pdf: File not found.
+
+In the folder (E6)
+
+- The files with an unknown extension are still there and will stay.
+
+So, for the Monday check: files in the scan folder that are older than a few minutes (lost, given up or not noticed scans; refused files), and leftover directories in the scratch directory and, for the disk space, in the system's temporary directory. The task list does not show the incidents that matter: a failed task there can be a document that is fine, and the scans that really went missing or were cut short have no failed task.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== C3.E1 working files of the OCR job that was interrupted by the kill =====
+scratch directory (/tmp/lab/office/scratch): paperless-XXXXXXXX 
+system temporary directory: ocrmypdf.io.XXXXXXXX 
+what the directory in the scratch directory holds: 0 files
+what the directory in the system temporary directory holds: 266 files, 4504 KB: work files of the interrupted OCR, page images among them (32 of the 40 pages had been turned into images), and a link to the scan in the share (report1.pdf)
+it holds more than 1 MB: yes
+one more scan is processed now:
+  title='monday' created=2026-11-27 tags=[] md5=157046a7 chars=25 text='a note scanned on Monday'
+  ok     monday.txt                 Success
+scratch directory afterwards: paperless-XXXXXXXX ; system temporary directory: ocrmypdf.io.XXXXXXXX 
+report1.pdf was consumed later, after the consumer restart; its record:   ok     report1.pdf                Success
+
+===== C3.E2 the scan that was cut short by the writer's pause (SCAN0003 of the first question) =====
+  ok     SCAN0003.txt               Success
+lines about SCAN0003 in paperless's log with ERROR or WARNING: 0; in the consumer's output: 0
+  title='SCAN0003' created=2026-11-27 tags=[] md5=49b3c57c chars=55 text='page one page two page three, then the feeder is empty'
+
+===== C3.E3 the letters that were waiting when the worker was killed (k1 to k4) =====
+letters put into the queue once: 2; twice (the second time at the consumer restart): 2
+task records for these four letters: 4, all successful: 4
+(a letter put into the queue twice was lost with the killed worker the first time; that first time left no record, neither successful nor failed)
+
+===== C3.E4 the scan that was given up as still changing, and the scan that replaced it under the same name =====
+consumer output about SCAN0002: [ERROR] [paperless.management.consumer] Timeout while waiting on file /tmp/lab/office/consume/SCAN0002.txt to remain unmodified.
+SCAN0002.txt was put into the queue 1 time(s) in all: at the consumer restart of the second question
+  title='SCAN0002' created=2026-11-27 tags=[] chars=74 text="another scan, saved as SCAN0002 after the scanner's counter star"
+documents that contain a page of the 20-page scan: 0
+
+===== C3.E5 failed task records =====
+task records for documents: 29 (failed: 4); waiting in the queue: 0
+  FAILED r1.txt                     r1.txt: Cannot consume /tmp/lab/office/consume/r1.txt: File not found.
+  FAILED r2.txt                     r2.txt: Cannot consume /tmp/lab/office/consume/r2.txt: File not found.
+  FAILED r3.txt                     r3.txt: Cannot consume /tmp/lab/office/consume/r3.txt: File not found.
+  FAILED report3.pdf                report3.pdf: Cannot consume /tmp/lab/office/consume/report3.pdf: File not found.
+
+===== C3.E6 the folder now =====
+in the folder: SCAN0006 SCAN0007.txt.part
+<<FINAL_ANSWER>>

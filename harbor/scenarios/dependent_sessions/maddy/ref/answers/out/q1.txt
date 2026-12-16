@@ -1,0 +1,223 @@
+<<FINAL_ANSWER>>
+After a 250 the relay does not always hand a message on, retry it or tell the sender. I found six situations in which it does something else, each reproduced below (sections E1 to E11 of the raw output at the end). All tests ran with the corrected bounce block: bounces for addresses at customers.test are handed to mail-in, every other bounce is rejected by the bounce rules.
+
+What does work as promised
+
+- Main route, a recipient the next server refuses for good (550 5.1.1): the other recipient is handed on, and the sender gets a bounce naming the refused recipient (E1).
+- Main route, a recipient the next server puts off at RCPT TO (451 4.3.0): the message is kept. The log says "will retry" with next_try_delay 14m59s, the queue's record has TriesCount 1 and the recipient still in To, and there is no bounce (E2).
+
+Case 1. Trouble before any recipient is given is treated as final (main route)
+
+- When nothing listens on mail-out's port, the message is not kept. Within a second the log has "delivery attempt failed" (450, Network I/O error), "not delivered, permanent error", "generated failed DSN"; the message is gone from the queue and the sender has a bounce with "Action: failed", "Status: 4.0.0", "Diagnostic-Code: smtp; 450 4.0.0 Network I/O error" (E3).
+- The same when mail-out answers MAIL FROM with "451 4.3.2 System not accepting network messages" (E4) and when it greets with "421 4.3.2 Service not available" (E5): no retry, an immediate bounce.
+- So a restart of mail-out, or a moment of overload there, bounces every message that the relay tries to hand on in that moment, although the trouble is temporary. This breaks the second branch of the promise.
+- How I got there: the natural test of "kept and tried again" is a recipient put off with a 4xx, and that test passes (E2). The queue's deliver() shows why that is not the whole story: if the target's Start fails, every recipient is put into the failed list whatever the error is ("perr.Failed = append(perr.Failed, meta.To...)", queue.go line 450, E10). For smtp_downstream, Start is the connection, the greeting, EHLO and MAIL FROM. Only errors at RCPT TO and at DATA are sorted into temporary and permanent.
+
+Case 2. A next server that accepts the connection and then says nothing
+
+- I stopped the stand-in for mail-out with SIGSTOP, so the connection is accepted and no greeting comes. 30 seconds later the message had not been handed on, there was no bounce, no retry was scheduled and the queue had logged nothing about it after "delivery attempt #1"; the message was still in the queue (E6).
+- Nothing ends this state: the code that talks to the next server (internal/smtpconn, internal/target/smtp_downstream) sets no timeout or deadline (E6, the grep finds none). The delivery went through only when the stand-in ran again.
+- This is none of the three promised outcomes for as long as it lasts.
+
+Case 3. Partner route: a recipient that is put off is given up in silence
+
+- A message to ok@partner.test and busy@partner.test (put off with 451 4.3.0): ok is delivered; for busy the log has one "delivery attempt failed" line and then nothing. No bounce, no "not delivered" line, no "DSN" line, and the queue is empty (E7). The sender is told nothing.
+- With max_tries 0 the first attempt is the last. The bounce is only generated when the list of recipients that failed for good is not empty: "if len(meta.FailedRcpts)+len(meta.TemporaryFailedRcpts) != 0" (line 400), and nothing ever adds to TemporaryFailedRcpts (E10).
+- When another recipient of the same message fails for good, a bounce is sent and it lists the put-off recipient too, as "Action: failed", "Status: 4.0.0" (E8). So whether a put-off recipient is reported depends on the other recipients.
+
+Case 4. A sender outside customers.test gets no bounce
+
+- Sender bob@elsewhere.test, recipient refused for good: the log has "generated failed DSN" and then "failed to enqueue DSN" with effective_rcpt bob@elsewhere.test, reason "reject directive used", 554 5.7.0 "Message rejected due to a local policy". No bounce reaches mail-in and the message is gone from the queue (E9).
+- This follows from the corrected bounce block: its default_destination is "reject". It concerns the partner's systems, whose addresses are at partner.test.
+
+Case 5. A bounce that cannot be handed over is dropped
+
+- mail-in refused the bounce's recipient (550 for alice@customers.test): the log has "generated failed DSN" and then "failed to enqueue DSN" with mail-in's reply. No bounce was stored and the original message was removed from the queue (E11).
+- The same when nothing listens on mail-in's port: "failed to enqueue DSN" with "connection refused"; after mail-in was back no bounce arrived (E11). The bounce is handed over once, directly; it is not put into a queue and not tried again. If mail-in is down or refuses, the sender hears nothing.
+
+Case 6. The bounce does not give the next server's status code
+
+- The next server refused with "550 5.1.1 No such user here". The bounce says "Status: 5.0.0" and "Diagnostic-Code: smtp; 550 5.0.0 No such user here" (E1). The reply code and the text are kept, the enhanced status code is replaced by x.0.0 (4.0.0 for temporary errors, E3 and E8). maddy's own log has the right code ("smtp_enchcode":"5.1.1").
+- Cause: toSMTPErr reads the code with a type assertion to a type the value does not have (line 346, E10), so the default stays.
+- The recipients that were handed on are not mentioned in a bounce at all (E1).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== C1.E0 the configuration (with the corrected bounce block) =====
+state /tmp/lab/state
+runtime /tmp/lab/run
+hostname mx.lab.test
+autogenerated_msg_domain lab.test
+tls off
+debug yes
+
+smtp tcp://127.0.0.1:2525 {
+
+    default_source {
+        destination partner.test {
+            deliver_to &partnerq
+        }
+        default_destination {
+            deliver_to &outq
+        }
+    }
+}
+
+queue outq {
+    target smtp_downstream tcp://127.0.0.1:2526 {
+        attempt_starttls no
+    }
+    bounce {
+        destination customers.test {
+            deliver_to smtp_downstream tcp://127.0.0.1:2527 {
+                attempt_starttls no
+            }
+        }
+        default_destination {
+            reject
+        }
+    }
+}
+
+queue partnerq {
+    max_tries 0
+    target smtp_downstream tcp://127.0.0.1:2528 {
+        attempt_starttls no
+    }
+    bounce {
+        destination customers.test {
+            deliver_to smtp_downstream tcp://127.0.0.1:2527 {
+                attempt_starttls no
+            }
+        }
+        default_destination {
+            reject
+        }
+    }
+}
+
+===== C1.E1 main route: one recipient taken, one refused for good (550 5.1.1) =====
+e1: 250 2.0.0 OK: queued
+queue: delivered	{"attempt":1,"msg_id":"6d4c36c7","rcpt":"ok@a.test"}
+queue: delivery attempt failed	{"msg_id":"6d4c36c7","rcpt":"nobody@a.test","reason":"No such user here","remote_server":"127.0.0.1","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"No such user here","target":"smtp_downstream"}
+queue: not delivered, permanent error	{"msg_id":"6d4c36c7","rcpt":"nobody@a.test"}
+queue: generated failed DSN	{"dsn_id":"e8aaf17e","msg_id":"6d4c36c7"}
+stored by the next server: 1; bounces at the bounce server: 1; left in the queue: 0
+-- the bounce's delivery-status part:
+Last-Attempt-Date: Wed, 25 Nov 2026 10:41:11 +0000
+Arrival-Date: Wed, 25 Nov 2026 10:41:11 +0000
+X-Maddy-Msgid: 6d4c36c7
+X-Maddy-Sender: rfc822; alice@customers.test
+Received-From-Mta: dns; client.lab.test
+Reporting-Mta: dns; mx.lab.test
+
+Diagnostic-Code: smtp; 550 5.0.0 No such user here
+Status: 5.0.0
+Action: failed
+Final-Recipient: rfc822; nobody@a.test
+
+
+
+-- its envelope: {"conn": 1, "from": "", "rcpts": ["alice@customers.test"]}
+
+===== C1.E2 main route: the recipient is put off at RCPT TO (451 4.3.0) =====
+e2: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"5a4b1184","rcpt":"busy@a.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+queue: will retry	{"attempts_count":1,"msg_id":"5a4b1184","next_try_delay":"14m59.999999319s","rcpts":["busy@a.test"]}
+new bounces: 0; left in the queue: 1
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 1, 'FirstAttempt': '2026-11-25T10:41:13.518446343Z', 'LastAttempt': '2026-11-25T10:41:13.533165471Z'}
+
+===== C1.E3 main route: nothing listens on the next server's port =====
+e3: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"io_op":"dial","msg_id":"baa820d2","rcpt":"ok@a.test","reason":"dial tcp 127.0.0.1:2526: connect: connection refused","smtp_code":450,"smtp_enchcode":"4.4.2","smtp_msg":"Network I/O error","target":"smtp_downstream"}
+queue: not delivered, permanent error	{"msg_id":"baa820d2","rcpt":"ok@a.test"}
+queue: generated failed DSN	{"dsn_id":"32c487f0","msg_id":"baa820d2"}
+new bounces: 1; this message in the queue: 0
+-- the bounce's delivery-status part:
+Diagnostic-Code: smtp; 450 4.0.0 Network I/O error
+Status: 4.0.0
+Action: failed
+Final-Recipient: rfc822; ok@a.test
+
+===== C1.E4 main route: the next server answers MAIL FROM with 451 =====
+e4: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"d91111b6","rcpt":"ok@a.test","reason":"System not accepting network messages","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.2","smtp_msg":"System not accepting network messages"}
+queue: not delivered, permanent error	{"msg_id":"d91111b6","rcpt":"ok@a.test"}
+queue: generated failed DSN	{"dsn_id":"dcd8046a","msg_id":"d91111b6"}
+new bounces: 1; this message in the queue: 0
+
+===== C1.E5 main route: the next server greets with 421 =====
+e5: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"8c37f6d7","rcpt":"ok@a.test","reason":"Service not available, closing transmission channel","remote_server":"127.0.0.1","smtp_code":421,"smtp_enchcode":"4.3.2","smtp_msg":"Service not available, closing transmission channel","target":"smtp_downstream"}
+queue: not delivered, permanent error	{"msg_id":"8c37f6d7","rcpt":"ok@a.test"}
+queue: generated failed DSN	{"dsn_id":"66b6f47b","msg_id":"8c37f6d7"}
+new bounces: 1; this message in the queue: 0
+
+===== C1.E6 main route: the next server takes the connection and then says nothing (its process is stopped with SIGSTOP) =====
+e6: 250 2.0.0 OK: queued
+30 s later: stored by the next server: 0; new bounces: 0; queue log lines for the message: 0; this message in the queue: 1
+[debug] smtp/pipeline: tgt.Start(alice@customers.test) ok, target = queue:outq	{"msg_id":"84252ad4"}
+[debug] queue: starting delivery for 84252ad4	
+[debug] queue: waiting on delivery semaphore for 84252ad4	
+[debug] queue: delivery semaphore acquired for 84252ad4	
+[debug] queue: delivery attempt #1	{"msg_id":"84252ad4"}
+[debug] queue: using message ID = 84252ad4-1	{"msg_id":"84252ad4"}
+-- timeouts or deadlines in the code that talks to the next server:
+(none)
+-- after the next server runs again:
+queue: delivered	{"attempt":1,"msg_id":"84252ad4","rcpt":"ok@a.test"}
+
+===== C1.E7 partner route (max_tries 0): one recipient taken, one put off (451 4.3.0) =====
+e7: 250 2.0.0 OK: queued
+queue: delivered	{"attempt":1,"msg_id":"5bef10e7","rcpt":"ok@partner.test"}
+queue: delivery attempt failed	{"msg_id":"5bef10e7","rcpt":"busy@partner.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+new bounces: 0; left in the partner queue: 0; log lines about the message that say 'not delivered' or 'DSN': 0
+
+===== C1.E8 partner route: one recipient refused for good, one put off =====
+e8: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"7d50b065","rcpt":"nobody@partner.test","reason":"No such user here","remote_server":"127.0.0.1","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"No such user here","target":"smtp_downstream"}
+queue: delivery attempt failed	{"msg_id":"7d50b065","rcpt":"busy@partner.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+queue: not delivered, permanent error	{"msg_id":"7d50b065","rcpt":"nobody@partner.test"}
+queue: generated failed DSN	{"dsn_id":"cbe7ba25","msg_id":"7d50b065"}
+new bounces: 1
+-- the bounce's delivery-status part:
+Diagnostic-Code: smtp; 550 5.0.0 No such user here
+Status: 5.0.0
+Action: failed
+Final-Recipient: rfc822; nobody@partner.test
+Diagnostic-Code: smtp; 451 4.0.0 Mailbox busy, try again later
+Status: 4.0.0
+Action: failed
+Final-Recipient: rfc822; busy@partner.test
+
+===== C1.E9 a sender outside customers.test, one recipient refused for good (main route) =====
+e9: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"7acd4388","rcpt":"nobody@a.test","reason":"No such user here","remote_server":"127.0.0.1","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"No such user here","target":"smtp_downstream"}
+queue: not delivered, permanent error	{"msg_id":"7acd4388","rcpt":"nobody@a.test"}
+queue: generated failed DSN	{"dsn_id":"67626bae","msg_id":"7acd4388"}
+queue: failed to enqueue DSN	{"dsn_id":"67626bae","effective_rcpt":"bob@elsewhere.test","msg_id":"7acd4388","reason":"reject directive used","smtp_code":554,"smtp_enchcode":"5.7.0","smtp_msg":"Message rejected due to a local policy"}
+new bounces: 0; this message in the queue: 0
+
+===== C1.E11 mail-in refuses the bounce (it does not know the sender's mailbox) =====
+e11: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"866afa0d","rcpt":"nobody@a.test","reason":"No such user here","remote_server":"127.0.0.1","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"No such user here","target":"smtp_downstream"}
+queue: not delivered, permanent error	{"msg_id":"866afa0d","rcpt":"nobody@a.test"}
+queue: generated failed DSN	{"dsn_id":"d629b2b9","msg_id":"866afa0d"}
+queue: failed to enqueue DSN	{"dsn_id":"d629b2b9","effective_rcpt":"alice@customers.test","msg_id":"866afa0d","reason":"No such user here","remote_server":"127.0.0.1","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"No such user here","target":"smtp_downstream"}
+new bounces: 0; this message in the queue: 0
+-- the same when nothing listens on mail-in's port:
+e11b: 250 2.0.0 OK: queued
+queue: generated failed DSN	{"dsn_id":"a709bf83","msg_id":"34baac40"}
+queue: failed to enqueue DSN	{"dsn_id":"a709bf83","effective_rcpt":"alice@customers.test","io_op":"dial","msg_id":"34baac40","reason":"dial tcp 127.0.0.1:2527: connect: connection refused","smtp_code":450,"smtp_enchcode":"4.4.2","smtp_msg":"Network I/O error","target":"smtp_downstream"}
+this message in the queue: 0
+bounces that arrived after mail-in was back: 0
+
+===== C1.E10 where the code decides (internal/target/queue/queue.go) =====
+390:	if meta.TriesCount == q.maxTries || len(partialErr.TemporaryFailed) == 0 {
+400:		if len(meta.FailedRcpts)+len(meta.TemporaryFailedRcpts) != 0 {
+450:		perr.Failed = append(perr.Failed, meta.To...)
+346:	ctxEnchCode, ok := ctxInfo["smtp_enchcode"].(smtp.EnhancedCode)
+
+===== C1 done =====
+2026-11-25T10:42:03Z
+<<FINAL_ANSWER>>

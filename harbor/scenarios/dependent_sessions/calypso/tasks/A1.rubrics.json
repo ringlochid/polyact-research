@@ -1,0 +1,101 @@
+[
+  {
+    "id": "8ac8ee7650bd89939fac876f210d199f",
+    "title": "1.1: Reports that before the cart is loaded `getState()` shows `isLoading` true and a `responseCart` without products",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "b6769a848347f55677569a8f8570a5e8",
+    "title": "1.2: Reports that several `fetchInitialCart()` calls cost one request to the endpoint (one `getCart`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "b8fc0495a550ca47929fc7b560ed5e32",
+    "title": "1.3: Shows output from a run demonstrating that a second `fetchInitialCart()` call, made before the endpoint has answered the first, resolves with an empty cart although the stored cart has products (for example the states or values of the promises of the calls, printed before the stand-in answers, next to the cart the first call resolves with afterwards)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "b24f8b918a4c36203258fec7b6a22b84",
+    "title": "1.4: Reports that an action sends the whole list of products, the ones already in the cart and the new one, in one `setCart` call",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "d6bcd262ea706468f9818ac6850cf8b0",
+    "title": "1.5: Reports that while an update is unanswered `isPendingUpdate` is true and `responseCart` still shows the cart without the change",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "289f2dfd2cccc56550811f7d68103c4a",
+    "title": "1.6: Reports that actions made in the same tick go out together, as one `setCart` call",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "7683d79fa2d385517960532e250b9842",
+    "title": "1.7: Reports that an action made while an update is unanswered is held back and goes out in a second `setCart` call once the first has been answered",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "03710cbc469c56713f8922faa166b596",
+    "title": "1.8: Reports that the promises of those actions resolve together, when the last of the updates has been answered: the promise of an action whose own update was already answered stays pending until then",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "620d603d049f7d383dad345497f145c2",
+    "title": "1.9: Shows output from a run demonstrating that a removal made while an earlier update is still unanswered removes nothing: the product is still in the stored cart afterwards, and the removal's promise resolves (for example the uuids in `getState()` before and after the answer, the `setCart` calls the stand-in recorded and the stored cart)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4b"
+    ]
+  }
+]

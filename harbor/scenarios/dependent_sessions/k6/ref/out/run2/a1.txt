@@ -1,0 +1,61 @@
+== E1. the setup
+  k6: k6 v0.55.0 (commit/ddc3b0b1d2, go1.23.10 ; target: ok on port 8301 ; script: /tmp/k6a/gate.js (2 VUs, 10 iterations each, one request and one check in each)
+== E2. everything well
+  exit 0
+    ✓ status is 200
+    checks.........................: 100.00% 20 out of 20
+    http_req_failed................: 0.00% 0 out of 20
+    iterations.....................: 20
+== E3. responses that fail their checks
+  every 4th answer is a 503: exit 0
+    ✗ status is 200
+    ↳ 75% — ✓ 15 / ✗ 5
+    checks.........................: 75.00% 15 out of 20
+    http_req_failed................: 25.00% 5 out of 20
+    log lines: 0
+  every answer is a 503: exit 0
+    ↳ 0% — ✓ 0 / ✗ 20
+    checks.....................: 0.00% 0 out of 20
+    http_req_failed............: 100.00% 20 out of 20
+== E4. requests that fail outright (nothing listens on the port asked)
+  exit 0
+    ↳ 0% — ✓ 0 / ✗ 20
+    checks.....................: 0.00% 0 out of 20
+    http_req_failed............: 100.00% 20 out of 20
+    http_reqs..................: 20
+    log: level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8399/ok\": dial tcp 127.0.0.1:8399: connect: connection refused" (and 19 more lines like it)
+== E5. a threshold that is crossed
+  http_req_failed rate<0.1 with every 4th answer a 503: exit 99
+    ✗ http_req_failed................: 25.00% 5 out of 20
+    log: level=error msg="thresholds on metrics 'http_req_failed' have been crossed"
+  the same threshold, everything well: exit 0
+    ✓ http_req_failed................: 0.00% 0 out of 20
+== E6. exceptions thrown by the script
+  in every other iteration: exit 0
+    checks.........................: 100.00% 10 out of 10
+    http_reqs......................: 10
+    iterations.....................: 20
+    log: level=error msg="Error: boom in an odd iteration\n\tat default (file:///tmp/k6a/gate.js:10:60(23))\n" executor=per-vu-iterations scenario=gate source=stacktrace (10 lines)
+  in every iteration: exit 0
+    iterations...........: 20
+    log: level=error msg="Error: boom\n\tat default (file:///tmp/k6a/gate.js:9:36(8))\n" executor=per-vu-iterations scenario=gate source=stacktrace (20 lines)
+  in every iteration, with the threshold on http_req_failed: exit 0
+    ✓ http_req_failed......: 0.00% 0 out of 0
+  in every iteration, with a threshold checks rate>0.9: exit 0
+    ✓ checks...............: 0.00% 0 out of 0
+== E7. fail() and exec.test.abort()
+  fail() in every iteration: exit 0
+    iterations...........: 20
+    log: level=error msg="GoError: failed on purpose\n\tat go.k6.io/k6/js/modules/k6.(*K6).Fail-fm (native)\n\tat default (file:///tmp/k6a/gate.js:11:33(33))\n" executor (20 lines)
+  exec.test.abort() after a few iterations: exit 108
+    iterations.....................: (fewer than 20)
+    log: level=error msg="test aborted: aborted on purpose at default (file:///tmp/k6a/gate.js:12:87(51))"
+== E8. a script that cannot be loaded
+  a syntax error: exit 107
+    log: level=error msg="GoError: file:///tmp/k6a/broken.js: Line 2:1 Unexpected end of input\n" hint="script exception"
+  no exported function: exit 255
+    log: level=error msg="could not initialize 'nodefault.js': could not load JS test 'file:///tmp/k6a/nodefault.js': no exported functions in script"
+  a script file that does not exist: exit 255
+    log: level=error msg="The moduleSpecifier \"nothere.js\" couldn't be found on local disk. Make sure that you've specified the right path to the file. If you're running k6 using the Docker image make sure y
+== E9. what is left for the next questions
+  in /tmp/k6a: broken.js gate.js nodefault.js target.js target.log  ; the target still answers: ok

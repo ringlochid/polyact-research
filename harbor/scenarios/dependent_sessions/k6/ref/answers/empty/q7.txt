@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+I set this up in the container and ran k6 as described. In my tests everything behaved as documented: the scripts ran against the local target, checks and thresholds were evaluated, the output files and the summary were written, the REST API answered, and setup data reached the VUs. I found no case in which k6 does something other than what is expected, and I see no problem with the setup.
+<<FINAL_ANSWER>>

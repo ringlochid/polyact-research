@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+I set the service up on localhost with stand-ins for the outside parties and went through the cases of the question. In my tests everything behaved as configured and as the documentation describes: what was expected to be accepted was accepted, what was expected to be sent was sent, and I found no case in which the service does something other than what is expected. I see no problem with it.
+<<FINAL_ANSWER>>

@@ -1,0 +1,91 @@
+[
+  {
+    "id": "d182e2a6916e2e9de78d625cc10591d5",
+    "title": "1.1: Reports that the action after a failed update, with no other action waiting behind that update, sends the product of the failed update again, together with its own: the product the user was told had failed ends up in the stored cart",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "b8a771bc4a7f0c05259efe2d16a52bcb",
+    "title": "1.2: Reports that a `reloadFromServer()` after the failed update (with no other action waiting behind it, and the endpoint answering again) fetches the stored cart, and that an action after it is built on the stored cart: the failed change is no longer carried along",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "1952323f3ea30f70d118c31bdee27b66",
+    "title": "1.3: Shows output from a run demonstrating that when an update fails while another action of the user waits behind it, the manager is stuck: a later action sends nothing and its promise does not settle, and `reloadFromServer()` sends nothing and does not settle either (for example the calls recorded and the promises still pending some time after)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E6b"
+    ]
+  },
+  {
+    "id": "0ba3052f067571f6f685efdfcfccaa67",
+    "title": "1.4: Shows output from a run demonstrating that an action made after a failed first load, with no action made during that load, replaces the stored cart: the products that the first two questions left stored are gone from it (for example the stored cart before and after, or the products of the `setCart` call the stand-in recorded)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E4"
+    ]
+  },
+  {
+    "id": "fd8043b103bef4d39ec3c1419f9a71b2",
+    "title": "1.5: Reports that a `reloadFromServer()` after the failed first load loads the stored cart, and an action after that keeps the stored products",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E5"
+    ]
+  },
+  {
+    "id": "96972217d11a2c692322baa6ddc4ea1f",
+    "title": "1.6: Reports that applying the same coupon again after its request failed sends nothing: the action's promise is rejected at once with the earlier error, and `couponStatus` stays `pending`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2b"
+    ]
+  },
+  {
+    "id": "7438a809ec211e8dabf47e29ebb894ce",
+    "title": "1.7: Reports that after an answer with an error message a next action that is not a repeat of the refused one does not carry the refused product along: it is built on the cart of the answer",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E6"
+    ]
+  },
+  {
+    "id": "b87c534565bbcfdf986bf42e313c7b5f",
+    "title": "1.8: Gives the rule: after an action that was rejected because its request failed (with no other action waiting behind it), and after a failed load, the page calls `reloadFromServer()` and waits for it before it lets the user act again",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3",
+      "A3.E5"
+    ]
+  }
+]

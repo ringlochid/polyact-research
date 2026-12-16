@@ -1,0 +1,90 @@
+[
+  {
+    "id": "b4bc08af868af1973bf3b2691ca9fe7e",
+    "title": "1.1: Reports that the rules are applied one after another in the order written, each to the result of the one before, so that one address can be changed by more than one rule (for example jobs@old-staff.test is handed on as hr@staff.test)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "117bbe843bca7626315bd8ef33eecc2a",
+    "title": "1.2: Reports that the plus rule removes only the last tag of an address that has several: the earlier tags stay (for example anna+a+b@staff.test becomes anna+a@staff.test)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "9382b6ffa4dc7e3c1d0e07cd002ec95e",
+    "title": "1.3: Reports that the plus rule is not limited to our own domains: a tagged address at any other domain is changed too",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "1024ede63dea65ac517209ad149f6dc9",
+    "title": "1.4: Reports that the rules match without regard to upper and lower case (for example JOBS@Staff.Test is rewritten too)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "73d875fba234d5c82c4ed62ab1c655c3",
+    "title": "1.5: Reports that the postmaster rule changes only the bare address `postmaster` without a domain: postmaster at a domain is left as it is",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "f76603a6bcd350c05931ef208c8a6880",
+    "title": "1.6: Shows output from a run demonstrating that when two recipients of one message are rewritten to the same address, the next server is given that address twice (for example the next server's record of the envelope)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E4"
+    ]
+  },
+  {
+    "id": "957c4f265664d5f0daec5e14490c1290",
+    "title": "1.7: Reports that the message itself is left as it was: its To field still shows the addresses the sender wrote",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E5"
+    ]
+  },
+  {
+    "id": "773cdd8871f2c45439025afd47dfb527",
+    "title": "2.1: Concludes that only the first rule that fits an address is applied",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  }
+]

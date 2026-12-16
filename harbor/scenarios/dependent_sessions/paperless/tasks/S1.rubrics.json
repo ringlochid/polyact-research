@@ -1,0 +1,41 @@
+[
+  {
+    "id": "fb9f4c18c3173ce69e7c705361032f40",
+    "title": "1.1: Lists the scans left behind when the worker is killed or stopped while they wait (taken out of the queue, never processed): starting the consumer again gets them processed",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1",
+      "C2.E2",
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "2d5d433c7945e94a14a1f28b93502e60",
+    "title": "1.2: Lists the scan that is still being written when paperless looks (given up as still changing), or the scan saved under a name that is still in the folder (not noticed); one of the two is enough: starting the consumer again, or moving the file out of the folder and in again, gets it processed",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2",
+      "C1.E4",
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "40c624738d0b0ca3dcf38c59286359a4",
+    "title": "1.3: Lists the files that are refused for what they are (an unsupported type such as the comma-separated list or the saved e-mail, or a text encoding paperless cannot read): they stay in the folder, and nothing gets them processed until the file itself is changed (converted, or saved in another form)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2",
+      "A1.E3",
+      "A1.E4"
+    ]
+  }
+]

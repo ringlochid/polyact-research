@@ -1,0 +1,52 @@
+<<FINAL_ANSWER>>
+I went on with the instance in `/tmp/sa`. I opened an sftp session as `anna` and kept it open (commands fed through a pipe), changed the user through the API meanwhile, and looked at what the open session and a new login did. Raw output at the end, cited as E1, E2, ...
+
+**The open session after a change** (E1, E2). At login `anna` had `home_dir` `/tmp/sa/homes/anna`, uid 1501, gid 1601. With the session open I sent `PUT {"home_dir": "/tmp/sa/homes/anna-moved", "uid": 1777, "gid": 1888}` (`200 "User updated"`; the API shows the new values). The open session does not notice:
+
+- its next upload lands in the old directory: `-rw-r--r-- 1501:1601 /tmp/sa/homes/anna/during.bin`, while `/tmp/sa/homes/anna-moved` is `(not there)`; its `ls` still shows the old home (`during.bin report.bin second.bin sub`);
+- the file is owned by the old uid and gid, 1501:1601, not 1777:1888.
+
+The session works with a copy of the user taken at login, and goes on with it for as long as it lasts: a later upload (`later.bin`) is again in the old home with the old owner (E3).
+
+**From when the new values hold** (E3). For sessions opened after the change. A new login of `anna`, while the first session was still open, got an empty listing: the new home `/tmp/sa/homes/anna-moved` was made at that login, owned `1777:1888`, and its upload `fresh.bin` is there with that owner. The files in the old home were not moved (`during.bin report.bin second.bin sub` are still in `/tmp/sa/homes/anna`); the new home starts empty. So for a while the same user writes into two directories with two owners, depending on when each session logged in.
+
+**`/api/v1/connection`** (E1, E2). It lists the session: `username`, `protocol` (SFTP), `connection_id`, `client_version`, `remote_address`, `connection_time`, `last_activity`, `active_transfers`, `ssh_command`. Nothing of the user's settings is in it (no home, no uid), and it is the same before and after the change: `[('anna', 'SFTP', 'transfers 0')]`. An operator cannot see from it that a session runs on old values, only since when it is connected.
+
+**Loading the dump** (E4). The same as a `PUT`: the load put `anna` back to the old home and ids in the database (`200 "Data restored"`), and the open session went on exactly as it was. Whatever changes the user's record, the open session keeps the values it logged in with (I changed the user once more with a `PUT` and the session's upload still went to the old home, owner 1501:1601).
+
+**What has to happen for a change to be in force** (E5). The user's open sessions have to end. After the session was closed (`/api/v1/connection` is `[]`) and `anna` logged in again, she was in the directory that the user record named at that moment (`ls` shows `fresh.bin`). So: after changing a user, have the user reconnect, or close the user's sessions (they are listed with their `connection_id` under `/api/v1/connection`, and `DELETE /api/v1/connection/{connectionID}` closes one), and move the files yourself if the home changed.
+
+I loaded the dump once more at the end, so `anna` is as at the dump: home `/tmp/sa/homes/anna`, uid 1501, gid 1601 (E6).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. a session of anna, opened before any change
+  anna: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  the session: pwd -> [Remote working directory: /] ; ls -> [report.bin   second.bin   sub]
+  /api/v1/connection: [('anna', 'SFTP', 'transfers 0')]
+  fields of a connection: ['active_transfers', 'client_version', 'connection_id', 'connection_time', 'last_activity', 'protocol', 'remote_address', 'ssh_command', 'username']
+== E2. home_dir, uid and gid changed while the session is open
+  PUT {"home_dir": "/tmp/sa/homes/anna-moved", "uid": 1777, "gid": 1888}: 200  {"error":"","message":"User updated","status":200}
+  anna now: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna-moved', 'uid': 1777, 'gid': 1888, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  the open session: put during.bin -> [] ; ls -> [during.bin   report.bin   second.bin   sub]
+  on disk: -rw-r--r-- 1501:1601 /tmp/sa/homes/anna/during.bin;(not there) /tmp/sa/homes/anna-moved;(not there) /tmp/sa/homes/anna-moved/during.bin
+  /api/v1/connection: [('anna', 'SFTP', 'transfers 0')]
+== E3. a new login of anna, the first session still open
+  new login: ls -> [] ; put fresh.bin -> []
+  on disk: drwxr-xr-x 1777:1888 /tmp/sa/homes/anna-moved;-rw-r--r-- 1777:1888 /tmp/sa/homes/anna-moved/fresh.bin
+  old home: during.bin report.bin second.bin sub 
+  the open session after that: put later.bin -> []
+  on disk: -rw-r--r-- 1501:1601 /tmp/sa/homes/anna/later.bin;(not there) /tmp/sa/homes/anna-moved/later.bin
+== E4. the dump of the previous question loaded while the session is open
+  loaddata d1.json: 200  {"error":"","message":"Data restored","status":200}
+  anna now: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  the open session: put afterload.bin -> [] ; on disk: -rw-r--r-- 1501:1601 /tmp/sa/homes/anna/afterload.bin
+  PUT again to the moved values, then the open session once more:
+    put again.bin -> [] ; on disk: -rw-r--r-- 1501:1601 /tmp/sa/homes/anna/again.bin;(not there) /tmp/sa/homes/anna-moved/again.bin
+== E5. the session ended
+  /api/v1/connection: []
+  anna logs in again: ls -> [fresh.bin]
+== E6. what is left
+  the dump loaded once more, so that anna is as at the dump: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  homes: anna anna-moved ben mini tmp  ; in anna's: afterload.bin again.bin during.bin later.bin report.bin second.bin sub
+<<FINAL_ANSWER>>

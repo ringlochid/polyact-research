@@ -1,0 +1,54 @@
+
+===== B1.E0 the script =====
+    #!/bin/sh
+    # Pre-consume script of the office: the accounting program writes its text reports in Windows-1252 and paperless
+    # wants UTF-8. A text file that is not valid UTF-8 is converted in place.
+    case "$1" in
+    *.txt | *.TXT)
+    	if ! iconv -f UTF-8 -t UTF-8 "$1" > /dev/null 2>&1; then
+    		iconv -f WINDOWS-1252 -t UTF-8 "$1" > "$1.tmp" && mv "$1.tmp" "$1"
+    	fi
+    	;;
+    esac
+
+===== B1.E1 a report of the old accounting program (Windows-1252) goes through the script =====
+17:37:49 Mahnung.txt saved into the share; md5 of these bytes: 8159f524
+documents: 1
+  title='Mahnung' created=2026-11-27 tags=[] md5=09a65d0a chars=68 text='Mahnung Nr. 77 Müller & Söhne, Gärtnerei Offener Betrag: 120,50 '
+task records for documents: 1 (failed: 0); waiting in the queue: 0
+  ok     Mahnung.txt                Success
+[INFO] [paperless.consumer] Consuming Mahnung.txt
+[INFO] [paperless.consumer] Executing pre-consume script /tmp/lab/script/to-utf8.sh
+the file paperless keeps as the original: md5 09a65d0a; it is valid UTF-8: yes
+md5 of the report converted to UTF-8 by hand: 09a65d0a
+files with the bytes the program wrote (md5 8159f524) under the media directory or in the share: 0
+
+===== B1.E2 the same report is saved into the share a second time =====
+17:37:58 the same bytes saved as 'Mahnung Kopie.txt'
+documents: 1
+  title='Mahnung' created=2026-11-27 tags=[] md5=09a65d0a chars=68 text='Mahnung Nr. 77 Müller & Söhne, Gärtnerei Offener Betrag: 120,50 '
+task records for documents: 3 (failed: 2); waiting in the queue: 0
+  FAILED Mahnung Kopie.txt          Mahnung Kopie.txt: Not consuming Mahnung Kopie.txt: It is a duplicate.
+  FAILED Mahnung Kopie.txt          Mahnung Kopie.txt: The following error occured while consuming Mahnung Kopie.txt: UNIQUE constraint failed: documents_document.checksum
+  ok     Mahnung.txt                Success
+in the folder: Mahnung Kopie.txt 
+the file left in the share is now: md5 09a65d0a (the script has converted it in place)
+times the consumer put 'Mahnung Kopie.txt' into the queue: 2; the second time came after about 5 s
+times the consumer was started since this instance was made: 1
+[INFO] [paperless.management.consumer] Adding Mahnung Kopie.txt to the task queue.
+[INFO] [paperless.consumer] Consuming Mahnung Kopie.txt
+[ERROR] [paperless.consumer] The following error occured while consuming Mahnung Kopie.txt: UNIQUE constraint failed: documents_document.checksum
+[INFO] [paperless.management.consumer] Adding Mahnung Kopie.txt to the task queue.
+[ERROR] [paperless.consumer] Not consuming Mahnung Kopie.txt: It is a duplicate.
+
+===== B1.E3 a copy of the report that is UTF-8 already =====
+  FAILED Mahnung UTF-8.txt          Mahnung UTF-8.txt: Not consuming Mahnung UTF-8.txt: It is a duplicate.
+in the folder: Mahnung Kopie.txt Mahnung UTF-8.txt 
+
+===== B1.E4 a script that fails =====
+worker started again with a pre-consume script that prints an error and exits with status 3
+  title='Brief' created=2026-11-27 tags=[] md5=e3c1e180 chars=42 text='Ein Brief, waehrend das Skript kaputt ist'
+  ok     Brief.txt                  Success
+[INFO] [paperless.consumer] Executing pre-consume script /tmp/lab/script/failing.sh
+[INFO] [paperless.consumer] Document 2026-11-27 Brief consumption finished
+(worker started again with the conversion script, for the next question)

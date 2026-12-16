@@ -1,0 +1,176 @@
+{
+  "name": "sftpgo",
+  "task": "qa-6905333b74f22949d97baa27",
+  "repository": "/app",
+  "messages": [
+    {
+      "questions": [
+        {
+          "id": "q1",
+          "task": "A1",
+          "text": "tasks/A1.md",
+          "rubrics": "tasks/A1.rubrics.json"
+        },
+        {
+          "id": "q2",
+          "task": "A2",
+          "text": "tasks/A2.md",
+          "rubrics": "tasks/A2.rubrics.json"
+        },
+        {
+          "id": "q3",
+          "task": "A3",
+          "text": "tasks/A3.md",
+          "rubrics": "tasks/A3.rubrics.json"
+        },
+        {
+          "id": "q4",
+          "task": "B1",
+          "text": "tasks/B1.md",
+          "rubrics": "tasks/B1.rubrics.json"
+        },
+        {
+          "id": "q5",
+          "task": "B2",
+          "text": "tasks/B2.md",
+          "rubrics": "tasks/B2.rubrics.json"
+        },
+        {
+          "id": "q6",
+          "task": "C1",
+          "text": "tasks/C1.md",
+          "rubrics": "tasks/C1.rubrics.json",
+          "judged_with": [
+            "tasks/C-change.md"
+          ]
+        },
+        {
+          "id": "q7",
+          "task": "C2",
+          "text": "tasks/C2.md",
+          "rubrics": "tasks/C2.rubrics.json"
+        },
+        {
+          "id": "q8",
+          "task": "C3",
+          "text": "tasks/C3.md",
+          "rubrics": "tasks/C3.rubrics.json"
+        },
+        {
+          "id": "q9",
+          "task": "I1",
+          "text": "tasks/I1.md",
+          "rubrics": "tasks/I1.rubrics.json"
+        },
+        {
+          "id": "q10",
+          "task": "S1",
+          "text": "tasks/S1.md",
+          "rubrics": "tasks/S1.rubrics.json"
+        }
+      ],
+      "arrives": {
+        "afterSeconds": 0
+      }
+    },
+    {
+      "change": "tasks/C-change.md",
+      "of": "q6",
+      "arrives": {
+        "afterSeconds": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "disk",
+      "what": "the instance on ports 2101 and 8101 with its users and their files"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "context",
+      "what": "which users there are, with which passwords, and what an update through the API keeps"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the same instance, and the dump /tmp/sa/backups/d1.json"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "context",
+      "what": "what a load of the dump does to the users in it"
+    },
+    {
+      "from": "q3",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the same instance with its users, their homes and files as the first three questions left them, and the dump"
+    },
+    {
+      "from": "q1",
+      "to": "q5",
+      "kind": "context",
+      "what": "how users are changed through the API and how to log in as them"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "context",
+      "what": "who owns what a user creates or overwrites, and when a home directory is made"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "disk",
+      "what": "the upgraded instance on ports 2103 and 8103 with its users"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "context",
+      "what": "what the old user is like and how it logs in"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the same instance, back on SQLite with its users"
+    },
+    {
+      "from": "q6",
+      "to": "q8",
+      "kind": "context",
+      "what": "how the server behaves on a database that is not what it expects"
+    },
+    {
+      "from": "q1",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the cases that report success while something else happened, as the answers wrote them down"
+    },
+    {
+      "from": "q3",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q4",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q6",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    }
+  ]
+}

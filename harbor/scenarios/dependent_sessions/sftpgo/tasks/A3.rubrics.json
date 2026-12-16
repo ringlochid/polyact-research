@@ -1,0 +1,80 @@
+[
+  {
+    "id": "f13aa66f9ee96d017b4af3a7c9f6b82b",
+    "title": "1.1: Shows output from a run demonstrating that an open session goes on with the home directory the user had at login: an upload made after `home_dir` was changed lands in the old directory (for example the listing of both directories after the upload)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "ed613fc2e7fa0406d1b5c3367fce5a47",
+    "title": "1.2: Reports that the same holds for `uid` and `gid`: the open session's new files are owned by the old ones",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "135bddad1a74d990268d25e45add724d",
+    "title": "1.3: Reports that a new login uses the new values: the new home is made at that login, owned by the new uid and gid",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "ba8574e3dbc5e75954400be0d29d5aa6",
+    "title": "1.4: Reports that the files in the old home are not moved: the new home starts empty",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "2482cddb6a0bedbdb3ce4850225404a8",
+    "title": "1.5: Reports that `/api/v1/connection` lists the session (username, protocol, connection id and so on) and shows nothing of the user's settings: it does not change when the user is changed",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1",
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "c9adb741ff5e558f77b20c9c754c34e7",
+    "title": "1.6: Reports that a load of the dump behaves like a `PUT` here: the open session keeps the values it logged in with",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E4"
+    ]
+  },
+  {
+    "id": "9e65a09455ff0a319815d0535e82f597",
+    "title": "1.7: Gives the operators' step: a change holds for sessions opened after it, so the user's open sessions have to end (the user reconnects, or the session is closed) before it is in force",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E5"
+    ]
+  }
+]

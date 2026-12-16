@@ -1,0 +1,70 @@
+== E1: the day's file, whole: 414 bytes, 6 packets
+  read: 6 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123457  len 51 wirelen 51
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000  len 54 wirelen 54
+     Ether / IP / UDP 10.0.0.1:2001 > 10.0.0.2:2222 / Raw       time 1700000010.250000  len 47 wirelen 47
+     Ether / IP / TCP 10.0.0.1:2002 > 10.0.0.2:http S           time 1700000011.500000  len 54 wirelen 54
+     00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00) / Raw        time 1700000020.250000  len 41 wirelen 41
+     Ether / IP / UDP 10.0.0.1:2004 > 10.0.0.2:2222 / Raw       time 1700000482.379465  len 47 wirelen 47
+== E2: the file ends inside the data of its last packet (the last 12 bytes are missing)
+    rdpcap           -> no error, 6 packets; last packet: len 35, wirelen 47, Ether / 10.0.0.1 > 10.0.0.2 udp / Raw
+    PcapReader       -> no error, 6 packets; last packet: len 35, wirelen 47, Ether / 10.0.0.1 > 10.0.0.2 udp / Raw
+    sniff(offline=)  -> no error, 6 packets; last packet: len 35, wirelen 47, Ether / 10.0.0.1 > 10.0.0.2 udp / Raw
+  the cut file, read with rdpcap: 6 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123457  len 51 wirelen 51
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000  len 54 wirelen 54
+     Ether / IP / UDP 10.0.0.1:2001 > 10.0.0.2:2222 / Raw       time 1700000010.250000  len 47 wirelen 47
+     Ether / IP / TCP 10.0.0.1:2002 > 10.0.0.2:http S           time 1700000011.500000  len 54 wirelen 54
+     00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00) / Raw        time 1700000020.250000  len 41 wirelen 41
+     Ether / 10.0.0.1 > 10.0.0.2 udp / Raw                      time 1700000482.379465  len 35 wirelen 47
+  the first five packets of the cut file read the same as those of the whole file (summary, time, length): True
+  whole file, last packet:  Ether / IP / UDP 10.0.0.1:2004 > 10.0.0.2:2222 / Raw       time 1700000482.379465  len 47 wirelen 47
+  cut file, last packet:    Ether / 10.0.0.1 > 10.0.0.2 udp / Raw                      time 1700000482.379465  len 35 wirelen 47
+  packets of the cut file whose len differs from their wirelen: [5]
+  the time of the last packet: from the whole file 1700000482.379465, from the cut copy 1700000482.379465
+== E3: the file ends inside the header of its last record (8 of its 16 bytes are there)
+    rdpcap           -> no error, 5 packets; last packet: len 41, wirelen 41, 00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00
+    PcapReader       -> no error, 5 packets; last packet: len 41, wirelen 41, 00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00
+    sniff(offline=)  -> no error, 5 packets; last packet: len 41, wirelen 41, 00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00
+== E4: the file ends inside the file header (10 of its 24 bytes), and an empty file
+    rdpcap           -> Scapy_Exception: Not a supported capture file
+    PcapReader       -> Scapy_Exception: Not a supported capture file
+    sniff(offline=)  -> Scapy_Exception: Not a supported capture file
+  empty file:
+    rdpcap           -> Scapy_Exception: No data could be read!
+    PcapReader       -> Scapy_Exception: No data could be read!
+    sniff(offline=)  -> Scapy_Exception: No data could be read!
+== E5: a gzip file that ends too early
+  whole gzip file:
+    rdpcap           -> no error, 6 packets; last packet: len 47, wirelen 47, Ether / IP / UDP 10.0.0.1:2004 > 10.0.0.2:22
+    PcapReader       -> no error, 6 packets; last packet: len 47, wirelen 47, Ether / IP / UDP 10.0.0.1:2004 > 10.0.0.2:22
+    sniff(offline=)  -> no error, 6 packets; last packet: len 47, wirelen 47, Ether / IP / UDP 10.0.0.1:2004 > 10.0.0.2:22
+  the last 20 bytes of the gzip file missing:
+    rdpcap           -> no error, 5 packets; last packet: len 41, wirelen 41, 00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00
+    PcapReader       -> no error, 5 packets; last packet: len 41, wirelen 41, 00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00
+    sniff(offline=)  -> no error, 5 packets; last packet: len 41, wirelen 41, 00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00
+== E6: the cut file written out again
+  rewritten with wrpcap and read again: 6 packets; last packet: len 35, wirelen 47
+== E7: the rig comes back up and appends its next run (two Ethernet frames, source ports 5000 and 5001) to a copy that ended early
+  a copy that ends inside the data of its last packet (the last 12 bytes missing): 6 packets before the append; the append raised nothing
+    before, last packet: Ether / 10.0.0.1 > 10.0.0.2 udp / Raw                      time 1700000482.379465  len 35 wirelen 47
+    rdpcap after the append -> no error, 7 packets
+    PcapReader after the append -> no error, 7 packets
+       Ether / IP / UDP 10.0.0.1:1924 > 10.0.0.2:62547 / Raw      time 1700000482.379465  len 47 wirelen 47
+       00:01:00:00:40:11 > 08:00:45:00:00:48 (0x66a2) / Raw       time 86.000002  len 176 wirelen 16777216
+    packets with source port 5000 or 5001 among them: 0
+  a copy that ends inside the header of its last record (8 of its 16 bytes there): 5 packets before the append; the append raised nothing
+    before, last packet: 00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00) / Raw        time 1700000020.250000  len 41 wirelen 41
+    rdpcap after the append -> no error, 6 packets
+    PcapReader after the append -> no error, 6 packets
+       00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00) / Raw        time 1700000020.250000  len 41 wirelen 41
+       802.3 00:00:02:00:00:00 > 56:00:00:00:56:00 / LLC / Paddin time 1700000482.379465  len 196 wirelen 0
+    packets with source port 5000 or 5001 among them: 0
+  a copy that ends at a record boundary (the last record missing): 5 packets before the append; the append raised nothing
+    before, last packet: 00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00) / Raw        time 1700000020.250000  len 41 wirelen 41
+    rdpcap after the append -> no error, 7 packets
+    PcapReader after the append -> no error, 7 packets
+       00:00:40:11:66:bd > 45:00:00:29:00:01 (0xa00) / Raw        time 1700000020.250000  len 41 wirelen 41
+       Ether / IP / UDP 10.0.0.1:5000 > 10.0.0.2:9000 / Raw       time 1700000900.000000  len 86 wirelen 86
+       Ether / IP / UDP 10.0.0.1:5001 > 10.0.0.2:9000 / Raw       time 1700000901.000000  len 86 wirelen 86
+    packets with source port 5000 or 5001 among them: 2

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "9445929d953f55e5e270c8ac6ec3acfa",
+    "title": "1.1: Reports that with the default address taken the second run starts and runs its test all the same, and ends with exit status 0",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2",
+      "C3.E4"
+    ]
+  },
+  {
+    "id": "e351c0925187cecd91d3febee4c91fd3",
+    "title": "1.2: Reports that the only sign is a warning in its log: `Error from API server` ... `bind: address already in use`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2"
+    ]
+  },
+  {
+    "id": "05146bd4b654832d9ab21d919517f11f",
+    "title": "1.3: Shows output from a run demonstrating that with two tests started on the default address the commands and the API reach the first test and not the second (for example the status at the address showing the first test's VUs, or a stop sent to the address that ends the first test while the second goes on)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2",
+      "C3.E3"
+    ]
+  },
+  {
+    "id": "041ac5e17d792b084cb631d1f13405bb",
+    "title": "1.4: Reports that the second test has no API at all: once the first has ended nothing answers at the address although the second is still running",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E4"
+    ]
+  },
+  {
+    "id": "3a13150b1036dcf9aeeda8f201ad9c99",
+    "title": "1.5: Reports that it is different when the taken address was given with `--address`: the second run does not run its test and ends with exit status 106",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E5"
+    ]
+  },
+  {
+    "id": "e26010f669e30fb63a17b340cebffd1c",
+    "title": "1.6: Gives what the dashboard should do: start every run with an `--address` of its own",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E6"
+    ]
+  }
+]

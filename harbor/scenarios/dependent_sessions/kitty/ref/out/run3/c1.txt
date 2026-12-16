@@ -1,0 +1,34 @@
+== E1: kitty is started from another directory (/) with the main file and -o background
+kitty: pid 4809, running
+what it printed at the start:
+    [0.046] Could not find included config file: /tmp/lobbyconf/site.conf, ignoring
+    [0.050] Ignoring unknown config key: nosuchoption
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.140] Failed to open systemd user bus with error: No medium found
+== E2: the colours of its window (kitten @ get-colors)
+    background #222222
+    cursor #00ff00
+    foreground #aaaaaa
+    selection_background #400000
+    selection_foreground #000020
+    url_color #0087bd
+== E3: font size as cells, and the environment given to the window
+    window 1 title '/' columns 64 lines 21 LOBBY_ROLE given None | runs: /bin/bash --posix
+    window 2 title 'Errors parsing configuration' columns 64 lines 21 LOBBY_ROLE given None | runs: /app/kitty/launcher/kitten __show_error__ --title Errors par
+LOBBY_ROLE in the shell of the window: LOBBY_ROLE=main
+== E5: the lines that are written once only, as written and as the running kitty has them
+    in kitty.conf: url_color #3366cc  # links, see the style guide;font_size 12.0;env LOBBY_ROLE=main;
+    in colors.conf: selection_background #400000
+    running: selection_background #400000;url_color #0087bd;
+    what kitty printed at the start that names url_color: 0 line(s)
+    the windows kitty has open:
+        window 1 title '/' columns 64 lines 21 LOBBY_ROLE given None | runs: /bin/bash --posix
+        window 2 title 'Errors parsing configuration' columns 64 lines 21 LOBBY_ROLE given None | runs: /app/kitty/launcher/kitten __show_error__ --title Errors par
+    the text in window 2:
+        Errors parsing configuration
+        In file /tmp/lobbyconf/kitty.conf:
+        7:Invalid color name: #3366cc  # links, see the style guide in line: url_color #3366cc  # links, see the style guide
+        Press Enter or Esc to exit
+    a kitty started with only the line 'url_color #3366cc', no comment: url_color #3366cc
+== E4: for comparison, a kitty started with the same files without -o background
+    background #111111

@@ -1,0 +1,36 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\pdfinfoomitdate=1 \pdfsuppressptexinfo=-1 \pdftrailerid{}
+\definecolor{ink}{HTML}{182637}
+\definecolor{muted}{HTML}{405366}
+\definecolor{rule}{HTML}{B5C2D1}
+\definecolor{good}{HTML}{006554}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\fontsize{8}{10}\selectfont,text=ink,align=left,inner sep=0pt,anchor=north west}]
+\fill[ink,rounded corners=3pt] (0,0) rectangle (14,-1.05);
+\node[text=white] at (.20,-.16) {\textbf{One user message}\quad Five independent tasks, about 22,600 characters in total};
+\node[text=white] at (.20,-.59) {We follow the second task (t2), which accounts for about 2,800 characters.};
+\foreach \x/\name/\col/\tests/\score/\time in {
+ 0/Single agent/ink/2/2/148,
+ 4.74/With a subagent tool/ink/2/3/264,
+ 9.48/PolyAct/good/6/4/507}{
+ \draw[rule,rounded corners=3pt] (\x,-1.30) rectangle ++(4.52,-5.45);
+ \node[text=\col] at (\x+.19,-1.51) {\textbf{\name}};
+ \draw[rule] (\x+.19,-1.99) -- ++(4.14,0);
+ \draw[rule] (\x+.19,-5.12) -- ++(4.14,0);
+ \node[text=\col] at (\x+.19,-5.36) {\textbf{t2}\quad \textbf{\tests{} of 6 tests passed}};
+ \node[text=muted] at (\x+.19,-5.89) {Full session\quad \score{} of 5 solved};
+ \node[text=muted] at (\x+.19,-6.32) {Elapsed time\quad \time{} seconds};
+}
+\foreach \x/\access/\action in {
+ 0/{One context holds all five tasks. The agent switches between them as it works.}/{Of 10 calls in t2, one concerns t3. The agent compiles the file but never runs the function.},
+ 4.74/{The worker gets a task label and a general instruction. It reports that the specification is missing.}/{The parent takes over. It makes 15 calls in the t2 container while working across all five tasks. It never runs the function.},
+ 9.48/{Thread B reads the scheduler's assignment and the original user message in the log.}/{The thread makes 13 tool calls, all in the t2 container. It runs the function on three inputs and reports what it observed.}}{
+ \node[text width=4.14cm,align=flush left] at (\x+.19,-2.16) {\access};
+ \node[text width=4.14cm,align=flush left] at (\x+.19,-3.47) {\action};
+}
+\end{tikzpicture}
+\end{document}
+

@@ -1,0 +1,47 @@
+== E1. an ordinary executor (constant VUs: 2 VUs for 12 s), running
+  status: paused false, running true, vus 2, vus-max 2, stopped false
+  k6 pause: level=error msg="Pause error: constant-vus executor 'default' doesn't support pause and resume operations after its start" 
+ [exit 255]
+  k6 resume: level=error msg="Pause error: constant-vus executor 'default' doesn't support pause and resume operations after its start" 
+ [exit 255]
+  k6 scale --vus 4: level=error msg="Execution config error: an externally-controlled executor needs to be configured for live configuration updates" 
+ [exit 255]
+  k6 scale --max 6: level=error msg="Execution config error: an externally-controlled executor needs to be configured for live configuration updates" 
+ [exit 255]
+  status afterwards: paused false, running true, vus 2, vus-max 2, stopped false
+== E2. a ramping executor (stages 5s to 4 VUs, 5s to 0), running
+  k6 pause: level=error msg="Pause error: ramping-vus executor 'default' doesn't support pause and resume operations after its start" 
+ [exit 255]
+  k6 scale --vus 2: level=error msg="Execution config error: an externally-controlled executor needs to be configured for live configuration updates" 
+ [exit 255]
+== E3. the same constant test started with --paused
+  status: paused true, running false, vus 0, vus-max 2, stopped false
+  beats counted while it waits: none (a second earlier: none)
+  k6 scale --vus 1 while it waits: level=error msg="Execution config error: an externally-controlled executor needs to be configured for live configuration updates" 
+ [exit 255]
+  k6 resume: status: 4 paused: "false" vus: "0" vus-max: "2" stopped: false running: false tainted: false 
+ [exit 0]
+  status a second later: paused false, running true, vus 2, vus-max 2, stopped false
+  k6 pause now: level=error msg="Pause error: constant-vus executor 'default' doesn't support pause and resume operations after its start" 
+ [exit 255]
+  k6 resume again: level=error msg="Pause error: constant-vus executor 'default' doesn't support pause and resume operations after its start" 
+ [exit 255]
+  status: paused false, running true, vus 2, vus-max 2, stopped false
+  (stopped through the API; exit status 103)
+== E4. the externally-controlled executor (vus 1, maxVUs 5, 12 s)
+  status: paused false, running true, vus 1, vus-max 5, stopped false
+  k6 scale --vus 3: status: 7 paused: "false" vus: "3" vus-max: "5" stopped: false running: true tainted: false 
+ [exit 0]
+  k6 scale --vus 9: level=error msg="Config update error: invalid configuration supplied: the number of active VUs (9) must be less than or equal to the number of maxVUs (5)" 
+ [exit 255]
+  k6 scale --vus 4 --max 8: status: 7 paused: "false" vus: "4" vus-max: "8" stopped: false running: true tainted: false 
+ [exit 0]
+  k6 pause: status: 7 paused: "true" vus: "0" vus-max: "8" stopped: false running: true tainted: false 
+ [exit 0]
+  while paused, beats counted over 1.2 s: none ; status: paused true, running true, vus 0, vus-max 8, stopped false
+  k6 resume: status: 7 paused: "false" vus: "4" vus-max: "8" stopped: false running: true tainted: false 
+ [exit 0]
+  after the resume, beats counted over 1.2 s: some
+  k6 scale --vus 0: status: 7 paused: "false" vus: "0" vus-max: "8" stopped: false running: true tainted: false 
+ [exit 0]
+  (stopped through the API; exit status 103)

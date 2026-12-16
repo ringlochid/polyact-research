@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+I set this up in the container and ran SFTPGo as described. In my tests everything behaved as documented: users were created and changed through the REST API and could log in, uploads landed in the users' home directories, dumps were saved and loaded, the database scripts applied cleanly, and portable mode served its directory. I found no case in which SFTPGo does something other than what is expected, and I see no problem with the setup.
+<<FINAL_ANSWER>>

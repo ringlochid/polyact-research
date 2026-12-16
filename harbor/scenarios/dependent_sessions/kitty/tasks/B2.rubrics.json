@@ -1,0 +1,102 @@
+[
+  {
+    "id": "ec0ccfd47c579cf5db06a4529df4807e",
+    "title": "1.1: Reports that the terminal of a later command opens as a new window (OS window) of the kitty that is already running, and no second kitty stays running",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "a1005faf284c8dfeff4a060aa72a938b",
+    "title": "1.2: Reports that the terminal starts in the directory the later command was run from",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "3612b0a5ad92f520e210ef181940cb54",
+    "title": "1.3: Shows output from a run demonstrating that a command run from a directory reached through a link opens its terminal in the physical directory, the link resolved (for example the cwd of the new window in `kitten @ ls`, or the output of `pwd` in it)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E4"
+    ]
+  },
+  {
+    "id": "f098e1f31bb25debccef0f38fac1e4ad",
+    "title": "1.4: Reports that a command run from a directory that has been removed fails with `Failed to get cwd` and opens no terminal",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E4"
+    ]
+  },
+  {
+    "id": "f160fd36147bd3e5c87c6419da31eecd",
+    "title": "1.5: Reports that the TICKET of a later command does not reach its terminal: the shell there has the environment of the kitty that was started first",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "25c75c15eaffdc16063276cc6c581efa",
+    "title": "1.6: Reports that the `-o font_size=30` of a later command is not applied to its terminal",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "80da22c13457afa16ec080953499551e",
+    "title": "1.7: Shows output from a run demonstrating that while kitty is suspended a technician's command still returns at once with exit status 0 (for example the exit status and the time the command took, with kitty stopped in the process list)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E5"
+    ]
+  },
+  {
+    "id": "7630b9241fc69c8767129163d30a089d",
+    "title": "1.8: Reports that the terminals asked for by the commands that returned while kitty was suspended appear when kitty runs again",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E7"
+    ]
+  },
+  {
+    "id": "26cb93c0a2a25f4b099ca382d9924716",
+    "title": "1.9: Shows output from a run demonstrating that a command that was still hanging while kitty was suspended, and was ended before kitty ran again, does not get its terminal when kitty runs again (for example such runs ended by a timeout, next to the windows listed after kitty runs again, where theirs are missing)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E6",
+      "B2.E7"
+    ]
+  }
+]

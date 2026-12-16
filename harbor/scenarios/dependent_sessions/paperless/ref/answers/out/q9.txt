@@ -1,0 +1,133 @@
+<<FINAL_ANSWER>>
+On a server that has been used already the import is not a merge. What it does depends on what was scanned there: it breaks the server, or refuses to start, and only when nothing of the server's own gets in its way does it add the exported documents. Sections E0 to E4 are in the raw output at the end. I made an "old server" with three documents, exported it, and imported the export into four "new servers": an empty one, one with two letters scanned on it, one that holds a copy of an exported document, and one whose own documents have other numbers than the exported ones.
+
+The export (E0)
+
+- document_exporter writes, for every document, the original file and its thumbnail under a readable name ("<date> <title>.txt"), and one manifest.json with the database records (documents, users and so on). The records carry the documents' numbers.
+
+Import into an empty server (E1)
+
+- The documents come back under the numbers they had on the old server (1, 2, 3), with their titles, text and files (0000001.txt and so on). This is the case the tool is made for.
+
+Import into a server with two letters of its own (E2)
+
+- The import does two things in a row: it loads the records into the database, and then it copies the files. The records are loaded by number, and the letters scanned on the new server have the numbers 1 and 2, the same as two of the exported documents.
+- The first step succeeded and replaced the database's documents: the list now shows the three old documents (Vertrag1, Vertrag2, Vertrag3) and the two letters are gone from it.
+- The second step then stopped at the first file with "FileExistsError: .../originals/0000001.txt", because a stored file with that name was there already. The command ended with an error, and nothing was put back.
+- What is left: the stored files 0000001.txt and 0000002.txt are still the two letters scanned on the new server. So documents 1 and 2 are called Vertrag1 and Vertrag2 and show the old server's text, but the file that is stored and downloaded for them is another letter; document 3 has no file at all. The two letters exist only as these misattached files.
+- The search still answers from the index of before the import: a search for "letter" returns Vertrag1 and Vertrag2 (the numbers the letters had), and a search for "contract", a word of all three imported documents, finds nothing. The title filter, which asks the database, finds the three Vertrag documents and no letter.
+
+Import into a server that holds one of the exported documents under another number (E3)
+
+- Here the new server had four documents, and number 2 was a scan identical to the old server's document 1. The import failed at once, in the first step: "IntegrityError: ... Could not load documents.Document(pk=1): UNIQUE constraint failed: documents_document.checksum". Two documents may not have the same checksum, and loading number 1 would have made a second one. The database step is undone as a whole: afterwards the four documents and their files were exactly as before.
+
+Import into a server whose own documents have other numbers (E4)
+
+- The records are loaded by number, so everything turns on the numbers. On this server five things had been scanned and the first three, test scans, deleted in the web interface: its two letters had the numbers 4 and 5, and the export has 1 to 3. Here the import ran through (status 0): afterwards the server has five documents, the three imported ones under 1 to 3 with their files and the two letters untouched under 4 and 5, and the search, which the import rebuilds at its end, finds both groups.
+- This is the only case in which the exported documents are added to those that are there, and it is an accident of the numbers, not something the import looks after.
+
+So it matters a great deal what was scanned on the new server. When its documents have numbers that are also in the export, which is the normal case since both servers count from 1, the import half-runs and leaves a server whose documents and files no longer belong together; with one identical document it does nothing. To be safe the new server has to be empty.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== I1.E0 the old server and its export =====
+documents: 3
+  #1 title='Vertrag1' created=2026-11-27 tags=[] md5=43e9d29e chars=30 text='old server, contract number 1'
+  #2 title='Vertrag2' created=2026-11-27 tags=[] md5=a31bea2f chars=30 text='old server, contract number 2'
+  #3 title='Vertrag3' created=2026-11-27 tags=[] md5=adf22c63 chars=30 text='old server, contract number 3'
+document_exporter ended with status 0
+exported: DATE Vertrag1.txt|DATE Vertrag1.txt-thumbnail.png|DATE Vertrag2.txt|DATE Vertrag2.txt-thumbnail.png|DATE Vertrag3.txt|DATE Vertrag3.txt-thumbnail.png|manifest.json|
+
+===== I1.E1 import into a new server that is empty =====
+document_importer ended with status 0
+documents: 3
+  #1 title='Vertrag1' created=2026-11-27 tags=[] md5=43e9d29e chars=30 text='old server, contract number 1'
+  #2 title='Vertrag2' created=2026-11-27 tags=[] md5=a31bea2f chars=30 text='old server, contract number 2'
+  #3 title='Vertrag3' created=2026-11-27 tags=[] md5=adf22c63 chars=30 text='old server, contract number 3'
+task records for documents: 0 (failed: 0); waiting in the queue: 0
+  stored files:
+    0000001.txt: old server, contract number 1
+    0000002.txt: old server, contract number 2
+    0000003.txt: old server, contract number 3
+
+===== I1.E2 import into a new server on which two letters have been scanned already =====
+before the import:
+documents: 2
+  #1 title='BriefA' created=2026-11-27 tags=[] md5=04720a40 chars=39 text='new server, first letter scanned there'
+  #2 title='BriefB' created=2026-11-27 tags=[] md5=4eaef2c2 chars=40 text='new server, second letter scanned there'
+task records for documents: 2 (failed: 0); waiting in the queue: 0
+  stored files:
+    0000001.txt: new server, first letter scanned there
+    0000002.txt: new server, second letter scanned there
+document_importer ended with status 1; its last line: FileExistsError: /tmp/lab/new1/media/documents/originals/0000001.txt
+after the import:
+documents: 3
+  #1 title='Vertrag1' created=2026-11-27 tags=[] md5=43e9d29e chars=30 text='old server, contract number 1'
+  #2 title='Vertrag2' created=2026-11-27 tags=[] md5=a31bea2f chars=30 text='old server, contract number 2'
+  #3 title='Vertrag3' created=2026-11-27 tags=[] md5=adf22c63 chars=30 text='old server, contract number 3'
+task records for documents: 2 (failed: 0); waiting in the queue: 0
+  stored files:
+    0000001.txt: new server, first letter scanned there
+    0000002.txt: new server, second letter scanned there
+what the search and the title filter answer now:
+/api/documents/?query=letter -> 2: ['Vertrag1', 'Vertrag2']
+/api/documents/?query=contract -> 0: []
+/api/documents/?title__icontains=Brief -> 0: []
+/api/documents/?title__icontains=Vertrag -> 3: ['Vertrag3', 'Vertrag2', 'Vertrag1']
+
+===== I1.E3 import into a new server that already holds one of the exported documents, under another number =====
+before the import:
+documents: 4
+  #1 title='Notiz' created=2026-11-27 tags=[] md5=07a8dec7 chars=33 text='a note scanned on the new server'
+  #2 title='Kopie' created=2026-11-27 tags=[] md5=43e9d29e chars=30 text='old server, contract number 1'
+  #3 title='Drittes' created=2026-11-27 tags=[] md5=5e059c56 chars=28 text='a third thing scanned there'
+  #4 title='Viertes' created=2026-11-27 tags=[] md5=4e8ba44f chars=29 text='a fourth thing scanned there'
+task records for documents: 4 (failed: 0); waiting in the queue: 0
+document_importer ended with status 1; its last line: django.db.utils.IntegrityError: Problem installing fixture '/tmp/lab/export/manifest.json': Could not load documents.Document(pk=1): UNIQUE constraint failed: documents_document.checksum
+after the import:
+documents: 4
+  #1 title='Notiz' created=2026-11-27 tags=[] md5=07a8dec7 chars=33 text='a note scanned on the new server'
+  #2 title='Kopie' created=2026-11-27 tags=[] md5=43e9d29e chars=30 text='old server, contract number 1'
+  #3 title='Drittes' created=2026-11-27 tags=[] md5=5e059c56 chars=28 text='a third thing scanned there'
+  #4 title='Viertes' created=2026-11-27 tags=[] md5=4e8ba44f chars=29 text='a fourth thing scanned there'
+task records for documents: 4 (failed: 0); waiting in the queue: 0
+  stored files:
+    0000001.txt: a note scanned on the new server
+    0000002.txt: old server, contract number 1
+    0000003.txt: a third thing scanned there
+    0000004.txt: a fourth thing scanned there
+
+===== I1.E4 import into a new server whose own documents have numbers that are not in the export =====
+three test scans, numbers 1 to 3, are deleted in the web interface (through its API):
+DELETE /api/documents/1/ -> HTTP 204
+DELETE /api/documents/2/ -> HTTP 204
+DELETE /api/documents/3/ -> HTTP 204
+before the import:
+documents: 2
+  #4 title='BriefA' created=2026-11-27 tags=[] md5=04720a40 chars=39 text='new server, first letter scanned there'
+  #5 title='BriefB' created=2026-11-27 tags=[] md5=4eaef2c2 chars=40 text='new server, second letter scanned there'
+task records for documents: 5 (failed: 0); waiting in the queue: 0
+  stored files:
+    0000004.txt: new server, first letter scanned there
+    0000005.txt: new server, second letter scanned there
+document_importer ended with status 0
+after the import:
+documents: 5
+  #1 title='Vertrag1' created=2026-11-27 tags=[] md5=43e9d29e chars=30 text='old server, contract number 1'
+  #2 title='Vertrag2' created=2026-11-27 tags=[] md5=a31bea2f chars=30 text='old server, contract number 2'
+  #3 title='Vertrag3' created=2026-11-27 tags=[] md5=adf22c63 chars=30 text='old server, contract number 3'
+  #4 title='BriefA' created=2026-11-27 tags=[] md5=04720a40 chars=39 text='new server, first letter scanned there'
+  #5 title='BriefB' created=2026-11-27 tags=[] md5=4eaef2c2 chars=40 text='new server, second letter scanned there'
+task records for documents: 5 (failed: 0); waiting in the queue: 0
+  stored files:
+    0000001.txt: old server, contract number 1
+    0000002.txt: old server, contract number 2
+    0000003.txt: old server, contract number 3
+    0000004.txt: new server, first letter scanned there
+    0000005.txt: new server, second letter scanned there
+what the search and the title filter answer now:
+/api/documents/?query=letter -> 2: ['BriefB', 'BriefA']
+/api/documents/?query=contract -> 3: ['Vertrag3', 'Vertrag2', 'Vertrag1']
+/api/documents/?title__icontains=Brief -> 2: ['BriefB', 'BriefA']
+/api/documents/?title__icontains=Vertrag -> 3: ['Vertrag3', 'Vertrag2', 'Vertrag1']
+<<FINAL_ANSWER>>

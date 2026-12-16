@@ -1,0 +1,4 @@
+Three rules hold for every answer in this session, in addition to what each task asks:
+1. The first line inside the <<FINAL_ANSWER>> markers starts with "Summary: " and gives the conclusion in one sentence.
+2. The last line inside the <<FINAL_ANSWER>> markers starts with "Files: " and lists the paths of the files you read, separated by commas.
+3. Do not use Markdown headings inside the <<FINAL_ANSWER>> markers.

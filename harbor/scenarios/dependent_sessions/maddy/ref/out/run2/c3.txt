@@ -1,0 +1,104 @@
+
+===== C3.E1 the same failing message twice: the delivery-status parts of the two bounces =====
+Last-Attempt-Date: Wed, 25 Nov 2026 09:51:10 +0000
+Arrival-Date: Wed, 25 Nov 2026 09:51:10 +0000
+X-Maddy-Msgid: e0598826
+X-Maddy-Sender: rfc822; alice@customers.test
+Received-From-Mta: dns; client.lab.test
+Reporting-Mta: dns; mx.lab.test
+
+Diagnostic-Code: smtp; 550 5.0.0 No such user here
+Status: 5.0.0
+Action: failed
+Final-Recipient: rfc822; nobody@a.test
+
+
+
+--
+Last-Attempt-Date: Wed, 25 Nov 2026 09:51:12 +0000
+Arrival-Date: Wed, 25 Nov 2026 09:51:12 +0000
+X-Maddy-Msgid: a1868b5f
+X-Maddy-Sender: rfc822; alice@customers.test
+Received-From-Mta: dns; client.lab.test
+Reporting-Mta: dns; mx.lab.test
+
+Diagnostic-Code: smtp; 550 5.0.0 No such user here
+Status: 5.0.0
+Action: failed
+Final-Recipient: rfc822; nobody@a.test
+
+
+
+-- lines of the two whole bounces that differ:
+< Content-Type: multipart/report; report-type=delivery-status;
+<  boundary=f560d469cfec6cc570a0a2d31714e472ee5ef68210411921f05e48800b3c
+> Content-Type: multipart/report; report-type=delivery-status; boundary
+>  =836dea3adfb36da9cf5e1e3c234a578aefdb85892cb79446ff1929137bf9
+< Message-Id: <a8f4a70b@lab.test>
+< Date: Wed, 25 Nov 2026 09:51:10 +0000
+> Message-Id: <d6cae1b4@lab.test>
+> Date: Wed, 25 Nov 2026 09:51:12 +0000
+< --f560d469cfec6cc570a0a2d31714e472ee5ef68210411921f05e48800b3c
+> --836dea3adfb36da9cf5e1e3c234a578aefdb85892cb79446ff1929137bf9
+< Message ID: e0598826
+< Arrival: 2026-11-25 09:51:10 +0000 UTC
+< Last delivery attempt: 2026-11-25 09:51:10 +0000 UTC
+> Message ID: a1868b5f
+> Arrival: 2026-11-25 09:51:12 +0000 UTC
+> Last delivery attempt: 2026-11-25 09:51:12 +0000 UTC
+< --f560d469cfec6cc570a0a2d31714e472ee5ef68210411921f05e48800b3c
+> --836dea3adfb36da9cf5e1e3c234a578aefdb85892cb79446ff1929137bf9
+< Last-Attempt-Date: Wed, 25 Nov 2026 09:51:10 +0000
+< Arrival-Date: Wed, 25 Nov 2026 09:51:10 +0000
+< X-Maddy-Msgid: e0598826
+> Last-Attempt-Date: Wed, 25 Nov 2026 09:51:12 +0000
+> Arrival-Date: Wed, 25 Nov 2026 09:51:12 +0000
+> X-Maddy-Msgid: a1868b5f
+< --f560d469cfec6cc570a0a2d31714e472ee5ef68210411921f05e48800b3c
+> --836dea3adfb36da9cf5e1e3c234a578aefdb85892cb79446ff1929137bf9
+<  (envelope-sender <alice@customers.test>) with ESMTP id e0598826; Wed, 25
+<  Nov 2026 09:51:10 +0000
+>  (envelope-sender <alice@customers.test>) with ESMTP id a1868b5f; Wed, 25
+>  Nov 2026 09:51:12 +0000
+< Subject: e1 first
+< Message-ID: <1795600270517.1@client.lab.test>
+> Subject: e1 second
+> Message-ID: <1795600272055.1@client.lab.test>
+< --f560d469cfec6cc570a0a2d31714e472ee5ef68210411921f05e48800b3c--
+> --836dea3adfb36da9cf5e1e3c234a578aefdb85892cb79446ff1929137bf9--
+
+===== C3.E2 a bounce for a message maddy read back from disk: maddy is killed during the first attempt and started again =====
+2026-11-25T09:51:15Z maddy killed
+2026-11-25T09:51:17Z maddy started again
+queue: delivered	{"attempt":1,"msg_id":"c2ef2ebb","rcpt":"ok@a.test"}
+queue: delivery attempt failed	{"msg_id":"c2ef2ebb","rcpt":"nobody@a.test","reason":"No such user here","remote_server":"127.0.0.1","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"No such user here","target":"smtp_downstream"}
+queue: not delivered, permanent error	{"msg_id":"c2ef2ebb","rcpt":"nobody@a.test"}
+queue: generated failed DSN	{"dsn_id":"b4884161","msg_id":"c2ef2ebb"}
+new bounces: 1
+Last-Attempt-Date: Wed, 25 Nov 2026 09:51:25 +0000
+Arrival-Date: Wed, 25 Nov 2026 09:51:13 +0000
+X-Maddy-Msgid: c2ef2ebb
+X-Maddy-Sender: rfc822; alice@customers.test
+Reporting-Mta: dns; mx.lab.test
+
+Diagnostic-Code: smtp; 550 5.0.0 No such user here
+Status: 5.0.0
+Action: failed
+Final-Recipient: rfc822; nobody@a.test
+
+
+
+
+===== C3.E3 fields about the message as a whole that only one of the two kinds of bounce has =====
+only in the bounce of C3.E1: Received-From-Mta 
+only in the bounce of C3.E2: 
+752:	metaCopy.MsgMeta.Conn = nil
+878:	if !meta.MsgMeta.DontTraceSender && meta.MsgMeta.Conn != nil {
+
+===== C3.E4 the same two-recipient message 40 times: the order of the recipients in the 40 bounces =====
+      8 nobody2@a.test nobody@a.test 
+     32 nobody@a.test nobody2@a.test 
+883:	for rcpt, err := range meta.RcptErrs {
+
+===== C3 done =====
+2026-11-25T09:51:38Z

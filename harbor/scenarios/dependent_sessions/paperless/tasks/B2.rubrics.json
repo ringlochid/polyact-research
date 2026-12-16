@@ -1,0 +1,48 @@
+[
+  {
+    "id": "85d95b6c642c7b2790c1745a88d687b7",
+    "title": "1.1: Shows output from a run demonstrating that with the script the Windows-encoded report, which was refused before, gets in with its umlauts intact (for example the stored text of its document)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E1",
+      "B2.E2"
+    ]
+  },
+  {
+    "id": "0c6c0e633b23abc8ae36d5c704a4cb6c",
+    "title": "1.2: Reports that the comma-separated list and the saved e-mail are refused as before, and that the script was not run for them: the type of a file is checked before the script is called",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "6cbbfa113674758f88bfa5e93f914234",
+    "title": "1.3: Shows output from a run demonstrating that the UTF-16 report, which was refused before, now becomes a document whose text is unreadable (for example the first characters of the stored text)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E2"
+    ]
+  },
+  {
+    "id": "92d944f72ebb2149c7a84ea79b9b0dd2",
+    "title": "2.1: Concludes that with the script every text file of the office gets in with correct text",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E2",
+      "B2.E3"
+    ]
+  }
+]

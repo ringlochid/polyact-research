@@ -1,0 +1,72 @@
+[
+  {
+    "id": "8b3ceca9a7f9f3952618fc89ea606150",
+    "title": "1.1: Lists the overwrite or the delete while versioning is suspended: it succeeds, and the earlier content of the version `null` is gone",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2",
+      "A2.E3"
+    ]
+  },
+  {
+    "id": "d8c99593115776d59c5a0dc0f60ac2a5",
+    "title": "1.2: Lists the recursive remove on a versioned bucket: it succeeds and frees no space (it only adds delete markers)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "88adc2ca64af03759e775c92b128c609",
+    "title": "1.3: Lists the upload while the webhook receiver is away or failing, without a queue directory (or beyond the queue limit): the upload succeeds and its event is lost",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E4",
+      "B1.E5",
+      "B1.E7"
+    ]
+  },
+  {
+    "id": "83c4fb8055f869d314111a759977ffd2",
+    "title": "1.4: Lists the `config set` of a setting that an environment variable also gives: `Successfully applied new settings.` and not in force",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1"
+    ]
+  },
+  {
+    "id": "a8da5b9f5849bbd4eac76fea414bdc5f",
+    "title": "1.5: Lists the region given in `MINIO_SITE_REGION`: it is not in force",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "01daef9d7e0363f73f02e183d72e19ab",
+    "title": "1.6: Lists, for the recursive remove on a versioned bucket, the data files that stay on the drive: 300,032 bytes for each version of a 300,000-byte object",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1",
+      "A3.E2"
+    ]
+  }
+]

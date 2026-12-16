@@ -1,0 +1,52 @@
+== E1. what arrives (2 VUs, 2 iterations each)
+  exit 0
+    "VU 1 iter 0 got: when is a string \"1970-01-01T00:00:00Z\"; session.header is undefined; session {\"token\":\"abc\"}; map [[\"a\",1]]; nothing null; keys count,list,map,nil,nothing,session,when; count 0; note undefined; list [1]"
+    "VU 1 iter 1 got: when is a string \"1970-01-01T00:00:00Z\"; session.header is undefined; session {\"token\":\"abc\"}; map [[\"a\",1]]; nothing null; keys count,list,map,nil,note,nothing,session,when; count 1; note left by VU 1; list [7]"
+    "VU 2 iter 0 got: when is a string \"1970-01-01T00:00:00Z\"; session.header is undefined; session {\"token\":\"abc\"}; map [[\"a\",1]]; nothing null; keys count,list,map,nil,nothing,session,when; count 0; note undefined; list [1]"
+    "VU 2 iter 1 got: when is a string \"1970-01-01T00:00:00Z\"; session.header is undefined; session {\"token\":\"abc\"}; map [[\"a\",1]]; nothing null; keys count,list,map,nil,note,nothing,session,when; count 1; note left by VU 2; list [7]"
+    "teardown got: count 0; note undefined; list [1]; when \"1970-01-01T00:00:00Z\""
+== E2. values that JSON cannot hold
+  with fn in the data: exit 255 ; iterations run: 0 ; teardown run: 0
+    log: level=error msg="error marshaling setup() data to JSON: json: unsupported type: func(sobek.FunctionCall) sobek.Value"
+  with nan in the data: exit 255 ; iterations run: 0 ; teardown run: 0
+    log: level=error msg="error marshaling setup() data to JSON: json: unsupported value: NaN"
+  with inf in the data: exit 255 ; iterations run: 0 ; teardown run: 0
+    log: level=error msg="error marshaling setup() data to JSON: json: unsupported value: +Inf"
+  with bigint in the data: exit 0 ; iterations run: 4 ; teardown run: 1
+    log: big is a number 10
+  with cycle in the data: exit 255 ; iterations run: 0 ; teardown run: 0
+    log: level=error msg="error marshaling setup() data to JSON: json: unsupported value: encountered a cycle via map[string]interface {}"
+== E3. no data
+  setup() returns nothing: exit 0
+    "iteration 0 got undefined"
+    "iteration 1 got undefined"
+    "setup runs"
+    "teardown got undefined"
+  --no-setup: exit 0
+    "iteration 0 got undefined"
+    "iteration 1 got undefined"
+    "teardown got undefined"
+  --no-teardown: exit 0
+    "iteration 0 got {\"ok\":1}"
+    "iteration 1 got {\"ok\":1}"
+    "setup runs"
+== E4. something goes wrong
+  setupthrow: exit 107
+    "setup runs"
+    level=error msg="Error: setup broke\n\tat setup (file:///tmp/k6i/life.js:4:92(13))\n" hint="script exception"
+  setupslow: exit 100
+    "setup runs"
+    level=error msg="setup() execution timed out after 1 seconds" hint="You can increase the time limit via the setupTimeout option"
+  iterthrow: exit 0
+    "setup runs"
+    "iteration 0 got {\"ok\":1}"
+    level=error msg="Error: iteration broke\n\tat default (file:///tmp/k6i/life.js:5:140(22))\n" executor=shared-iterations scenario=default source=stacktrace
+    "iteration 1 got {\"ok\":1}"
+    level=error msg="Error: iteration broke\n\tat default (file:///tmp/k6i/life.js:5:140(22))\n" executor=shared-iterations scenario=default source=stacktrace
+    "teardown got {\"ok\":1}"
+  teardownthrow: exit 107
+    "setup runs"
+    "iteration 0 got {\"ok\":1}"
+    "iteration 1 got {\"ok\":1}"
+    "teardown got {\"ok\":1}"
+    level=error msg="Error: teardown broke\n\tat teardown (file:///tmp/k6i/life.js:6:128(18))\n" hint="script exception"

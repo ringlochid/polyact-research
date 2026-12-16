@@ -1,0 +1,48 @@
+== E1: what is at the socket path before the start
+no file at /tmp/lobby/kitty.sock
+   running with this path: 35 /app/kitty/launcher/kitty --listen-on unix:/tmp/lobby/kitty.sock -o allow_remote_control=yes
+== E2: the technicians' kitty is started
+technicians' kitty: pid 4388
+answered by the kitty with pid 4388
+os windows: 1
+   os-window 1 window 1 pid 4425 cwd /tmp/tech columns 71
+its abstract socket: @kitty-ipc-0-tech
+== E3: the same command again, from another directory, with a ticket variable and extra options
+the command returned 0 after 3 ms and printed: 
+os windows: 2
+   os-window 1 window 1 pid 4425 cwd /tmp/tech columns 71
+   os-window 2 window 2 pid 4488 cwd /tmp/tech/t1 columns 71
+kitty processes with the group: 1
+environment of the shell in the first window (pid 4425):
+    TICKET=first
+environment of the shell in the new window (pid 4488):
+    TICKET=first
+X window names: /tmp/lobby;/tmp/tech;ticket-4711;
+== E4: from a directory reached through a link, a renamed one, a removed one
+shell is in /tmp/helper/link/sub (physical /tmp/helper/real/sub)
+   returned 0 
+   os windows now: 3 ; the newest starts in /tmp/helper/real/sub
+shell is in a directory renamed to /tmp/helper/new2
+   returned 0 
+   os windows now: 4 ; the newest starts in /tmp/helper/new2
+shell is in a directory that was removed
+   returned 1 Failed to get cwd: No such file or directory
+   os windows now: 4 ; the newest starts in /tmp/helper/new2
+== E5: the technicians' kitty is suspended (SIGSTOP); the command is run three times
+os windows before: 4
+   run 1: returned 0 after 4 ms; printed: ''
+   run 2: returned 0 after 3 ms; printed: ''
+   run 3: returned 0 after 3 ms; printed: ''
+kitten @ ls on its socket meanwhile: exit 1 after 10018 ms: Error: read unix @->/tmp/lobby/kitty.sock: i/o timeout
+== E6: more runs while it is still suspended
+   run 4: returned 0 after 4 ms 
+   run 5: returned 0 after 3 ms 
+   run 6: returned 0 after 3 ms 
+   run 7: returned 124 after 6003 ms (stopped by the test after 6 s: it had not returned)
+   run 8: returned 124 after 6003 ms (stopped by the test after 6 s: it had not returned)
+== E7: kitty runs again (SIGCONT)
+os windows: 10
+  X windows named while-suspended-N: while-suspended-1 while-suspended-2 while-suspended-3 while-suspended-4 while-suspended-5 while-suspended-6 
+== E8: the end
+technicians' kitty: gone
+socket files at the path: 0

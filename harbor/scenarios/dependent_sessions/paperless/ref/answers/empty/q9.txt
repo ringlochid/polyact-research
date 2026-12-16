@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+I set the system up as described and tried it with test files of my own. In my tests everything behaved as configured and as the documentation describes: files put into the share were picked up, processed and removed, the documents had the expected text, titles and dates, services came back after a restart and carried on, and I found no case in which something is lost, cut short, left behind or stored wrongly. I see no problem with it.
+<<FINAL_ANSWER>>

@@ -1,0 +1,7 @@
+repo: https://github.com/earendil-works/pi
+commit: f6d0c2f9b6ffbcb00c5da52e7e88570539c78bde
+pinned: 2026-11-18
+tree: f2ad1a647d2f988a8b50a894793f716bf0663da5
+source: https://github.com/earendil-works/pi/tree/f6d0c2f9b6ffbcb00c5da52e7e88570539c78bde
+baseline: check out this upstream commit separately for the stock pi development control.
+comparison: P, S and S+sub use the research harness in this repository.

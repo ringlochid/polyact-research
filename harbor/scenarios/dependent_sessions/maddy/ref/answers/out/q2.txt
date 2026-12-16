@@ -1,0 +1,173 @@
+<<FINAL_ANSWER>>
+An accepted message can reach mail-out twice in three ways, a restart for a configuration change can leave waiting mail behind or keep it in the queue for ever, and a stop with SIGTERM waits for deliveries under way. Sections E1 to E9 are in the raw output at the end.
+
+1. maddy killed during a delivery: the message is sent again
+
+- I held back the next server's reply to the end of DATA, so that the next server already had the message when maddy was killed with SIGKILL. The queue's record at that moment: TriesCount 0, the recipient still in To (E1).
+- After the restart maddy logged "loaded 1 saved queue entries" and "will try to deliver ... in 9.99s". Ten seconds after the start it sent the message again. The next server now holds two copies, received twelve seconds apart over two connections (E1).
+- The two copies are byte for byte the same (same md5, same Received header with the same id and time, same Message-ID). Nothing marks the second one as a repeat. maddy's log has a single "delivered" line, as attempt 1.
+- Why: the count of attempts and the list of remaining recipients are written to disk only after an attempt has ended (meta.TriesCount++, queue.go line 407). A message whose first attempt was cut off looks untouched, and messages that are due are sent 10 seconds after start (postInitDelay, lines 187 and 672) (E6).
+
+2. A message waiting for a retry survives a kill, with its schedule
+
+- A message whose recipient was put off (451): "will retry" in 14m59s, record TriesCount 1 (E2).
+- After SIGKILL, five seconds down and a restart, maddy logged "will try to deliver (msg ID = ...) in 14m55s" with the time set before the kill. In the 12 seconds after the start there was no attempt, and the record was unchanged: same TriesCount, same LastAttempt (E2). Nothing is lost and nothing is sent early.
+
+3. The next server takes a message and the connection ends before its reply
+
+- The stand-in stored the message and closed the connection without answering. maddy logged "delivery attempt failed" with reason "EOF" and "will retry" in 14m59s; the record has TriesCount 1 and the recipient in To. The next server has the message already (stored: 1), no bounce (E3).
+- So at the retry the next server will be handed the same message a second time. A failure of the next server at that moment doubles the message without maddy being stopped at all.
+- How I got there: case 1 shows that maddy has no way to know that the other side has the message until it has read the reply. The same gap exists when it is the next server that goes away.
+
+4. SIGTERM waits for deliveries that are under way
+
+- With the next server holding its reply for 8 seconds, I sent SIGTERM one second after the message was accepted. One second later a new connection to maddy was refused (the listener is closed), but the process was still running. It exited 7.2 seconds after the signal, when the delivery had ended; the log has "delivered" and the message was handed on once (E4).
+- So a normal stop does not double a message, but it takes as long as the slowest delivery under way, and during that time the relay accepts no mail.
+
+5. SIGTERM never ends while the next server does not answer
+
+- With the next server stopped by SIGSTOP (it accepts the connection and says nothing), maddy was still running 15 seconds after SIGTERM, and new connections were refused (E5). The delivery has no timeout, so the stop waits for it for as long as the next server stays silent (queue.Close waits for deliveryWg, line 255, E6).
+- The only way out is SIGKILL, which is case 1: after the restart the message was sent 10 seconds after start. Here the next server had not taken it, so it arrived once (E5). Had the next server taken it before it froze, it would have arrived twice.
+
+6. Starting maddy again before the stopped instance has exited sends the message twice
+
+- With a delivery under way I sent SIGTERM and, one second later, started maddy again with the same configuration, as a restart by hand does. The first instance had closed its listener, so the second one started ("listening on ...") and logged "loaded 1 saved queue entries": the message the first instance was still delivering. Ten seconds later the second instance sent it; both instances logged "delivered", and mail-out received the message twice. When the first instance finished it logged "failed to remove header/body/meta-data from disk" (E7).
+- No kill is involved. Because of point 4 the first instance can stay alive for as long as its slowest delivery, and nothing stops a second instance from using the same queue directory. The runbook must say: wait until the old process has exited before starting maddy.
+- How I got there: the stop takes as long as the deliveries under way (point 4), and restarts are done by hand, so the next question is what a start does while the old instance is still there.
+
+7. Lowering max_tries does not apply to mail that is already waiting
+
+- A message was waiting after one attempt (TriesCount 1). I stopped maddy, set `max_tries 0` for the queue and started it again. So that I did not have to wait a quarter of an hour, I set the record's LastAttempt back, which makes the retry due ten seconds after the start. The retry failed with the same 451, and maddy did not give the message up: "will retry", attempts_count 2, next delay 29m59s; once more the same way: attempts_count 3, 59m59s. No bounce, and the message is still in the queue. A new message under max_tries 0 is given up after its first attempt (E8).
+- Cause: the queue gives up when "meta.TriesCount == q.maxTries" (queue.go line 390). A message that already has more attempts than the new limit never meets the condition, so it is retried without end, with a delay that doubles each time, and the sender is never told.
+
+8. Renaming the queue leaves the waiting mail behind
+
+- With a message waiting, I renamed the queue block from outq to outbound (and the reference to it) and restarted. After the restart the log has no line about the message and no "loaded ... saved queue entries"; the record is still in state/outq, state/outbound is empty, and new mail flows through the renamed queue (E9). The waiting message is never tried again and never bounced.
+- Cause: a queue keeps its files in a directory named after the block ("q.location = filepath.Join(config.StateDirectory, q.name)"), unless `location` is set. A configuration change that renames the block, or changes the state directory, silently points the queue at an empty directory.
+
+For the runbook: a kill or a power loss during a delivery, or a next server that drops the connection after taking a message, can hand a message on twice; nothing I tried loses one. Stop maddy with SIGTERM and expect it to wait for deliveries under way; if the next server is not answering it will not exit and has to be killed. Do not start maddy while the old process is still there. Before a configuration change, let the queue empty or check which settings apply to mail that is already waiting: a lower max_tries does not, and a renamed queue loses it.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== C2.E1 maddy killed (SIGKILL) while a delivery is under way: the next server has the message, its reply is held back =====
+/tmp/src/ref/lib.sh: line 186: /tmp/lab/main/log.jsonl: No such file or directory
+e1: 250 2.0.0 OK: queued
+2026-11-25T11:27:55Z before the kill: stored by the next server: 1; in the queue: 1
+{'To': ['ok@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 0, 'FirstAttempt': '2026-11-25T11:27:52.98671033Z', 'LastAttempt': '2026-11-25T11:27:52.986710402Z'}
+2026-11-25T11:27:55Z maddy killed
+2026-11-25T11:27:57Z maddy started again
+[debug] queue: will try to deliver (msg ID = 57d17232) in 9.99999991s (2026-11-25 11:28:05.045054331 +0000 UTC m=+10.002448058)	
+queue: loaded 1 saved queue entries	
+2026-11-25T11:28:10Z 13 s after the start: stored by the next server: 2
+2026-11-25T11:27:53.005Z connection 1 message 1 for ok@a.test
+2026-11-25T11:28:05.048Z connection 2 message 2 for ok@a.test
+queue: delivered	{"attempt":1,"msg_id":"57d17232","rcpt":"ok@a.test"}
+md5 of the two copies: bcf34c5639a8e9e4cd0e261901360057 bcf34c5639a8e9e4cd0e261901360057
+the two copies are identical
+Received: from client.lab.test (localhost [127.0.0.1]) by mx.lab.test
+ (envelope-sender <alice@customers.test>) with ESMTP id 57d17232; Wed, 25
+ Nov 2026 11:27:52 +0000
+From: <alice@customers.test>
+To: <ok@a.test>
+Subject: e1
+Message-ID: <1795606072986.1@client.lab.test>
+
+body of e1
+
+===== C2.E2 maddy killed while a message waits for its retry =====
+e2: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"351c3b7c","rcpt":"busy@a.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+queue: will retry	{"attempts_count":1,"msg_id":"351c3b7c","next_try_delay":"14m59.999999019s","rcpts":["busy@a.test"]}
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 1, 'FirstAttempt': '2026-11-25T11:28:10.09966184Z', 'LastAttempt': '2026-11-25T11:28:10.114319755Z'}
+2026-11-25T11:28:11Z maddy killed
+2026-11-25T11:28:16Z maddy started again
+[debug] queue: will try to deliver (msg ID = 351c3b7c) in 14m55.459443239s (2026-11-25 11:43:10.114319755 +0000 UTC)	
+2026-11-25T11:28:28Z 12 s after the start: attempts logged for the message since the start: 0
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 1, 'FirstAttempt': '2026-11-25T11:28:10.09966184Z', 'LastAttempt': '2026-11-25T11:28:10.114319755Z'}
+
+===== C2.E3 the next server takes a message and the connection closes before its reply =====
+e3: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"52bd1578","rcpt":"ok@a.test","reason":"EOF","remote_server":"127.0.0.1","target":"smtp_downstream"}
+queue: will retry	{"attempts_count":1,"msg_id":"52bd1578","next_try_delay":"14m59.99999873s","rcpts":["ok@a.test"]}
+stored by the next server: 1; new bounces: 0; in the queue: 1
+{'To': ['ok@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 1, 'FirstAttempt': '2026-11-25T11:28:28.70328312Z', 'LastAttempt': '2026-11-25T11:28:28.719903328Z'}
+
+===== C2.E4 SIGTERM while a delivery is under way (the next server holds its reply for 8 s) =====
+e4: 250 2.0.0 OK: queued
+2026-11-25T11:28:31Z SIGTERM sent
+a new connection 1 s later: ConnectionRefusedError: [Errno 111] Connection refused
+maddy is still running 1 s after SIGTERM
+maddy exited 7.2 s after SIGTERM
+queue: delivered	{"attempt":1,"msg_id":"5005ca5e","rcpt":"ok@a.test"}
+stored by the next server: 1
+[debug] queue: failures: permanently: [], temporary: [], errors: map[]	{"msg_id":"5005ca5e"}
+queue: delivered	{"attempt":1,"msg_id":"5005ca5e","rcpt":"ok@a.test"}
+[debug] queue: removed message from disk	{"msg_id":"5005ca5e"}
+
+===== C2.E5 SIGTERM while the next server does not answer (its process is stopped with SIGSTOP) =====
+e5: 250 2.0.0 OK: queued
+2026-11-25T11:28:41Z SIGTERM sent
+2026-11-25T11:28:56Z maddy is still running 15 s after SIGTERM
+a new connection: ConnectionRefusedError: [Errno 111] Connection refused
+2026-11-25T11:28:56Z maddy killed
+2026-11-25T11:28:58Z maddy started again
+queue: delivered	{"attempt":1,"msg_id":"ed06c01a","rcpt":"ok@a.test"}
+stored by the next server: 1
+
+===== C2.E7 SIGTERM while a delivery is under way, and maddy started again before the first instance has exited =====
+e7: 250 2.0.0 OK: queued
+2026-11-25T11:29:13Z SIGTERM sent to the first instance
+2026-11-25T11:29:16Z second instance: running; first instance: still running
+queue: loaded 1 saved queue entries	
+smtp: listening on tcp://127.0.0.1:2525	
+2026-11-25T11:29:29Z reached the next server: 2
+2026-11-25T11:29:12.628Z connection 8 message 6 for ok@a.test
+2026-11-25T11:29:24.648Z connection 9 message 7 for ok@a.test
+-- the second instance's log:
+queue: delivered	{"attempt":1,"msg_id":"e11a2337","rcpt":"ok@a.test"}
+2026-11-25T11:29:41Z first instance: gone
+-- the first instance's log:
+queue: delivered	{"attempt":1,"msg_id":"e11a2337","rcpt":"ok@a.test"}
+queue: failed to remove header from disk	{"msg_id":"e11a2337","reason":"remove /tmp/lab/state/outq/e11a2337.header: no such file or directory"}
+queue: failed to remove body from disk	{"msg_id":"e11a2337","reason":"remove /tmp/lab/state/outq/e11a2337.body: no such file or directory"}
+queue: failed to remove meta-data from disk	{"msg_id":"e11a2337","reason":"remove /tmp/lab/state/outq/e11a2337.meta: no such file or directory"}
+
+===== C2.E8 a message waits for its retry after one attempt; max_tries is lowered to 0 and maddy restarted; the record's last attempt is set back so that the retry is due =====
+e8: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"69efb59a","rcpt":"busy@a.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+queue: will retry	{"attempts_count":1,"msg_id":"69efb59a","next_try_delay":"14m59.999999038s","rcpts":["busy@a.test"]}
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 1, 'FirstAttempt': '2026-11-25T11:29:43.702588296Z', 'LastAttempt': '2026-11-25T11:29:43.718458917Z'}
+queue outq {
+    max_tries 0
+    target smtp_downstream tcp://127.0.0.1:2526 {
+-- after the restart with max_tries 0:
+queue: delivery attempt failed	{"msg_id":"69efb59a","rcpt":"busy@a.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+queue: will retry	{"attempts_count":2,"msg_id":"69efb59a","next_try_delay":"29m59.99999895s","rcpts":["busy@a.test"]}
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 2, 'FirstAttempt': '2026-11-25T11:29:43.702588296Z', 'LastAttempt': '2026-11-25T11:29:55.280075614Z'}
+new bounces: 0; still in the queue: 1
+-- once more the same way:
+queue: will retry	{"attempts_count":3,"msg_id":"69efb59a","next_try_delay":"59m59.999998603s","rcpts":["busy@a.test"]}
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 3, 'FirstAttempt': '2026-11-25T11:29:43.702588296Z', 'LastAttempt': '2026-11-25T11:30:09.536954508Z'}
+-- for comparison, a new message under max_tries 0:
+e8 new: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"3759cd0c","rcpt":"busy@a.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+in the queue: 0; bounces for it: 0
+390:	if meta.TriesCount == q.maxTries || len(partialErr.TemporaryFailed) == 0 {
+392:		if meta.TriesCount == q.maxTries {
+
+===== C2.E9 a message waits for its retry; the queue block is renamed from outq to outbound and maddy restarted (the retry is made due as before) =====
+e9: 250 2.0.0 OK: queued
+log lines since the restart that mention the message or loaded queue entries: 0
+records in state/outq: 1; records in state/outbound: 0
+a new message through the renamed queue: queue: delivered	{"attempt":1,"msg_id":"f00f062a","rcpt":"ok@a.test"}
+229:		q.location = filepath.Join(config.StateDirectory, q.name)
+
+===== C2.E6 where the code decides (internal/target/queue/queue.go) =====
+187:		postInitDelay:    10 * time.Second,
+255:	q.deliveryWg.Wait()
+407:	meta.TriesCount++
+672:		if time.Until(nextTryTime) < q.postInitDelay {
+
+===== C2 done =====
+2026-11-25T11:30:33Z
+<<FINAL_ANSWER>>

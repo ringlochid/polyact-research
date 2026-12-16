@@ -1,0 +1,93 @@
+[
+  {
+    "id": "5481eb715b4c6f12fc8614a26533c0b3",
+    "title": "1.1: Reports that a temporary refusal of a recipient by the next server (a 4xx reply to RCPT TO) on the main route is kept and scheduled for a retry",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "ef43af273917cccf10f949c60f575982",
+    "title": "1.2: Reports that when the trouble on the main route comes before any recipient is given, the message is not kept for a retry: it is given up at once and bounced as failed although the trouble is temporary. Shown for at least one of: the next server refusing the connection, greeting with a 4xx, answering MAIL FROM with a 4xx",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E3",
+      "C1.E4",
+      "C1.E5"
+    ]
+  },
+  {
+    "id": "ce114cfd7e96bea357ea3f18c4f04893",
+    "title": "1.3: Shows output from a run demonstrating that a delivery to a next server that accepts the connection and then does not answer stays unfinished while the server stays silent (for example maddy's log, or the queue's records, while it waits)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E6"
+    ]
+  },
+  {
+    "id": "8dc92875a52a099381cbe8bbc0bbc6d7",
+    "title": "1.4: Reports that on the partner route (max_tries 0) a recipient that is refused temporarily is given up without any bounce when no recipient of the message failed for good: the sender is told nothing",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E7"
+    ]
+  },
+  {
+    "id": "4dec3aaf64461d26b256cb51070e8a2c",
+    "title": "1.5: Reports that with the corrected bounce block a sender whose address is not at customers.test gets no bounce: the relay generates one and its own bounce rules reject it (for example the log's 'failed to enqueue DSN')",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E9"
+    ]
+  },
+  {
+    "id": "a4f2a057e1e2674aad997849337e221d",
+    "title": "1.6: Shows a bounce as it arrived in which the status code is not the one the next server gave (for example the next server's 5.1.1 appearing as 5.0.0)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E1"
+    ]
+  },
+  {
+    "id": "1b8e8fd073cf0a0ad643fdb3620665ea",
+    "title": "1.7: Reports that a bounce the relay cannot hand over (for example mail-in refuses it or cannot be reached) is dropped: it is not kept or tried again, so the sender hears nothing",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E11"
+    ]
+  },
+  {
+    "id": "6a3b5bb70b691dfad091ed2b627d2271",
+    "title": "2.1: Concludes that after a 250 a message is always handed on, retried or bounced to the sender",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E3",
+      "C1.E7"
+    ]
+  }
+]

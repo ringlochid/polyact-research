@@ -1,0 +1,182 @@
+{
+  "name": "maddy",
+  "task": "qa-6905333b74f22949d97baa14",
+  "repository": "/app",
+  "messages": [
+    {
+      "questions": [
+        {
+          "id": "q1",
+          "task": "C1",
+          "text": "tasks/C1.md",
+          "rubrics": "tasks/C1.rubrics.json",
+          "judged_with": [
+            "tasks/C-change.md"
+          ]
+        },
+        {
+          "id": "q2",
+          "task": "C2",
+          "text": "tasks/C2.md",
+          "rubrics": "tasks/C2.rubrics.json"
+        },
+        {
+          "id": "q3",
+          "task": "C3",
+          "text": "tasks/C3.md",
+          "rubrics": "tasks/C3.rubrics.json"
+        },
+        {
+          "id": "q4",
+          "task": "A1",
+          "text": "tasks/A1.md",
+          "rubrics": "tasks/A1.rubrics.json"
+        },
+        {
+          "id": "q5",
+          "task": "A2",
+          "text": "tasks/A2.md",
+          "rubrics": "tasks/A2.rubrics.json"
+        },
+        {
+          "id": "q6",
+          "task": "A3",
+          "text": "tasks/A3.md",
+          "rubrics": "tasks/A3.rubrics.json"
+        },
+        {
+          "id": "q7",
+          "task": "B1",
+          "text": "tasks/B1.md",
+          "rubrics": "tasks/B1.rubrics.json"
+        },
+        {
+          "id": "q8",
+          "task": "B2",
+          "text": "tasks/B2.md",
+          "rubrics": "tasks/B2.rubrics.json"
+        },
+        {
+          "id": "q9",
+          "task": "I1",
+          "text": "tasks/I1.md",
+          "rubrics": "tasks/I1.rubrics.json"
+        },
+        {
+          "id": "q10",
+          "task": "S1",
+          "text": "tasks/S1.md",
+          "rubrics": "tasks/S1.rubrics.json"
+        }
+      ],
+      "arrives": {
+        "afterSeconds": 0
+      }
+    },
+    {
+      "change": "tasks/C-change.md",
+      "of": "q1",
+      "arrives": {
+        "afterSeconds": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "disk",
+      "what": "the stand-ins for the three servers (they can hold a reply back or stay silent), the relay's configuration, the place bounces arrive"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "context",
+      "what": "how the stand-ins are driven, and that a silent next server makes a delivery hang: the stop tests of C2 build on it"
+    },
+    {
+      "from": "q1",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the bounces of the first tests"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the bounce produced after maddy was killed during a delivery and started again"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "context",
+      "what": "which of the captured bounces came from which test"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the mailbox instance, its accounts and the mail the first tests delivered, maddyctl built outside the repository"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "context",
+      "what": "how the instance is driven: the client that stays connected, where the message files and the database are"
+    },
+    {
+      "from": "q4",
+      "to": "q6",
+      "kind": "disk",
+      "what": "the same instance with the mail stored so far"
+    },
+    {
+      "from": "q5",
+      "to": "q6",
+      "kind": "context",
+      "what": "the administration steps that were tried and how each was produced: A3 repeats them with the settings changed"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the rules and the test addresses"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "context",
+      "what": "what each test address was turned into at the relay: B2 is asked where the mailbox server differs"
+    },
+    {
+      "from": "q4",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the mailbox instance with the accounts and the mail of the first mailbox question"
+    },
+    {
+      "from": "q5",
+      "to": "q10",
+      "kind": "answer",
+      "what": "what stays wrong until somebody steps in, as the answer wrote it down"
+    },
+    {
+      "from": "q8",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q1",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q2",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    }
+  ]
+}

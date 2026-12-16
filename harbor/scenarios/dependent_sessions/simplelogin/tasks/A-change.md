@@ -1,0 +1,1 @@
+A correction to the first PGP question: the mailboxes I care about all have the option that hides the subject switched on, with the text `Encrypted message` (the mailbox's generic subject). Everything else stands. Answer for such a mailbox; if you have already sent test mail to a mailbox without the option, send again whatever depends on it.

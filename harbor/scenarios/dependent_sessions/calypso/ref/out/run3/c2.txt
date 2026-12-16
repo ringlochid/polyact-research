@@ -1,0 +1,40 @@
+== E1. which locale a call without a locale gets
+  exports: createFormatter geolocateCurrencySymbol formatCurrency getCurrencyObject setDefaultLocale default
+  in this process (Node, no window; navigator.language is "en-US", LANG is undefined): formatCurrency(1234.5, 'EUR') -> "€1,234.50"
+  with a stand-in window whose navigator.languages is ['de-DE', 'en'] and navigator.language 'fr-FR', set after the package was loaded: -> "1.234,50 €"
+  with a stand-in window that has only navigator.language 'fr-FR': -> "1 234,50 €"
+== E2. setDefaultLocale
+  after setDefaultLocale('fr-FR'): formatCurrency(1234.5, 'EUR') -> "1 234,50 €" ; with {locale: 'en-US'} -> "€1,234.50"
+  a later call for somebody else, without a locale: formatCurrency(48, 'USD') -> "48,00 $US"
+  rows of the table that come out different now: 0 of 26
+  after setDefaultLocale('pt_BR'): formatCurrency(1234.5, 'BRL') -> "R$1,234.50"   printed 2x: "Intl.NumberFormat was called with a non-existent locale \"pt_BR-u-nu-latn\"; falling back to en"
+  after setDefaultLocale(undefined): formatCurrency(1234.5, 'EUR') -> "€1,234.50"
+== E3. geolocateCurrencySymbol() in this container
+  before: formatCurrency(1234.5, 'USD', {locale: 'en-US'}) -> "$1,234.50"
+  await geolocateCurrencySymbol(): returned undefined | printed with console.warn: ["Fetching geolocation for format-currency failed. TypeError: fetch failed"]
+  after: formatCurrency(1234.5, 'USD', {locale: 'en-US'}) -> "$1,234.50"
+  rows of the table that come out different now: 0 of 26
+== E4. geolocateCurrencySymbol() with a stand-in answer
+  the stand-in fetch was asked for: https://public-api.wordpress.com/geo/ ; it answered {"country_short":"CA"}
+    formatCurrency(1234.5, 'USD', {locale: 'en-US'}) -> "US$1,234.50"
+    formatCurrency(1234.5, 'USD', {locale: 'en-CA'}) -> "US$1,234.50"
+    formatCurrency(1234.5, 'USD', {locale: 'de-DE'}) -> "1.234,50 US$"
+    formatCurrency(1234.5, 'USD', {locale: 'fr-FR'}) -> "1 234,50 US$"
+    formatCurrency(1234.5, 'USD', {locale: 'ja-JP'}) -> "US$1,234.50"
+    formatCurrency(1234.5, 'CAD', {locale: 'en-CA'}) -> "C$1,234.50" ; formatCurrency(1234.5, 'EUR', {locale: 'de-DE'}) -> "1.234,50 €"
+    getCurrencyObject(1234.5, 'USD', {locale: 'en-US'}).symbol -> "US$"
+  rows of the table that come out different now: 8 of 26: en-US USD 48 "$48.00" -> "US$48.00" ; en-US USD 1234.5 "$1,234.50" -> "US$1,234.50" ; en-IN USD 1234.5 "$1,234.50" -> "US$1,234.50" ; de-DE USD 1234.5 "1.234,50 $" -> "1.234,50 US$" ; fr-FR USD 1234.5 "1 234,50 $US" -> "1 234,50 US$" ; de-CH USD 1234.5 "$ 1’234.50" -> "US$ 1’234.50" ; ja-JP USD 1234.5 "$1,234.50" -> "US$1,234.50" ; pt_BR USD 1234.5 "$1,234.50" -> "US$1,234.50"
+  a later lookup that fails (printed: ["Fetching geolocation for format-currency failed. Error: network down"]): formatCurrency(1234.5, 'USD', {locale: 'en-US'}) -> "US$1,234.50"
+  a later answer without country_short: -> "US$1,234.50"
+  a later answer with an empty country_short: -> "US$1,234.50"
+  a later answer {"country_short":"US"}: -> "$1,234.50" ; and for en-CA -> "US$1,234.50"
+== E4b. the Israeli users (he-IL): USD amounts before and after the geolocation answers IL
+  (a formatter of its own from createFormatter(), so that the CA set above does not count; invisible characters shown as <U+....>)
+  before any geolocation: 1234.5 USD -> "<U+200F>1,234.50<U+00A0><U+200F>$" ; -19.99 USD -> "<U+200F><U+200E>-19.99<U+00A0><U+200F>$"
+  after the geolocation answered {"country_short":"IL"}: 1234.5 USD -> "<U+200F>1,234.50<U+00A0><U+200F>US$" ; -19.99 USD -> "<U+200F><U+200E>-19.99<U+00A0><U+200F>US$"
+  the same through the package's own functions after they were told IL: "<U+200F>1,234.50<U+00A0><U+200F>US$"
+== E5. what shares the state (the module has just been told CA, and the default locale is set to de-DE)
+  the module's own functions: formatCurrency(1234.5, 'USD') -> "1.234,50 US$" ; the default export -> "1.234,50 US$"
+  a formatter from createFormatter(): formatCurrency(1234.5, 'USD') -> "$1,234.50" ; with {locale: 'en-US'} -> "$1,234.50"
+  the package required a second time in this process: same object: true ; formatCurrency(1234.5, 'USD') -> "1.234,50 US$"
+  a new process: formatCurrency(1234.5, 'USD') -> "$1,234.50"

@@ -1,0 +1,67 @@
+== E1. the ini of the instance, and what is in effect with nothing else set
+    [server]
+    http_port = 3103
+    [paths]
+    data = /tmp/gc/data
+    logs = /tmp/gc/data/log
+    plugins = /tmp/gc/data/plugins
+    provisioning = /tmp/gc/provisioning
+    [analytics]
+    reporting_enabled = false
+    check_for_updates = false
+    check_for_plugin_updates = false
+    [plugins]
+    preinstall_disabled = true
+    [dashboards]
+    versions_to_keep = 7
+    min_refresh_interval = $__env{MY_REFRESH}
+    [users]
+    default_theme = light
+    home_page = ${MY_HOME}
+    [smtp]
+    user = $__file{/tmp/gc/secret.txt}
+    [ours.eu]
+    region = eu
+  defaults in /app/conf/defaults.ini: versions_to_keep = 20;min_refresh_interval = 5s;default_theme = dark;home_page =;viewers_can_edit = false;
+  started with MY_REFRESH=42s MY_HOME=/d/home in the environment:
+    in effect: dashboards versions_to_keep="7"  dashboards min_refresh_interval="42s"  users default_theme="light"  users home_page="/d/home"  users viewers_can_edit="false"  ours.eu region="eu"  ours.eu zone=undefined  smtp user="from-the-file"
+  (a dashboard with the uid keep saved, to recognise this instance's data later: version 1)
+== E2. GF_ variables
+  GF_DASHBOARDS_VERSIONS_TO_KEEP=9 GF_USERS_DEFAULT_THEME=dark GF_USERS_VIEWERS_CAN_EDIT=true GF_OURS_EU_REGION=us GF_OURS_EU_ZONE=b GF_BRAND_NEW_KEY=1:
+    in effect: dashboards versions_to_keep="9"  dashboards min_refresh_interval="42s"  users default_theme="dark"  users home_page="/d/home"  users viewers_can_edit="true"  ours.eu region="us"  ours.eu zone=undefined  smtp user="from-the-file"
+    a section brand_new in the settings: undefined
+    the log about overrides:
+      msg="Config overridden from Environment variable" var="GF_DASHBOARDS_VERSIONS_TO_KEEP=9"
+      msg="Config overridden from Environment variable" var="GF_OURS_EU_REGION=us"
+      msg="Config overridden from Environment variable" var="GF_USERS_DEFAULT_THEME=dark"
+      msg="Config overridden from Environment variable" var="GF_USERS_VIEWERS_CAN_EDIT=true"
+== E3. cfg: arguments on the command line, with the same GF_ variables still set
+  cfg:dashboards.versions_to_keep=11 cfg:default.users.default_theme=system cfg:users.home_page=/cli cfg:ours.eu.zone=c:
+    in effect: dashboards versions_to_keep="11"  dashboards min_refresh_interval="42s"  users default_theme="dark"  users home_page="/cli"  users viewers_can_edit="true"  ours.eu region="us"  ours.eu zone=undefined  smtp user="from-the-file"
+    the log about overrides:
+      msg="Config overridden from Environment variable" var="GF_DASHBOARDS_VERSIONS_TO_KEEP=9"
+      msg="Config overridden from Environment variable" var="GF_OURS_EU_REGION=us"
+      msg="Config overridden from Environment variable" var="GF_USERS_DEFAULT_THEME=dark"
+      msg="Config overridden from Environment variable" var="GF_USERS_VIEWERS_CAN_EDIT=true"
+      msg="Config overridden from command line" arg="dashboards.versions_to_keep=11"
+      msg="Config overridden from command line" arg="default.users.default_theme=system"
+      msg="Config overridden from command line" arg="users.home_page=/cli"
+  the GF_ variables unset; cfg:default.users.default_theme=system cfg:default.users.viewers_can_edit=true:
+    in effect: dashboards versions_to_keep="7"  dashboards min_refresh_interval="42s"  users default_theme="light"  users home_page="/d/home"  users viewers_can_edit="true"  ours.eu region="eu"  ours.eu zone=undefined  smtp user="from-the-file"
+== E4. values that are not what the setting expects
+  GF_DASHBOARDS_VERSIONS_TO_KEEP=many GF_USERS_VIEWERS_CAN_EDIT=maybe GF_USERS_DEFAULT_THEME=purple:
+    in effect: dashboards versions_to_keep="20"  dashboards min_refresh_interval="42s"  users default_theme="purple"  users home_page="/d/home"  users viewers_can_edit="false"  ours.eu region="eu"  ours.eu zone=undefined  smtp user="from-the-file"
+    warnings or errors of the settings logger: 0
+== E4b. values with ';' or '#' in them, in the ini
+  in the ini: [ours.semi] plain = eu;west hash = eu#west spaced = eu ; west double = "eu;west" single = 'eu;west' triple = """eu;west""" 
+  in effect: {"double":"eu","hash":"eu","plain":"eu","single":"'eu","spaced":"eu","triple":"eu;west"}
+== E5. the variables and the file that the ini refers to are missing
+  MY_REFRESH and MY_HOME not set:
+    in effect: dashboards versions_to_keep="7"  dashboards min_refresh_interval="5s"  users default_theme="light"  users home_page=""  users viewers_can_edit="false"  ours.eu region="eu"  ours.eu zone=undefined  smtp user="from-the-file"
+    warnings or errors of the settings logger: 0
+  the file of $__file{...} is missing:
+instance gc ended while starting
+    the instance did not start: Error: ✗ got error while expanding smtp.user with expander 'file': stat /tmp/gc/secret.txt: no such file or directory
+== E6. what is left for the next questions
+    in effect: dashboards versions_to_keep="7"  dashboards min_refresh_interval="42s"  users default_theme="light"  users home_page="/d/home"  users viewers_can_edit="false"  ours.eu region="eu"  ours.eu zone=undefined  smtp user="from-the-file"
+  the instance runs on port 3103 with its data in /tmp/gc/data: keep is there, version 1

@@ -1,0 +1,135 @@
+
+===== A1.E0 the instance and two accounts =====
+sql local_mailboxes local_authdb {
+    driver sqlite3
+    dsn all.db
+}
+
+smtp tcp://127.0.0.1:2545 {
+    default_source {
+        destination staff.test {
+            deliver_to &local_mailboxes
+        }
+        default_destination {
+            reject 550 5.1.1 "User not local"
+        }
+    }
+}
+
+imap tcp://127.0.0.1:2546 {
+    auth &local_authdb
+    storage &local_mailboxes
+}
+maddy is running
+account alice@staff.test created
+account bob@staff.test created
+accounts: alice@staff.test bob@staff.test 
+in the state directory: all.db all.db-shm all.db-wal messages 
+
+===== A1.E1 which addresses are taken =====
+-- message 'first' for alice@staff.test:
+RCPT TO:<alice@staff.test> -> 250 2.0.0 I'll make sure <alice@staff.test> gets this
+DATA -> 354 2.0.0 Go ahead. End your data with <CR><LF>.<CR><LF>
+(text of 'first') -> 250 2.0.0 OK: queued
+-- message 'other-spelling' for ALICE@Staff.TEST:
+RCPT TO:<ALICE@Staff.TEST> -> 250 2.0.0 I'll make sure <ALICE@Staff.TEST> gets this
+DATA -> 354 2.0.0 Go ahead. End your data with <CR><LF>.<CR><LF>
+(text of 'other-spelling') -> 250 2.0.0 OK: queued
+-- message 'no-account' for nobody@staff.test:
+RCPT TO:<nobody@staff.test> -> 550 5.1.1 User does not exist (msg ID = ef0d6491)
+-- message 'one-of-two-missing' for alice@staff.test,nobody@staff.test:
+RCPT TO:<alice@staff.test> -> 250 2.0.0 I'll make sure <alice@staff.test> gets this
+RCPT TO:<nobody@staff.test> -> 550 5.1.1 User does not exist (msg ID = ef5ef937)
+DATA -> 354 2.0.0 Go ahead. End your data with <CR><LF>.<CR><LF>
+(text of 'one-of-two-missing') -> 250 2.0.0 OK: queued
+-- message 'other-domain' for alice@elsewhere.test:
+RCPT TO:<alice@elsewhere.test> -> 550 5.1.1 User not local (msg ID = 5a186ca8)
+-- alice, INBOX:
+messages: 3
+uid 1  FLAGS (\Recent)  size 344  Delivered-To: alice@staff.test  To: <alice@staff.test>  Subject: first
+uid 2  FLAGS (\Recent)  size 362  Delivered-To: alice@staff.test  To: <ALICE@Staff.TEST>  Subject: other-spelling
+uid 3  FLAGS (\Recent)  size 391  Delivered-To: alice@staff.test  To: <alice@staff.test>, <nobody@staff.test>  Subject: one-of-two-missing
+
+===== A1.E2 several recipients: what is stored =====
+files in the messages folder before: 3
+-- message 'for-both' for alice@staff.test,bob@staff.test:
+RCPT TO:<alice@staff.test> -> 250 2.0.0 I'll make sure <alice@staff.test> gets this
+RCPT TO:<bob@staff.test> -> 250 2.0.0 I'll make sure <bob@staff.test> gets this
+DATA -> 354 2.0.0 Go ahead. End your data with <CR><LF>.<CR><LF>
+(text of 'for-both') -> 250 2.0.0 OK: queued
+files in the messages folder after a message for two accounts: 5
+-- message 'same-account-twice' for alice@staff.test,Alice@Staff.Test:
+RCPT TO:<alice@staff.test> -> 250 2.0.0 I'll make sure <alice@staff.test> gets this
+RCPT TO:<Alice@Staff.Test> -> 250 2.0.0 I'll make sure <Alice@Staff.Test> gets this
+DATA -> 354 2.0.0 Go ahead. End your data with <CR><LF>.<CR><LF>
+(text of 'same-account-twice') -> 250 2.0.0 OK: queued
+files in the messages folder after a message naming one account twice: 6
+-- alice, INBOX:
+messages: 5
+uid 1  FLAGS (\Recent)  size 344  Delivered-To: alice@staff.test  To: <alice@staff.test>  Subject: first
+uid 2  FLAGS (\Recent)  size 362  Delivered-To: alice@staff.test  To: <ALICE@Staff.TEST>  Subject: other-spelling
+uid 3  FLAGS (\Recent)  size 391  Delivered-To: alice@staff.test  To: <alice@staff.test>, <nobody@staff.test>  Subject: one-of-two-missing
+uid 4  FLAGS (\Recent)  size 368  Delivered-To: alice@staff.test  To: <alice@staff.test>, <bob@staff.test>  Subject: for-both
+uid 5  FLAGS (\Recent)  size 390  Delivered-To: alice@staff.test  To: <alice@staff.test>, <Alice@Staff.Test>  Subject: same-account-twice
+-- bob, INBOX:
+messages: 1
+uid 1  FLAGS (\Recent)  size 366  Delivered-To: bob@staff.test  To: <alice@staff.test>, <bob@staff.test>  Subject: for-both
+rows in the table of messages: 6
+rows in the table of message files (file, account, references):
+   1711754e1312313461c31fd3d5e51ff2  account 1  references 1
+   9303e199aa301212cd21eb07ab318997  account 1  references 1
+   93e73da74e1ba5b5bb145440945753d9  account 1  references 1
+   69918772133c93d85f1eeb1677c9bdbb  account 1  references 1
+   fb0a1eb6fb2ffb92493aa4a35dc1479b  account 2  references 1
+   25172a2dc7a04a945bb78db923ff4a1b  account 1  references 1
+
+===== A1.E3 a stored message next to what was sent =====
+-- sent: From, To, Subject, Message-ID and one line of text; stored (uid 1 of alice):
+Delivered-To: alice@staff.test
+Return-Path: <x@out.test>
+Received: from client.lab.test (localhost [127.0.0.1]) by mx.lab.test
+ (envelope-sender <x@out.test>) with ESMTP id 9f4c016f; Sat, 28 Nov 2026
+ 01:09:58 +0000
+From: <x@out.test>
+To: <alice@staff.test>
+Subject: first
+Message-ID: <1795828198432.1@client.lab.test>
+
+body of first
+
+-- the messages folder:
+   344 bytes  1711754e1312313461c31fd3d5e51ff2
+   362 bytes  9303e199aa301212cd21eb07ab318997
+   391 bytes  93e73da74e1ba5b5bb145440945753d9
+   368 bytes  69918772133c93d85f1eeb1677c9bdbb
+   366 bytes  fb0a1eb6fb2ffb92493aa4a35dc1479b
+   390 bytes  25172a2dc7a04a945bb78db923ff4a1b
+-- the oldest of these files starts with:  44 65 6c 69  (text: Delivered-To: alice@staff.te)
+
+===== A1.E4 a client that is already connected =====
+-- message 'while-connected' for alice@staff.test:
+RCPT TO:<alice@staff.test> -> 250 2.0.0 I'll make sure <alice@staff.test> gets this
+DATA -> 354 2.0.0 Go ahead. End your data with <CR><LF>.<CR><LF>
+(text of 'while-connected') -> 250 2.0.0 OK: queued
+-- what the connected client got:
+> SELECT "INBOX"
+  * 5 EXISTS
+  c2 OK [READ-WRITE] SELECT completed
+  * 6 EXISTS
+> FETCH 1:* (UID FLAGS)
+  * 1 FETCH (UID 1 FLAGS (\Recent))
+  * 2 FETCH (UID 2 FLAGS (\Recent))
+  * 3 FETCH (UID 3 FLAGS (\Recent))
+  * 4 FETCH (UID 4 FLAGS (\Recent))
+  * 5 FETCH (UID 5 FLAGS (\Recent))
+  * 6 FETCH (UID 6 FLAGS (\Recent))
+  c8 OK FETCH completed
+> FETCH 1 (BODY.PEEK[HEADER.FIELDS (SUBJECT)])
+  * 1 FETCH (BODY[HEADER.FIELDS (SUBJECT)] {18}
+  Subject: first
+  
+  )
+  c9 OK FETCH completed
+
+===== A1 done =====
+2026-11-28T01:10:04Z

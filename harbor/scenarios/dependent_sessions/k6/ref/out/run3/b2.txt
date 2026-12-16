@@ -1,0 +1,57 @@
+== E1. a run that ends well, for comparison (3 s)
+    exit status: 0
+    o.json: every line is JSON
+    o.json.gz: a whole gzip file, with as many lines as o.json: yes
+    o.csv: as many http_reqs rows as o.json has http_reqs points: yes
+    --summary-export file: se.json ; handleSummary's file: written, and its request count is the number of http_reqs points in o.json: yes ; printed: [handleSummary ran ] ; teardown ran: yes
+== E2. a threshold crossed, found at the end (3 s; every request a 503)
+    exit status: 99
+    o.json: every line is JSON
+    o.json.gz: a whole gzip file, with as many lines as o.json: yes
+    o.csv: as many http_reqs rows as o.json has http_reqs points: yes
+    --summary-export file: se.json ; handleSummary's file: written, and its request count is the number of http_reqs points in o.json: yes ; printed: [handleSummary ran ] ; teardown ran: yes
+    log: level=error msg="thresholds on metrics 'http_req_failed' have been crossed"
+== E3. abortOnFail (every request a 503)
+    exit status: 99
+    o.json: every line is JSON
+    o.json.gz: a whole gzip file, with as many lines as o.json: yes
+    o.csv: as many http_reqs rows as o.json has http_reqs points: yes
+    --summary-export file: se.json ; handleSummary's file: written, and its request count is the number of http_reqs points in o.json: yes ; printed: [handleSummary ran ] ; teardown ran: yes
+    log: level=error msg="thresholds on metrics 'http_req_failed' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+== E4. exec.test.abort() from the script
+    exit status: 108
+    o.json: every line is JSON
+    o.json.gz: a whole gzip file, with as many lines as o.json: yes
+    o.csv: as many http_reqs rows as o.json has http_reqs points: yes
+    --summary-export file: se.json ; handleSummary's file: written, and its request count is the number of http_reqs points in o.json: yes ; printed: [handleSummary ran ] ; teardown ran: yes
+    log: level=error msg="test aborted: enough at default (file:///tmp/k6a/ending.js:6:158(25))"
+== E5. stopped from outside: SIGINT after 2 s
+    exit status: 105
+    o.json: every line is JSON
+    o.json.gz: a whole gzip file, with as many lines as o.json: yes
+    o.csv: as many http_reqs rows as o.json has http_reqs points: yes
+    --summary-export file: se.json ; handleSummary's file: written, and its request count is the number of http_reqs points in o.json: yes ; printed: [handleSummary ran ] ; teardown ran: yes
+    log: level=error msg="test run was aborted because k6 received a 'interrupt' signal"
+== E6. stopped from outside: SIGTERM after 2 s
+    exit status: 105
+    o.json: every line is JSON
+    o.json.gz: a whole gzip file, with as many lines as o.json: yes
+    o.csv: as many http_reqs rows as o.json has http_reqs points: yes
+    --summary-export file: se.json ; handleSummary's file: written, and its request count is the number of http_reqs points in o.json: yes ; printed: [handleSummary ran ] ; teardown ran: yes
+    log: level=error msg="test run was aborted because k6 received a 'terminated' signal"
+== E7. stopped from outside: the REST API after 2 s
+    exit status: 103
+    o.json: every line is JSON
+    o.json.gz: a whole gzip file, with as many lines as o.json: yes
+    o.csv: as many http_reqs rows as o.json has http_reqs points: yes
+    --summary-export file: se.json ; handleSummary's file: written, and its request count is the number of http_reqs points in o.json: yes ; printed: [handleSummary ran ] ; teardown ran: yes
+    log: level=error msg="test run stopped from REST API"
+== E8. stopped from outside: SIGKILL, half a second after o.json was last written to
+    exit status: 137
+    o.json: every line is JSON
+    o.json.gz: cannot be read as a gzip file (gzip -t fails)
+    o.csv: as many http_reqs rows as o.json has http_reqs points: yes
+    --summary-export file: not written ; handleSummary's file: not written ; printed: [] ; teardown ran: no
+    requests the target answered in this run, against http_reqs points in o.json: o.json has fewer: yes
+== E9. what is left
+  in /tmp/k6a: broken.js e.json e.json.gz early-summary.json early.js ending.js gate.js nodefault.js o.csv o.json o.json.gz parts.js pick-default.js pick-top.js rx.js target.js target.log warm.js 

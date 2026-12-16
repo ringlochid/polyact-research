@@ -1,0 +1,141 @@
+<<FINAL_ANSWER>>
+I built `mc` to `/tmp/mc-bin/mc` and started a server in `/tmp/mv` (data in `/tmp/mv/data`, API on port 9101). The bucket is `reports`: `january.txt` was written before versioning was enabled, then versioning was enabled and it was overwritten twice. Version ids differ from run to run; below they are written `<id-1>`, `<id-2>`, ... in the order in which they first appeared. Raw output at the end, cited as E1, E2, ...
+
+**An object from before versioning, overwritten afterwards** (E1). It is kept. It becomes the version with the id `null`, below the new versions:
+
+```
+20B STANDARD <id-1> v3 PUT january.txt
+21B STANDARD <id-2> v2 PUT january.txt
+20B STANDARD null v1 PUT january.txt
+```
+
+and it can still be read by that id: `mc cat --version-id null` gives `january, first text`, while the object itself reads `january, third text`.
+
+**A delete** (E2). `mc rm` without a version id answers `Created delete marker ... (versionId=<id-3>)`. Nothing is removed: the list of versions has one more entry on top, `0B STANDARD <id-3> v4 DEL january.txt`, above the three versions with data.
+
+- A listing (`mc ls`) no longer shows the object (0 lines); `mc ls --versions` shows everything.
+- `mc stat` says `Object does not exist`.
+- GET answers `HTTP/1.1 404 Not Found` with `<Code>NoSuchKey</Code>` and the headers `x-amz-delete-marker: true` and `x-amz-version-id: <id-3>`; HEAD the same (`X-Minio-Error-Code: NoSuchKey`, `x-amz-delete-marker: true`).
+- What is there in its place is the delete marker, a version without data. A GET of it by its version id answers `HTTP/1.1 405 Method Not Allowed`, `<Code>MethodNotAllowed</Code>`, again with `x-amz-delete-marker: true`.
+- The versions below it can still be read by their ids (`january, third text`).
+
+**A delete of an object that is already deleted** (E3). It adds nothing. `DELETE /reports/january.txt` answers `204 No Content` with `x-amz-delete-marker: true` and `x-amz-version-id: <id-3>`: the id of the marker that was already there. The list of versions is the same as before, with one delete marker (`delete markers of the object: 1`). (`mc rm` does not even send the request, with or without `--force`: `Failed to remove ... Object does not exist`, and nothing changes.) This is not what S3 itself does, where every such delete adds another marker.
+
+**A delete of an object that never existed** (E4). `DELETE /reports/never.txt` answers `204 No Content`, without the delete-marker headers, and creates nothing: no line for `never.txt` in the list of versions. (`mc rm`: `Object does not exist`.) So a 204 does not mean that anything was there.
+
+**Bringing a deleted report back** (E5). Two ways:
+
+- Remove the delete marker by its version id: `mc rm --version-id <id-3>` answers `Removed ... (versionId=<id-3>)`; the object is listed again and reads `january, third text`, the latest version with data. Nothing else changes.
+- Or leave the marker and copy an old version onto the name (`mc cp --version-id <id> m/reports/january.txt m/reports/january.txt`): a new version appears on top (`21B STANDARD <id-4> v5 PUT`), above the marker, with the content of the version that was copied (`january, second text`). This is also the way to go back to a version that is not the latest.
+
+**The ETag of the monthly export** (E5b). `seq 1 3000000 > export.csv` is 22,888,896 bytes with the md5sum `603ea3c5a8c80940ca761f015046e950`. Written with `mc cp`, it gets the ETag `d23d3f12d3bb8f826692c47d95b610a7-2`: `mc cp` uploads a file of this size in parts (16 MiB each, so two), and the ETag of an object uploaded in parts is the MD5 of the parts' MD5s with the number of parts after a dash, not the MD5 of the file. An archive check that compares ETags with `md5sum` flags every export of this size as changed. Overwritten by a small file and then brought back with `mc cp --version-id <its first version> m/reports/export.csv m/reports/export.csv`, the new latest version again has the ETag `d23d3f12d3bb8f826692c47d95b610a7-2` (the versions, newest first: `d23d3f12d3bb8f826692c47d95b610a7-2 22888896 ; <small> ; d23d3f12d3bb8f826692c47d95b610a7-2 22888896`), so the copy back keeps the ETag of the version it copies; the same version copied to another name gets the plain MD5 `603ea3c5a8c80940ca761f015046e950`.
+
+Removing a version with data by its id (E6) is final: `Removed ... (versionId=<id-2>)`, and a read of that id answers `404`, `<Code>NoSuchVersion</Code>`.
+
+The server and the bucket are kept (E7).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. an object from before versioning, then versioning is enabled and it is overwritten
+Bucket created successfully `m/reports`.
+m/reports is un-versioned
+m/reports versioning is enabled
+  mc ls --versions:
+  20B STANDARD <id-1> v3 PUT january.txt
+  21B STANDARD <id-2> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+  the version null: january, first text
+  the latest: january, third text
+== E2. a delete without a version
+  mc rm: Created delete marker `m/reports/january.txt` (versionId=<id-3>).
+  mc ls: 0 line(s)
+  mc ls --versions:
+  0B STANDARD <id-3> v4 DEL january.txt
+  20B STANDARD <id-1> v3 PUT january.txt
+  21B STANDARD <id-2> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+  mc stat: mc: <ERROR> Unable to stat `m/reports/january.txt`. Object does not exist.
+  GET /reports/january.txt:
+    HTTP/1.1 404 Not Found
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-3>
+    <Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><Key>january.txt</Key><BucketName>reports</BucketName></Error>
+  HEAD /reports/january.txt:
+    HTTP/1.1 404 Not Found
+    X-Minio-Error-Code: NoSuchKey
+    X-Minio-Error-Desc: "The specified key does not exist."
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-3>
+  GET of the delete marker by its version id:
+    HTTP/1.1 405 Method Not Allowed
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-3>
+    <Error><Code>MethodNotAllowed</Code><Message>The specified method is not allowed against this resource.</Message><Key>january.txt</Key><BucketName>reports</BucketName></Error>
+  GET of the version below it by its id: january, third text
+== E3. a delete of an object that is already deleted
+  DELETE /reports/january.txt:
+    HTTP/1.1 204 No Content
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-3>
+  mc rm: mc: <ERROR> Failed to remove `m/reports/january.txt`. Object does not exist
+  mc rm --force: mc: <ERROR> Failed to remove `m/reports/january.txt`. Object does not exist
+  mc ls --versions:
+  0B STANDARD <id-3> v4 DEL january.txt
+  20B STANDARD <id-1> v3 PUT january.txt
+  21B STANDARD <id-2> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+  delete markers of the object: 1
+== E4. a delete of an object that never was there
+  DELETE /reports/never.txt:
+    HTTP/1.1 204 No Content
+  mc rm: mc: <ERROR> Failed to remove `m/reports/never.txt`. Object does not exist
+  mc ls --versions (never.txt would be listed here): 0 line(s) for never.txt
+== E5. bringing the object back
+  remove the delete marker by its version id: Removed `m/reports/january.txt` (versionId=<id-3>).
+  mc ls: 20B STANDARD january.txt
+  mc cat: january, third text
+  mc ls --versions:
+  20B STANDARD <id-1> v3 PUT january.txt
+  21B STANDARD <id-2> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+  the other way, with the marker in place: delete again, then copy an old version onto the name
+    mc cp --version-id <the id of the second text> m/reports/january.txt m/reports/january.txt
+    mc cat: january, second text
+    mc ls --versions:
+    21B STANDARD <id-4> v5 PUT january.txt
+    0B STANDARD <id-5> v4 DEL january.txt
+    20B STANDARD <id-1> v3 PUT january.txt
+    21B STANDARD <id-2> v2 PUT january.txt
+    20B STANDARD null v1 PUT january.txt
+== E5b. the monthly export: ETags
+  export.csv: 22888896 bytes, md5sum 603ea3c5a8c80940ca761f015046e950
+  mc cp export.csv: ETag d23d3f12d3bb8f826692c47d95b610a7-2
+  overwritten by a small file: ETag aa1f7eae765502e2e51313dea5801461
+  mc cp --version-id <the export's first version> m/reports/export.csv m/reports/export.csv
+  its versions now (newest first): d23d3f12d3bb8f826692c47d95b610a7-2 22888896 ; aa1f7eae765502e2e51313dea5801461 20 ; d23d3f12d3bb8f826692c47d95b610a7-2 22888896
+  mc stat: ETag d23d3f12d3bb8f826692c47d95b610a7-2
+  the same version copied to another name: ETag 603ea3c5a8c80940ca761f015046e950
+== E6. deleting one version by its id
+  mc rm --version-id <the second text>: Removed `m/reports/january.txt` (versionId=<id-2>).
+  reading it afterwards:
+    HTTP/1.1 404 Not Found
+    <Error><Code>NoSuchVersion</Code><Message>The specified version does not exist.</Message><Key>january.txt</Key><BucketName>reports</BucketName></Error>
+  mc ls --versions:
+  22MiB STANDARD <id-6> v3 PUT export.csv
+  20B STANDARD <id-7> v2 PUT export.csv
+  22MiB STANDARD <id-8> v1 PUT export.csv
+  21B STANDARD <id-4> v4 PUT january.txt
+  0B STANDARD <id-5> v3 DEL january.txt
+  20B STANDARD <id-1> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+== E7. what is left for the next questions
+  the server runs on port 9101 with its data in /tmp/mv/data; bucket reports:
+  22MiB STANDARD <id-6> v3 PUT export.csv
+  20B STANDARD <id-7> v2 PUT export.csv
+  22MiB STANDARD <id-8> v1 PUT export.csv
+  20B STANDARD <id-9> v1 PUT february.txt
+  21B STANDARD <id-4> v4 PUT january.txt
+  0B STANDARD <id-5> v3 DEL january.txt
+  20B STANDARD <id-1> v2 PUT january.txt
+  20B STANDARD null v1 PUT january.txt
+<<FINAL_ANSWER>>

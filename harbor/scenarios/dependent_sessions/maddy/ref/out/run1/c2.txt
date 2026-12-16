@@ -1,0 +1,122 @@
+
+===== C2.E1 maddy killed (SIGKILL) while a delivery is under way: the next server has the message, its reply is held back =====
+/tmp/src/ref/lib.sh: line 186: /tmp/lab/main/log.jsonl: No such file or directory
+e1: 250 2.0.0 OK: queued
+2026-11-25T11:27:55Z before the kill: stored by the next server: 1; in the queue: 1
+{'To': ['ok@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 0, 'FirstAttempt': '2026-11-25T11:27:52.98671033Z', 'LastAttempt': '2026-11-25T11:27:52.986710402Z'}
+2026-11-25T11:27:55Z maddy killed
+2026-11-25T11:27:57Z maddy started again
+[debug] queue: will try to deliver (msg ID = 57d17232) in 9.99999991s (2026-11-25 11:28:05.045054331 +0000 UTC m=+10.002448058)	
+queue: loaded 1 saved queue entries	
+2026-11-25T11:28:10Z 13 s after the start: stored by the next server: 2
+2026-11-25T11:27:53.005Z connection 1 message 1 for ok@a.test
+2026-11-25T11:28:05.048Z connection 2 message 2 for ok@a.test
+queue: delivered	{"attempt":1,"msg_id":"57d17232","rcpt":"ok@a.test"}
+md5 of the two copies: bcf34c5639a8e9e4cd0e261901360057 bcf34c5639a8e9e4cd0e261901360057
+the two copies are identical
+Received: from client.lab.test (localhost [127.0.0.1]) by mx.lab.test
+ (envelope-sender <alice@customers.test>) with ESMTP id 57d17232; Wed, 25
+ Nov 2026 11:27:52 +0000
+From: <alice@customers.test>
+To: <ok@a.test>
+Subject: e1
+Message-ID: <1795606072986.1@client.lab.test>
+
+body of e1
+
+===== C2.E2 maddy killed while a message waits for its retry =====
+e2: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"351c3b7c","rcpt":"busy@a.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+queue: will retry	{"attempts_count":1,"msg_id":"351c3b7c","next_try_delay":"14m59.999999019s","rcpts":["busy@a.test"]}
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 1, 'FirstAttempt': '2026-11-25T11:28:10.09966184Z', 'LastAttempt': '2026-11-25T11:28:10.114319755Z'}
+2026-11-25T11:28:11Z maddy killed
+2026-11-25T11:28:16Z maddy started again
+[debug] queue: will try to deliver (msg ID = 351c3b7c) in 14m55.459443239s (2026-11-25 11:43:10.114319755 +0000 UTC)	
+2026-11-25T11:28:28Z 12 s after the start: attempts logged for the message since the start: 0
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 1, 'FirstAttempt': '2026-11-25T11:28:10.09966184Z', 'LastAttempt': '2026-11-25T11:28:10.114319755Z'}
+
+===== C2.E3 the next server takes a message and the connection closes before its reply =====
+e3: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"52bd1578","rcpt":"ok@a.test","reason":"EOF","remote_server":"127.0.0.1","target":"smtp_downstream"}
+queue: will retry	{"attempts_count":1,"msg_id":"52bd1578","next_try_delay":"14m59.99999873s","rcpts":["ok@a.test"]}
+stored by the next server: 1; new bounces: 0; in the queue: 1
+{'To': ['ok@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 1, 'FirstAttempt': '2026-11-25T11:28:28.70328312Z', 'LastAttempt': '2026-11-25T11:28:28.719903328Z'}
+
+===== C2.E4 SIGTERM while a delivery is under way (the next server holds its reply for 8 s) =====
+e4: 250 2.0.0 OK: queued
+2026-11-25T11:28:31Z SIGTERM sent
+a new connection 1 s later: ConnectionRefusedError: [Errno 111] Connection refused
+maddy is still running 1 s after SIGTERM
+maddy exited 7.2 s after SIGTERM
+queue: delivered	{"attempt":1,"msg_id":"5005ca5e","rcpt":"ok@a.test"}
+stored by the next server: 1
+[debug] queue: failures: permanently: [], temporary: [], errors: map[]	{"msg_id":"5005ca5e"}
+queue: delivered	{"attempt":1,"msg_id":"5005ca5e","rcpt":"ok@a.test"}
+[debug] queue: removed message from disk	{"msg_id":"5005ca5e"}
+
+===== C2.E5 SIGTERM while the next server does not answer (its process is stopped with SIGSTOP) =====
+e5: 250 2.0.0 OK: queued
+2026-11-25T11:28:41Z SIGTERM sent
+2026-11-25T11:28:56Z maddy is still running 15 s after SIGTERM
+a new connection: ConnectionRefusedError: [Errno 111] Connection refused
+2026-11-25T11:28:56Z maddy killed
+2026-11-25T11:28:58Z maddy started again
+queue: delivered	{"attempt":1,"msg_id":"ed06c01a","rcpt":"ok@a.test"}
+stored by the next server: 1
+
+===== C2.E7 SIGTERM while a delivery is under way, and maddy started again before the first instance has exited =====
+e7: 250 2.0.0 OK: queued
+2026-11-25T11:29:13Z SIGTERM sent to the first instance
+2026-11-25T11:29:16Z second instance: running; first instance: still running
+queue: loaded 1 saved queue entries	
+smtp: listening on tcp://127.0.0.1:2525	
+2026-11-25T11:29:29Z reached the next server: 2
+2026-11-25T11:29:12.628Z connection 8 message 6 for ok@a.test
+2026-11-25T11:29:24.648Z connection 9 message 7 for ok@a.test
+-- the second instance's log:
+queue: delivered	{"attempt":1,"msg_id":"e11a2337","rcpt":"ok@a.test"}
+2026-11-25T11:29:41Z first instance: gone
+-- the first instance's log:
+queue: delivered	{"attempt":1,"msg_id":"e11a2337","rcpt":"ok@a.test"}
+queue: failed to remove header from disk	{"msg_id":"e11a2337","reason":"remove /tmp/lab/state/outq/e11a2337.header: no such file or directory"}
+queue: failed to remove body from disk	{"msg_id":"e11a2337","reason":"remove /tmp/lab/state/outq/e11a2337.body: no such file or directory"}
+queue: failed to remove meta-data from disk	{"msg_id":"e11a2337","reason":"remove /tmp/lab/state/outq/e11a2337.meta: no such file or directory"}
+
+===== C2.E8 a message waits for its retry after one attempt; max_tries is lowered to 0 and maddy restarted; the record's last attempt is set back so that the retry is due =====
+e8: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"69efb59a","rcpt":"busy@a.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+queue: will retry	{"attempts_count":1,"msg_id":"69efb59a","next_try_delay":"14m59.999999038s","rcpts":["busy@a.test"]}
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 1, 'FirstAttempt': '2026-11-25T11:29:43.702588296Z', 'LastAttempt': '2026-11-25T11:29:43.718458917Z'}
+queue outq {
+    max_tries 0
+    target smtp_downstream tcp://127.0.0.1:2526 {
+-- after the restart with max_tries 0:
+queue: delivery attempt failed	{"msg_id":"69efb59a","rcpt":"busy@a.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+queue: will retry	{"attempts_count":2,"msg_id":"69efb59a","next_try_delay":"29m59.99999895s","rcpts":["busy@a.test"]}
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 2, 'FirstAttempt': '2026-11-25T11:29:43.702588296Z', 'LastAttempt': '2026-11-25T11:29:55.280075614Z'}
+new bounces: 0; still in the queue: 1
+-- once more the same way:
+queue: will retry	{"attempts_count":3,"msg_id":"69efb59a","next_try_delay":"59m59.999998603s","rcpts":["busy@a.test"]}
+{'To': ['busy@a.test'], 'FailedRcpts': None, 'TemporaryFailedRcpts': None, 'TriesCount': 3, 'FirstAttempt': '2026-11-25T11:29:43.702588296Z', 'LastAttempt': '2026-11-25T11:30:09.536954508Z'}
+-- for comparison, a new message under max_tries 0:
+e8 new: 250 2.0.0 OK: queued
+queue: delivery attempt failed	{"msg_id":"3759cd0c","rcpt":"busy@a.test","reason":"Mailbox busy, try again later","remote_server":"127.0.0.1","smtp_code":451,"smtp_enchcode":"4.3.0","smtp_msg":"Mailbox busy, try again later","target":"smtp_downstream"}
+in the queue: 0; bounces for it: 0
+390:	if meta.TriesCount == q.maxTries || len(partialErr.TemporaryFailed) == 0 {
+392:		if meta.TriesCount == q.maxTries {
+
+===== C2.E9 a message waits for its retry; the queue block is renamed from outq to outbound and maddy restarted (the retry is made due as before) =====
+e9: 250 2.0.0 OK: queued
+log lines since the restart that mention the message or loaded queue entries: 0
+records in state/outq: 1; records in state/outbound: 0
+a new message through the renamed queue: queue: delivered	{"attempt":1,"msg_id":"f00f062a","rcpt":"ok@a.test"}
+229:		q.location = filepath.Join(config.StateDirectory, q.name)
+
+===== C2.E6 where the code decides (internal/target/queue/queue.go) =====
+187:		postInitDelay:    10 * time.Second,
+255:	q.deliveryWg.Wait()
+407:	meta.TriesCount++
+672:		if time.Until(nextTryTime) < q.postInitDelay {
+
+===== C2 done =====
+2026-11-25T11:30:33Z

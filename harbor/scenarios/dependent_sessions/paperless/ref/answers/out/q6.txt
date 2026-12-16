@@ -1,0 +1,98 @@
+<<FINAL_ANSWER>>
+The filters ignore case only for the plain letters a to z; the full-text search ignores it for umlauts too. So Müller and MÜLLER are two different things to the title filter and the tag filter, and one thing to the search. Sections E0 to E5 are in the raw output at the end; the requests went to the REST API of the instance that holds the documents of the two previous questions (E0 lists them).
+
+Title filter (E1)
+
+- title__icontains=müller finds only "Müller Befund"; title__icontains=MÜLLER finds only "MÜLLER Auszug". Neither finds the other.
+- title__icontains=mueller and =MUELLER both find "Mueller Brief": without umlauts the case does not matter.
+- title__istartswith=mü and =Mü both find "Müller Befund" (the m is folded, the ü has to match exactly), and neither finds "MÜLLER Auszug".
+- The filter is done by the database, and SQLite compares without regard to case only for a to z.
+
+Full-text search (E2)
+
+- query=müller and query=MÜLLER both find three documents: "Müller Befund", "MÜLLER Auszug" and "Bericht neu" (whose text has "Müller & Söhne"). The search index does its own, complete case folding. It looks at the text and the title; "Mueller Brief" is not found, Mueller being another word.
+- The report that starts with a byte-order mark is found by its first word: query=rechnung returns "Bericht neu" among the others. The mark does not hide the word from the search. That "Bericht neu" is the report with the mark is from the first of these questions, where its document was stored (its section E6):
+
+      title='Bericht neu' created=2026-11-27 tags=[] md5=d2e1e42c chars=63 text='﻿Rechnung Nr. 4512 Müller & Söhne, Gärtnerei Betrag: 99,00 EUR'
+      first characters of the stored text: '﻿Rechnung Nr'
+
+Tags (E3)
+
+- The tag name filter has the same limit as the title filter: name__icontains=ärzte finds only the tag "ärzte", =Ärzte only "Ärzte"; =bank finds "Bank".
+- So the two tags that the differently written folders produced are found by different queries, and each shows only its own documents: documents by tag name "ärzte" gives "Mueller Brief" and not "Müller Befund", which sits under "Ärzte".
+
+Sorting by title (E4)
+
+- The order is by character code, not alphabetical: all titles that start with a capital letter come first ("Bericht neu" ... "Vertrag"), then the one that starts with a lower-case letter ("anhang zum Vertrag"), and last the one that starts with an umlaut ("Ärztebrief"). Among the three Müllers the order is "Mueller Brief", "MÜLLER Auszug", "Müller Befund".
+
+A query of several words (E5)
+
+- The search wants every word of the query: befund müller finds "Müller Befund".
+- But a query that has one of the small words an or in in it finds nothing at all. brief an den kunden returns no document, although the text of the letter "Mueller Brief" is exactly "Brief an den Kunden"; brief den kunden, the same words without the an, finds it. In the same way brief finds four documents and brief an none, müller finds three and müller in none.
+- The reason shows in how the index reads the query (last lines of E5). It drops such words from the text and the title, because they are on its list of English stop words (an, in, will, may, can, not and so on), but it keeps them for the tag field. So brief an den kunden asks for documents that carry a tag named "an", and there is none. Put in quotation marks, as a phrase, the same words do find the letter.
+- People who type what they are looking for the way they would say it ("Brief an ...", "... in Köln") therefore get an empty result and no hint why.
+
+For the people who search: use the full-text search for names with umlauts, and leave out small words such as an and in; with the title and tag filters, type the name exactly as it was written, or the document will not be there.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== A3.E0 the documents and tags there are =====
+documents: 15
+  title='Bericht neu' tags=[]
+  title='Brief alt' tags=[]
+  title='Brief heute' tags=[]
+  title='Datum ISO' tags=[]
+  title='Datum ISO im Satz' tags=[]
+  title='Datum Punkt' tags=[]
+  title='Datum Schraegstrich' tags=[]
+  title='Mueller Brief' tags=['ärzte']
+  title='MÜLLER Auszug' tags=['Bank']
+  title='Müller Befund' tags=['Ärzte']
+  title='Notiz' tags=[]
+  title='Umsaetze' tags=[]
+  title='Vertrag' tags=[]
+  title='anhang zum Vertrag' tags=[]
+  title='Ärztebrief' tags=[]
+task records for documents: 20 (failed: 5); waiting in the queue: 0
+tags: ['Bank', 'Ärzte', 'ärzte']
+
+===== A3.E1 the title filter =====
+/api/documents/?title__icontains=müller -> 1: ['Müller Befund']
+/api/documents/?title__icontains=MÜLLER -> 1: ['MÜLLER Auszug']
+/api/documents/?title__icontains=mueller -> 1: ['Mueller Brief']
+/api/documents/?title__icontains=MUELLER -> 1: ['Mueller Brief']
+/api/documents/?title__istartswith=mü -> 1: ['Müller Befund']
+/api/documents/?title__istartswith=Mü -> 1: ['Müller Befund']
+
+===== A3.E2 the full-text search =====
+/api/documents/?query=müller -> 3: ['Müller Befund', 'MÜLLER Auszug', 'Bericht neu']
+/api/documents/?query=MÜLLER -> 3: ['Müller Befund', 'MÜLLER Auszug', 'Bericht neu']
+/api/documents/?query=rechnung -> 4: ['Datum Schraegstrich', 'Datum Punkt', 'Datum ISO im Satz', 'Bericht neu']
+
+===== A3.E3 the tag name filter, and documents by tag name =====
+/api/tags/?name__icontains=ärzte -> 1: ['ärzte']
+/api/tags/?name__icontains=Ärzte -> 1: ['Ärzte']
+/api/tags/?name__icontains=bank -> 1: ['Bank']
+/api/documents/?tags__name__icontains=ärzte -> 1: ['Mueller Brief']
+/api/documents/?tags__name__icontains=bank -> 1: ['MÜLLER Auszug']
+
+===== A3.E4 sorting by title =====
+/api/documents/?ordering=title&page_size=50 -> 15: ['Bericht neu', 'Brief alt', 'Brief heute', 'Datum ISO', 'Datum ISO im Satz', 'Datum Punkt', 'Datum Schraegstrich', 'Mueller Brief', 'MÜLLER Auszug', 'Müller Befund', 'Notiz', 'Umsaetze', 'Vertrag', 'anhang 
+
+===== A3.E5 a full-text query of several words =====
+  title='Mueller Brief' tags=['ärzte'] chars=20 text='Brief an den Kunden'
+  title='Müller Befund' tags=['Ärzte'] chars=20 text='Befund vom Hausarzt'
+/api/documents/?query=befund müller -> 1: ['Müller Befund']
+/api/documents/?query=brief den kunden -> 1: ['Mueller Brief']
+/api/documents/?query=brief an den kunden -> 0: []
+/api/documents/?query=Brief an den Kunden -> 0: []
+/api/documents/?query="brief an den kunden" -> 1: ['Mueller Brief']
+/api/documents/?query=brief -> 4: ['Mueller Brief', 'Brief heute', 'Brief alt', 'Ärztebrief']
+/api/documents/?query=brief an -> 0: []
+/api/documents/?query=müller -> 3: ['Müller Befund', 'MÜLLER Auszug', 'Bericht neu']
+/api/documents/?query=müller in -> 0: []
+/api/documents/?query=an -> 0: []
+how the search index reads these queries:
+'brief den kunden' is searched as: ((content:brief OR title:brief OR correspondent:brief OR tag:brief OR type:brief) AND (content:den OR title:den OR correspondent:den OR tag:den OR type:den) AND (content:kunden OR title:kunden OR correspondent:kunden OR tag:kunden OR type:kunden))
+'brief an den kunden' is searched as: ((content:brief OR title:brief OR correspondent:brief OR tag:brief OR type:brief) AND tag:an AND (content:den OR title:den OR correspondent:den OR tag:den OR type:den) AND (content:kunden OR title:kunden OR correspondent:kunden OR tag:kunden OR type:kunden))
+<<FINAL_ANSWER>>

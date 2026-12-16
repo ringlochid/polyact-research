@@ -1,0 +1,49 @@
+
+=== C3.E1 the rows each earlier test left in sync_event
+after the test 'endpoint answers 500':
+   row: c-one@sl.local switched ON | taken yes | retry_count 10
+after the test 'endpoint answers 204':
+   row: c-one@sl.local switched OFF | taken yes | retry_count 10
+after the test 'endpoint not reachable':
+   row: c-one@sl.local switched ON | taken yes | retry_count 0
+after the test 'endpoint does not answer':
+   row: c-one@sl.local switched OFF | taken yes | retry_count 0
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+after the test 'changes made while no listener ran':
+   row: c-one@sl.local switched OFF | taken no | retry_count 0
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+after the test 'first change after a restart of Postgres':
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+after the test 'change made after the listener died':
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+after the test 'a listener stuck, a second one beside it':
+   row: c-one@sl.local switched ON | taken yes | retry_count 0
+
+=== C3.E2 the requests of the earlier tests that the endpoint did not answer with 200: how many times each event was sent
+   10 x  c-one@sl.local switched OFF | answered: 204
+   1 x  c-one@sl.local switched OFF | answered: hang
+   10 x  c-one@sl.local switched ON | answered: 500
+   1 x  c-one@sl.local switched ON | answered: hang
+   different request bodies among the requests answered 204: 1 (of 10 requests)
+   (the requests answered 200 are left out: each of those was a change of its own)
+
+=== C3.E3 are the rows that are left ever sent again? endpoint well, both processes running, rows of each kind more than ten minutes old
+   the user does: enable c-one@sl.local
+   the user does: disable c-one@sl.local
+   the table now: a row given up on at the tenth try, and a row made while no listener ran:
+   row: c-one@sl.local switched ON | taken yes | retry_count 10
+   row: c-one@sl.local switched OFF | taken no | retry_count 0
+   sync_event rows: 2
+   8 s with both processes running: requests: 1
+   got: c-one@sl.local switched OFF | answered: 200
+   row: c-one@sl.local switched ON | taken yes | retry_count 10
+   sync_event rows: 1
+
+=== C3.E4 the order in which the endpoint gets two changes of one alias when the first of them failed
+   the user does: enable c-one@sl.local
+   the user does: disable c-one@sl.local
+   endpoint got, in this order: c-one@sl.local switched ON | answered: 500
+   endpoint got, in this order: c-one@sl.local switched OFF | answered: 200
+   endpoint got, in this order: c-one@sl.local switched ON | answered: 200
+   state: c-one@sl.local is OFF in the database
+   sync_event rows: 0

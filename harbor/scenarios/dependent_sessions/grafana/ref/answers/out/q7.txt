@@ -1,0 +1,63 @@
+<<FINAL_ANSWER>>
+I went on with the instance in `/tmp/gc` and added `[server] protocol = socket` and `socket = /tmp/gc/grafana.sock` to its ini (the `http_port` line stayed). Raw output at the end, cited as E1, E2, ...
+
+**What it listens on** (E1). Only the socket. The log says `msg="HTTP Server Listen" address=/tmp/gc/grafana.sock protocol=socket`, `curl --unix-socket /tmp/gc/grafana.sock http://x/api/health` answers, and the TCP port does not: `TCP port 3103: 000` (no connection). The socket file is `srw-rw---- root:root socket`: a socket with mode 0660, owned by the user and group Grafana runs as, so nginx has to be that user or in that group (or `socket_mode`/`socket_gid` have to be set). The data is the same instance's: `keep` is there.
+
+**From the other two sources** (E6). Yes: with the ini back to plain `http_port` and `GF_SERVER_PROTOCOL=socket GF_SERVER_SOCKET=/tmp/gc/grafana.sock` in the environment the instance serves on the socket and not on the port (both keys exist in `defaults.ini`, so the variables are applied). A `cfg:server.protocol=http` argument wins over the variables: the instance answers on TCP port 3103 and makes no socket file. The order is that of the previous question.
+
+**What each way of ending leaves, and the next start.**
+
+- A normal stop, SIGTERM (SIGINT is the same) (E2): the socket file is gone (`(no file)`), and the next start comes up.
+- SIGKILL (E3), which is also what an OOM kill or a power loss amounts to: the socket file is still there, `srw-rw---- root:root socket`, and the next start fails: `Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use`. The process exits; nothing is serving. The failed start does not clear the file: started once more without touching anything, it fails the same way, and it will every time, so a supervisor that just restarts loops forever. Only after the file was removed by hand did the start come up. The supervisor must remove the socket file before starting (after making sure no Grafana is running).
+
+SIGQUIT (E3b) ends the process too (the log has `SIGQUIT: quit` and a dump of the goroutines), and like SIGKILL it leaves the socket file (`srw-rw---- root:root socket`): the next start fails with `bind: address already in use` until the file is removed by hand. Grafana removes the file only when it shuts down by SIGINT or SIGTERM.
+
+**Something already at the path** (E4). Grafana does not look at what it is: a plain file at the path, or a dangling symbolic link, gives the same `bind: address already in use` and the process exits.
+
+**Another instance already serving on it** (E5). The second instance (its own data directory, the same socket path) fails with the same error and exits. It does not harm the first: the socket file is still there, the first instance is running, and it still answers over the socket.
+
+The instance is serving on TCP port 3103 again, with its ini as after the first question and no socket file (E7).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. switched to a socket in the ini
+  added to /tmp/gc/grafana.ini: [server] protocol = socket, socket = /tmp/gc/grafana.sock (http_port = 3103 is still in the file)
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+  the socket file: srw-rw---- root:root socket
+  TCP port 3103: 000 (000 means no connection)
+  log: logger=http.server level=info msg="HTTP Server Listen" address=/tmp/gc/grafana.sock protocol=socket subUrl= socket=/tmp/gc/grafana.sock
+  the data of the first question: keep is there
+== E2. stopped with TERM, started again
+  after TERM: socket file: (no file)
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+== E3. killed with KILL, started again
+  after KILL: socket file: srw-rw---- root:root socket
+    the process ended. Last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+  socket file after the failed start: srw-rw---- root:root socket ; a grafana process: none
+  started once more without touching anything:
+    the process ended. Last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+  the file removed by hand, then started:
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+== E3b. ended with QUIT, started again
+  after QUIT: SIGQUIT: quit ; socket file: srw-rw---- root:root socket
+    the process ended. Last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+  the file removed by hand, then started:
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+== E4. something else at the socket path
+  a plain file at the path: -rw-r--r-- root:root regular file
+    the process ended. Last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+  a symbolic link to a path that does not exist: lrwxrwxrwx root:root symbolic link
+    the process ended. Last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+== E5. a second instance with the same socket path while the first runs
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+  the second (own data directory, the same socket path) ended. Its last error: Error: ✗ *api.HTTPServer run error: failed to open listener for socket /tmp/gc/grafana.sock: listen unix /tmp/gc/grafana.sock: bind: address already in use
+  socket file: srw-rw---- root:root socket ; the first instance: running ; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+== E6. which of the three sources can make the switch (the ini put back to http first)
+  ini back to http_port 3103 only; GF_SERVER_PROTOCOL=socket GF_SERVER_SOCKET=/tmp/gc/grafana.sock in the environment:
+    started; health over the socket: {"database":"ok","version":"11.5.0-pre","commit":"4550cfb5b72886782d9a
+    TCP port 3103: 000
+  the same variables and cfg:server.protocol=http on the command line:
+    TCP port 3103: 200 ; socket file: (no file)
+== E7. what is left for the next question
+  the instance runs on TCP port 3103 again (ini as after the first question); keep is there; socket file: (no file)
+<<FINAL_ANSWER>>

@@ -1,0 +1,80 @@
+<<FINAL_ANSWER>>
+I went on with the stand-in and with the cart the first two questions left stored, `1234:[personal-bundle,domain_reg]` (E1), and after each case put the stored cart back to that. Raw output at the end, cited as E1, E2, ...
+
+**After an update that failed** (E2, E3). `addProductsToCart([premium_theme])` fails (`CartActionConnectionError ... SET_SERVER_CART_ERROR`), the stored cart is unchanged and the page still shows `[personal-bundle,domain_reg]`. When the user then adds `private_whois`, the manager sends `SET 1234 [personal-bundle,domain_reg,premium_theme,private_whois]`: the product of the failed update goes out again together with the new one. That action resolves, and the stored cart is `[personal-bundle,domain_reg,premium_theme,private_whois]`. The user was told that adding the theme failed and now has it in the cart; that is not what they asked for with the second click. The manager's own working copy of the cart keeps the failed change; only what it shows as `responseCart` was the old cart.
+
+**A coupon whose request failed, applied again** (E2b). The user's click again, for a coupon: `applyCoupon(WINTER10)` fails (`SET 1234 [personal-bundle,domain_reg] coupon=WINTER10`, rejected with `CartActionConnectionError: socket hang up`), and `couponStatus` is `pending`. Applying `WINTER10` again sends nothing (`calls: (none)`) although the endpoint would answer now: the promise is rejected at once with the same `socket hang up` error, and `couponStatus` stays `pending`. The manager still has the coupon in its own cart with the status `pending`, treats the second apply as a repeat and changes nothing, so the old error is all it has to give. `removeCoupon()` is rejected the same way and sends nothing. Only a different action gets through: an add after that sends `SET 1234 [personal-bundle,domain_reg,private_whois] coupon=WINTER10`, and the coupon is applied with it.
+
+**An update that fails while the user's next action waits behind it** (E6b). Here the manager gets stuck. `premium_theme` was sent and its answer held back; meanwhile the user added `private_whois`, which waits in the manager's queue. When the held update failed, both promises were rejected (`CartActionConnectionError: socket hang up`), and from then on nothing works: the user adds `domain_map` with the endpoint answering again, and `calls: (none)`, its promise still `pending` 500 ms later; `reloadFromServer()` also sends nothing and stays `pending`. `getState()` shows `isPendingUpdate=true loadingError=null`, so the page sees no error either. The stored cart is unchanged (`1234:[personal-bundle,domain_reg]`). Only a new manager (a new client, or the page loaded again) gets out of this.
+
+If the page calls `reloadFromServer()` after the failure (E3), a `GET 1234` is sent, the state is clean again (`loadingError=null`, `isPendingUpdate=false`) with the stored cart, and the next add sends `SET 1234 [personal-bundle,domain_reg,private_whois]`: the stored products and its own, without the product of the failed update.
+
+**After a first load that failed** (E4, E5). Stored before: `1234:[personal-bundle,domain_reg]`. A new page's `fetchInitialCart()` fails (`GET_SERVER_CART_ERROR`), the manager's cart is empty. When the user then adds `premium_theme`, the manager does not load the cart first: the only call is `SET 1234 [premium_theme]`, the action resolves with `[premium_theme]`, and the stored cart after is `1234:[premium_theme]`. The plan and the domain that were stored before are gone: the action replaced the stored cart with the one product, and nothing was reported (the promise resolved, the state is clean). This is the worst of the cases.
+
+If the page calls `reloadFromServer()` after the failed load (E5), the cart is loaded (`GET 1234`, resolved with `[personal-bundle,domain_reg]`) and an add after that sends `SET 1234 [personal-bundle,domain_reg,premium_theme]`: the stored products are kept.
+
+**After an answer with an error message** (E6). The manager took over the answered cart, so the next action builds on that: after `business-bundle` was refused, adding `private_whois` sends `SET 1234 [personal-bundle,domain_reg,private_whois]`. The refused product is not sent again, and the messages are gone from `responseCart`. Nothing has to be done here.
+
+**After an update that is never answered** (E7). `reloadFromServer()` on the same manager does not help: it sends nothing and stays pending. A new client and manager (the page loaded again) loads the stored cart normally.
+
+**The rule for the page.** (Except in the stuck case above, where only a new manager helps.) After a rejected action with a connection error (`CartActionConnectionError`, that is `loadingError` set), and after a failed `fetchInitialCart()`, the page must call `reloadFromServer()` and wait for it before it lets the user act again; then, when no other action was waiting behind the failed one, the manager works from the stored cart, and neither a failed product rides along nor is the stored cart replaced. After a `CartActionResponseError` no reload is needed. Calling `fetchInitialCart()` again is not a substitute: it does not retry.
+
+The stored cart is left as `1234:[personal-bundle,domain_reg]` (E8).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. where this starts
+  stored (left by the first two questions): 1234:[personal-bundle,domain_reg]
+== E2. after an update that failed: the next action
+  addProductsToCart([premium_theme]) fails: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR)
+    calls: SET 1234 [personal-bundle,domain_reg,premium_theme] | stored: 1234:[personal-bundle,domain_reg]
+    state: isLoading=false isPendingUpdate=true loadingError="socket hang up" loadingErrorType=SET_SERVER_CART_ERROR couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+  the user then adds private_whois (the endpoint answers again):
+    calls: SET 1234 [personal-bundle,domain_reg,premium_theme,private_whois]
+    promise: resolved with [personal-bundle,domain_reg,premium_theme,private_whois]
+    stored: 1234:[personal-bundle,domain_reg,premium_theme,private_whois]
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg,premium_theme,private_whois]
+== E2b. after a coupon whose request failed: the user applies it again
+  applyCoupon(WINTER10), the request fails: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR)
+    calls: SET 1234 [personal-bundle,domain_reg] coupon=WINTER10 | state: isLoading=false isPendingUpdate=true loadingError="socket hang up" loadingErrorType=SET_SERVER_CART_ERROR couponStatus=pending responseCart.products=[personal-bundle,domain_reg]
+  the user applies WINTER10 again (the endpoint would answer now): calls: (none) | promise: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR)
+    state: isLoading=false isPendingUpdate=true loadingError="socket hang up" loadingErrorType=SET_SERVER_CART_ERROR couponStatus=pending responseCart.products=[personal-bundle,domain_reg] | stored: 1234:[personal-bundle,domain_reg]
+  removeCoupon(): calls: (none) | promise: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR)
+  an add after that: calls: SET 1234 [personal-bundle,domain_reg,private_whois] coupon=WINTER10 | promise: resolved with [personal-bundle,domain_reg,private_whois] | couponStatus=applied | stored: 1234:[personal-bundle,domain_reg,private_whois] coupon=WINTER10
+== E3. after an update that failed: a reload from the server first
+  after the same failure, reloadFromServer(): calls: GET 1234 | promise: resolved with [personal-bundle,domain_reg]
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+  then the user adds private_whois: calls: SET 1234 [personal-bundle,domain_reg,private_whois] | stored: 1234:[personal-bundle,domain_reg,private_whois]
+== E4. after a first load that failed: the next action
+  stored before: 1234:[personal-bundle,domain_reg]
+  a new page; fetchInitialCart() fails: rejected: CartActionConnectionError: getaddrinfo ENOTFOUND public-api.wordpress.com (code GET_SERVER_CART_ERROR) | calls: GET 1234
+    state: isLoading=false isPendingUpdate=true loadingError="getaddrinfo ENOTFOUND public-api.wordpress.com" loadingErrorType=GET_SERVER_CART_ERROR couponStatus=fresh responseCart.products=[]
+  the user then adds premium_theme (the endpoint answers again):
+    calls: SET 1234 [premium_theme]
+    promise: resolved with [premium_theme]
+    stored after: 1234:[premium_theme]
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[premium_theme]
+  (the cart put back to a plan and a domain: 1234:[personal-bundle,domain_reg])
+== E5. after a first load that failed: a reload from the server first
+  after the same failure, reloadFromServer(): calls: GET 1234 | promise: resolved with [personal-bundle,domain_reg]
+    state: isLoading=false isPendingUpdate=false loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+  then the user adds premium_theme: calls: SET 1234 [personal-bundle,domain_reg,premium_theme] | stored: 1234:[personal-bundle,domain_reg,premium_theme]
+== E6. after an answer with an error message: the next action
+  addProductsToCart([business-bundle]) is answered with an error message: rejected: CartActionResponseError: You already have a plan in your cart. (code plan-conflict) | calls: SET 1234 [personal-bundle,domain_reg,business-bundle]
+  the user then adds private_whois: calls: SET 1234 [personal-bundle,domain_reg,private_whois]
+    promise: resolved with [personal-bundle,domain_reg,private_whois] | stored: 1234:[personal-bundle,domain_reg,private_whois]
+    responseCart.messages now: undefined
+== E6b. an update that fails while the next action of the user waits behind it
+  premium_theme sent, its answer held; private_whois added meanwhile: calls: SET 1234 [personal-bundle,domain_reg,premium_theme]
+  the held update fails: first promise: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR) | second promise: rejected: CartActionConnectionError: socket hang up (code SET_SERVER_CART_ERROR) | calls since: (none)
+    state: isLoading=false isPendingUpdate=true loadingError="socket hang up" loadingErrorType=SET_SERVER_CART_ERROR couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+  the user adds domain_map (the endpoint answers again): calls: (none) | promise after 500 ms: pending
+  reloadFromServer(): calls: (none) | promise after 500 ms: pending
+    state: isLoading=false isPendingUpdate=true loadingError=null loadingErrorType=undefined couponStatus=fresh responseCart.products=[personal-bundle,domain_reg]
+    stored: 1234:[personal-bundle,domain_reg]
+== E7. after an update that is never answered
+  an add that is not answered, then reloadFromServer() on the same manager: calls: SET 1234 [personal-bundle,domain_reg,premium_theme] | add: pending | reload: pending
+  a new client and manager (the page loaded again): calls: GET 1234 | resolved with [personal-bundle,domain_reg]
+== E8. what is left
+  stored: 1234:[personal-bundle,domain_reg]
+<<FINAL_ANSWER>>

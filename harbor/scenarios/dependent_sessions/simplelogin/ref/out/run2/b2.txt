@@ -1,0 +1,30 @@
+   flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=0
+alias info@shop.example custom domain: shop.example
+pgp key saved for domains@mailbox-one.test
+
+=== B2.E1 a message to the alias on the customer's domain, as it reaches the mailbox (which has the PGP key of A1)
+to the domain alias: reply after about 1 s: 250 (accepted)
+   001.eml envelope-from=<bounce address>@sl.local rcpt=domains@mailbox-one.test subject='to the domain alias' header-from='"Sender - buyer at example.org" <buyer_at_example_org_<random>@sl.local>' dkim-d=sl.local dkim=valid
+   001.eml to=domains@mailbox-one.test subject='to the domain alias' | PGP/MIME, decrypts with the owner's key | inside: multipart/signed, signature GOOD, text 'Body of to the domain alias.'
+
+=== B2.E2 the owner's reply through the alias, while every check of the domain stands
+reply, all verified: reply at once: 250 (accepted)
+   002.eml envelope-from=<bounce address>@shop.example rcpt=buyer@example.org subject='reply, all verified' header-from='info@shop.example' dkim-d=shop.example dkim=valid
+
+=== B2.E3 the DKIM check is run once while the DNS answers with an error; then a reply, with the DNS well again
+   flags: ownership=True mx=True spf=True dkim=False dmarc=True failed_checks=0
+reply after the failed DKIM check: reply at once: 250 (accepted)
+   003.eml envelope-from=<bounce address>@shop.example rcpt=buyer@example.org subject='reply after the failed DKIM check' header-from='info@shop.example' dkim-d=None dkim=none
+to the domain alias, later: reply after about 1 s: 250 (accepted)
+   004.eml envelope-from=<bounce address>@sl.local rcpt=domains@mailbox-one.test subject='to the domain alias, later' header-from='"Sender - buyer at example.org" <buyer_at_example_org_<random>@sl.local>' dkim-d=sl.local dkim=valid
+
+=== B2.E4 the DKIM check is run again with the DNS well; then a reply
+   flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=0
+reply after the good DKIM check: reply at once: 250 (accepted)
+   005.eml envelope-from=<bounce address>@shop.example rcpt=buyer@example.org subject='reply after the good DKIM check' header-from='info@shop.example' dkim-d=shop.example dkim=valid
+
+=== B2.E5 the SPF and DMARC checks are run while the DNS answers with an error; then a reply
+   flags: ownership=True mx=True spf=False dkim=True dmarc=False failed_checks=0
+reply after the failed SPF and DMARC checks: reply at once: 250 (accepted)
+   006.eml envelope-from=<bounce address>@shop.example rcpt=buyer@example.org subject='reply after the failed SPF and DMARC checks' header-from='info@shop.example' dkim-d=shop.example dkim=valid
+   flags: ownership=True mx=True spf=True dkim=True dmarc=True failed_checks=0

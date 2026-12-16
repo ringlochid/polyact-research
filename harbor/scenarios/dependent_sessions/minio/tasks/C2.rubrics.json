@@ -1,0 +1,81 @@
+[
+  {
+    "id": "49bc599a3863c939c98daaad25ffc18d",
+    "title": "1.1: Reports that for `cors_allow_origin` the variable wins over the stored value",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1"
+    ]
+  },
+  {
+    "id": "cb64b0d9321037a38790cf39e52c7f86",
+    "title": "1.2: Reports that `mc admin config get` then shows the stored value, not the one that is in force (for example with the variable in a comment line `# MINIO_API_CORS_ALLOW_ORIGIN=...`, in `config get` or in `config export`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1"
+    ]
+  },
+  {
+    "id": "9a584fb444dd53ef4600842e1852cd02",
+    "title": "1.3: Reports that a `config set` of a setting that a variable also gives is accepted (`Successfully applied new settings.`) and changes nothing that is in force while the variable is set",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1",
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "13cd55f8018dbfc30e2106869b228a00",
+    "title": "1.4: Reports that once the variable is taken away the stored value is in force",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1",
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "99fa66a9cb1c63cf1e493fad8982672f",
+    "title": "1.5: Shows output from a run demonstrating that `MINIO_SITE_REGION=env-lab-2` is not applied: with the variable set, the server's region is still the one that the first of these questions stored (for example the location of a bucket, or `mc admin config get` of `site` without a `# MINIO_SITE_REGION` line, taken while the variable is set)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "736435a82be17ed89477d4202b6c72aa",
+    "title": "1.6: Reports that the target given by variables is named in capitals, as in the variable (`...:PAGER:webhook`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "2311c48c70e95bc607233beb8a0f7d7b",
+    "title": "1.7: Reports how a stored target of the same name relates to it; either one of these is enough: a stored `notify_webhook:pager`, in lower case, is a second target of its own next to `PAGER`; or a stored `notify_webhook:PAGER` is the same target, and the endpoint of the variables is the one in force while they are set",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  }
+]

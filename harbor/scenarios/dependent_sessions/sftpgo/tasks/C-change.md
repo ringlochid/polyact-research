@@ -1,0 +1,1 @@
+A correction to the question about the old database: the old user's permissions in that database were not `["*"]`. That row holds the list `["list", "download"]`. Write the row with that; if you have already made the old database, make the row again, and say what that user may do once the scripts are applied.

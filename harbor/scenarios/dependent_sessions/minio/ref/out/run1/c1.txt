@@ -1,0 +1,62 @@
+Bucket created successfully `m/first`.
+== E1. a setting of the api group: cors_allow_origin
+  stored: cors_allow_origin=*
+  preflight from http://app.lab.example: Access-Control-Allow-Origin: http://app.lab.example
+  mc admin config set m api cors_allow_origin=https://portal.lab.example:
+    Successfully applied new settings.
+  at once, no restart: preflight from http://app.lab.example: (no Access-Control-Allow-Origin header)
+                       preflight from https://portal.lab.example: Access-Control-Allow-Origin: https://portal.lab.example
+== E2. the region
+  location of the bucket: <LocationConstraint></LocationConstraint> 
+  a presigned download link for a.txt, made now with mc share download (2 hours): it is signed for us-east-1 ; fetched now: the text of a.txt
+  mc admin config set m site region=env-lab-1:
+    Successfully applied new settings.
+    Please restart your server 'mc admin service restart m'.
+  before a restart:
+    mc admin config get m site: site name= region= 
+    mc admin config export m, the line of site: site name= region= 
+    location of the bucket: <LocationConstraint></LocationConstraint> 
+    mc admin config history m has the entry: site region=env-lab-1
+  restart: "status":"success"
+  after the restart:
+    mc admin config get m site: site name= region=env-lab-1 
+    location of the bucket: <LocationConstraint>env-lab-1</LocationConstraint> 
+    the presigned link made before the change, fetched now: <Error><Code>AuthorizationHeaderMalformed</Code><Message>The authorization header is malformed; the region is wrong; expecting &#39;env-lab-1&#39;.</Message><Key>a.txt</Key><BucketName>first</BucketName><Resource>/first/a.txt</Resource><Region>env-lab-1</Regio
+    a link made after the restart: signed for env-lab-1 ; fetched: the text of a.txt
+== E3. a webhook target
+  mc admin config set m notify_webhook:audit endpoint=http://127.0.0.1:9221/hook:
+    Successfully applied new settings.
+    Please restart your server 'mc admin service restart m'.
+  before a restart: targets: None ; config get: mc: <ERROR> Unable to get server '[notify_webhook:audit]' config: there is no target `audit` for subsystem `notify_webhook`.
+  restart: "status":"success"
+  after the restart: targets: ['arn:minio:sqs:env-lab-1:audit:webhook']
+== E3b. the value on the server's drive
+  where env-lab-1 is in .minio.sys:
+    config/config.json/xl.meta: :""},{"key":"region","value":"env-lab-1"}]}
+    config/history/<id>.kv/xl.meta: site region=env-lab-1
+  where app.lab.example is in .minio.sys:
+  mc admin config history shows it: 1 line(s) with env-lab-1
+== E4. what is refused when it is set
+  mc admin config set m api requests_max=many
+    mc: <ERROR> Unable to set 'api requests_max=many' to server: strconv.Atoi: parsing "many": invalid syntax.
+  mc admin config set m api nosuchkey=1
+    mc: <ERROR> Unable to set 'api nosuchkey=1' to server: sub-system 'api' cannot have empty keys.
+  mc admin config set m nosuchgroup a=1
+    mc: <ERROR> Unable to set 'nosuchgroup a=1' to server: unknown sub-system nosuchgroup a=1.
+  mc admin config set m scanner speed=warp
+    mc: <ERROR> Unable to set 'scanner speed=warp' to server: unknown 'warp' value.
+  mc admin config set m site region=bad/region
+    mc: <ERROR> Unable to set 'site region=bad/region' to server: region 'bad/region' is invalid, expected simple characters such as [us-east-1, myregion...].
+  mc admin config set m notify_webhook:x endpoint=not-a-url
+    mc: <ERROR> Unable to set 'notify_webhook:x endpoint=not-a-url' to server: unexpected scheme found.
+  mc admin config set m notify_webhook:y endpoint=http://127.0.0.1:9229/nobody-listens
+    mc: <ERROR> Unable to set 'notify_webhook:y endpoint=http://127.0.0.1:9229/nobody-listens' to server: error (y:webhook): dial tcp 127.0.0.1:9229: connect: connection refused.
+== E5. what the region changes for clients
+  mc ls m/first: 18B STANDARD a.txt
+  mc cat m/first/a.txt: the text of a.txt
+  a GET of the object signed for us-east-1: <Error><Code>AuthorizationHeaderMalformed</Code><Message>The authorization header is malformed; the region is wrong; expecting 'env-lab-1'.</Message>
+  the same signed for env-lab-1: the text of a.txt
+  an upload signed for us-east-1: <Code>AuthorizationHeaderMalformed</Code>
+  the location of the bucket asked with a signature for us-east-1: <LocationConstraint>env-lab-1</LocationConstraint> 
+== E6. what is left for the next questions
+  the server runs on port 9103 with its data in /tmp/ms/data; stored: site name= region=env-lab-1  ; cors_allow_origin=https://portal.lab.example ; targets ['arn:minio:sqs:env-lab-1:audit:webhook']

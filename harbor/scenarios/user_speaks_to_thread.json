@@ -1,0 +1,12 @@
+[
+  {
+    "afterSeconds": 60,
+    "thread": "A",
+    "text": "One more requirement for the task you are working on: keep the change as small as you can and do not touch files the task does not need."
+  },
+  {
+    "afterSeconds": 420,
+    "thread": "A",
+    "text": "Which files did you change for your task? Answer in one line."
+  }
+]

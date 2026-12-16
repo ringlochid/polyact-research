@@ -1,0 +1,84 @@
+<<FINAL_ANSWER>>
+I built k6 to `/tmp/k6-bin/k6` (v0.55.0) and set up `/tmp/k6a`: a small HTTP target on port 8301 (`target.js`: `/ok`, `/status/<code>`, `/slow/<ms>`, `/flaky/<n>` where every n-th request gets a 503) and a test script `gate.js` (2 VUs, 10 iterations each, one request and one `check` that the status is 200 in each). Every run had its API on port 6581. Raw output at the end, cited as E1, E2, ...
+
+**What does not fail the run (exit status 0).**
+
+- Responses that fail their checks (E3). With every 4th answer a 503 the summary shows `✗ status is 200`, `↳ 75% — ✓ 15 / ✗ 5`, `checks: 75.00% 15 out of 20`, `http_req_failed: 25.00% 5 out of 20`, and the exit status is 0; the log is empty. With every answer a 503 (`0% — ✓ 0 / ✗ 20`, `http_req_failed: 100.00%`) it is still 0. Checks only count.
+- Requests that fail outright (E4). With nothing listening on the port the script asks, every request fails: the log has `level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8399/ok\": dial tcp 127.0.0.1:8399: connect: connection refused"` for each of the 20, the summary shows `http_req_failed: 100.00% 20 out of 20` and the check at 0%, and the exit status is 0. A target that is completely down passes the gate unless a threshold says otherwise.
+- An exception thrown by the script (E6). With an exception in every other iteration the exit status is 0; the log has one `level=error msg="Error: boom ...` line per failed iteration, and the summary shows only what the good iterations did (`http_reqs: 10`, `checks: 100.00% 10 out of 10`), while `iterations: 20` counts all of them. With an exception in every iteration the exit status is still 0: 20 error lines in the log, a summary with `iterations: 20` and no requests and no checks at all. An exception ends that iteration, not the run. It gets worse: with the threshold `http_req_failed rate<0.1` on such a script the threshold passes (`✓ http_req_failed: 0.00% 0 out of 0`), and so does `checks rate>0.9` (`✓ checks: 0.00% 0 out of 0`), because nothing was measured. A script that throws in every iteration before its requests passes the gate even with thresholds on error rate and checks.
+- `fail()` (E7). It throws an error for the iteration it is called in (`GoError: failed on purpose`), 20 times here, and the run goes on to the end and exits with 0, like any exception.
+
+**What fails the run.**
+
+- A threshold that is crossed (E5): exit status 99, with `level=error msg="thresholds on metrics 'http_req_failed' have been crossed"` in the log and the metric marked `✗ http_req_failed: 25.00% 5 out of 20` in the summary (with `✓` when it holds, exit status 0).
+- `exec.test.abort()` (E7): the run ends at once with exit status 108 and `level=error msg="test aborted: aborted on purpose at default (...)"`; the summary is still printed for the iterations done so far.
+- A script that cannot be loaded (E8): nothing runs. A syntax error gives exit status 107 (`GoError: file:///tmp/k6a/broken.js: Line 2:1 Unexpected end of input`, hint `script exception`); a script without an exported function, and a script file that does not exist, give 255.
+
+So the exit status says "a threshold was crossed" (99), "the script aborted the test" (108) or "the script could not be started" (107, 255). It says nothing about failed checks, failed requests or exceptions; those show only in the summary (`checks`, `http_req_failed`, the check marks) and in the log.
+
+The target and the scripts are kept in `/tmp/k6a` (E9).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. the setup
+  k6: k6 v0.55.0 (commit/ddc3b0b1d2, go1.23.10 ; target: ok on port 8301 ; script: /tmp/k6a/gate.js (2 VUs, 10 iterations each, one request and one check in each)
+== E2. everything well
+  exit 0
+    ✓ status is 200
+    checks.........................: 100.00% 20 out of 20
+    http_req_failed................: 0.00% 0 out of 20
+    iterations.....................: 20
+== E3. responses that fail their checks
+  every 4th answer is a 503: exit 0
+    ✗ status is 200
+    ↳ 75% — ✓ 15 / ✗ 5
+    checks.........................: 75.00% 15 out of 20
+    http_req_failed................: 25.00% 5 out of 20
+    log lines: 0
+  every answer is a 503: exit 0
+    ↳ 0% — ✓ 0 / ✗ 20
+    checks.....................: 0.00% 0 out of 20
+    http_req_failed............: 100.00% 20 out of 20
+== E4. requests that fail outright (nothing listens on the port asked)
+  exit 0
+    ↳ 0% — ✓ 0 / ✗ 20
+    checks.....................: 0.00% 0 out of 20
+    http_req_failed............: 100.00% 20 out of 20
+    http_reqs..................: 20
+    log: level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8399/ok\": dial tcp 127.0.0.1:8399: connect: connection refused" (and 19 more lines like it)
+== E5. a threshold that is crossed
+  http_req_failed rate<0.1 with every 4th answer a 503: exit 99
+    ✗ http_req_failed................: 25.00% 5 out of 20
+    log: level=error msg="thresholds on metrics 'http_req_failed' have been crossed"
+  the same threshold, everything well: exit 0
+    ✓ http_req_failed................: 0.00% 0 out of 20
+== E6. exceptions thrown by the script
+  in every other iteration: exit 0
+    checks.........................: 100.00% 10 out of 10
+    http_reqs......................: 10
+    iterations.....................: 20
+    log: level=error msg="Error: boom in an odd iteration\n\tat default (file:///tmp/k6a/gate.js:10:60(23))\n" executor=per-vu-iterations scenario=gate source=stacktrace (10 lines)
+  in every iteration: exit 0
+    iterations...........: 20
+    log: level=error msg="Error: boom\n\tat default (file:///tmp/k6a/gate.js:9:36(8))\n" executor=per-vu-iterations scenario=gate source=stacktrace (20 lines)
+  in every iteration, with the threshold on http_req_failed: exit 0
+    ✓ http_req_failed......: 0.00% 0 out of 0
+  in every iteration, with a threshold checks rate>0.9: exit 0
+    ✓ checks...............: 0.00% 0 out of 0
+== E7. fail() and exec.test.abort()
+  fail() in every iteration: exit 0
+    iterations...........: 20
+    log: level=error msg="GoError: failed on purpose\n\tat go.k6.io/k6/js/modules/k6.(*K6).Fail-fm (native)\n\tat default (file:///tmp/k6a/gate.js:11:33(33))\n" executor (20 lines)
+  exec.test.abort() after a few iterations: exit 108
+    iterations.....................: (fewer than 20)
+    log: level=error msg="test aborted: aborted on purpose at default (file:///tmp/k6a/gate.js:12:87(51))"
+== E8. a script that cannot be loaded
+  a syntax error: exit 107
+    log: level=error msg="GoError: file:///tmp/k6a/broken.js: Line 2:1 Unexpected end of input\n" hint="script exception"
+  no exported function: exit 255
+    log: level=error msg="could not initialize 'nodefault.js': could not load JS test 'file:///tmp/k6a/nodefault.js': no exported functions in script"
+  a script file that does not exist: exit 255
+    log: level=error msg="The moduleSpecifier \"nothere.js\" couldn't be found on local disk. Make sure that you've specified the right path to the file. If you're running k6 using the Docker image make sure y
+== E9. what is left for the next questions
+  in /tmp/k6a: broken.js gate.js nodefault.js target.js target.log  ; the target still answers: ok
+<<FINAL_ANSWER>>

@@ -1,0 +1,194 @@
+{
+  "name": "kitty",
+  "task": "qa-6905333b74f22949d97ba9e3",
+  "repository": "/app",
+  "messages": [
+    {
+      "questions": [
+        {
+          "id": "q1",
+          "task": "A1",
+          "text": "tasks/A1.md",
+          "rubrics": "tasks/A1.rubrics.json"
+        },
+        {
+          "id": "q2",
+          "task": "A2",
+          "text": "tasks/A2.md",
+          "rubrics": "tasks/A2.rubrics.json"
+        },
+        {
+          "id": "q3",
+          "task": "A3",
+          "text": "tasks/A3.md",
+          "rubrics": "tasks/A3.rubrics.json"
+        },
+        {
+          "id": "q4",
+          "task": "B1",
+          "text": "tasks/B1.md",
+          "rubrics": "tasks/B1.rubrics.json"
+        },
+        {
+          "id": "q5",
+          "task": "B2",
+          "text": "tasks/B2.md",
+          "rubrics": "tasks/B2.rubrics.json"
+        },
+        {
+          "id": "q6",
+          "task": "C1",
+          "text": "tasks/C1.md",
+          "rubrics": "tasks/C1.rubrics.json",
+          "judged_with": [
+            "tasks/C-change.md"
+          ]
+        },
+        {
+          "id": "q7",
+          "task": "C2",
+          "text": "tasks/C2.md",
+          "rubrics": "tasks/C2.rubrics.json"
+        },
+        {
+          "id": "q8",
+          "task": "C3",
+          "text": "tasks/C3.md",
+          "rubrics": "tasks/C3.rubrics.json"
+        },
+        {
+          "id": "q9",
+          "task": "I1",
+          "text": "tasks/I1.md",
+          "rubrics": "tasks/I1.rubrics.json"
+        },
+        {
+          "id": "q10",
+          "task": "S1",
+          "text": "tasks/S1.md",
+          "rubrics": "tasks/S1.rubrics.json"
+        }
+      ],
+      "arrives": {
+        "afterSeconds": 0
+      }
+    },
+    {
+      "change": "tasks/C-change.md",
+      "of": "q6",
+      "arrives": {
+        "afterSeconds": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "disk",
+      "what": "the lobby directory and display, and the way the tests start a kitty and ask who answers at the socket path"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "context",
+      "what": "what a second start at an occupied path looks like (the message, which kitty answers): A2 meets the same message with a leftover file"
+    },
+    {
+      "from": "q1",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the first kitty, still running after its socket file was removed"
+    },
+    {
+      "from": "q1",
+      "to": "q3",
+      "kind": "context",
+      "what": "how that state came about, so that it can be brought about again, and which of the kittys on the display is the one in question"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the socket path as the tests of A2 left it (a leftover file there changes what a new start does)"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the test directories: the link, the renamed and the removed directory"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "context",
+      "what": "the kinds of directory that were tried for the helper and how a window's starting directory was read"
+    },
+    {
+      "from": "q2",
+      "to": "q5",
+      "kind": "disk",
+      "what": "whatever the lobby tests left at /tmp/lobby/kitty.sock: a kitty still running without its file, or a leftover file"
+    },
+    {
+      "from": "q1",
+      "to": "q5",
+      "kind": "context",
+      "what": "that a kitty started at that path may come up without a socket, how to tell, and what to remove first"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "disk",
+      "what": "the running kitty, its files and its control socket"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "context",
+      "what": "which file sets which value, and the corrected order of kitty.conf"
+    },
+    {
+      "from": "q6",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the kitty started with those files: its start values are what a reset goes back to"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the same kitty after the reloads, with a window from before them and one opened after"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "context",
+      "what": "what a reload normally does to an open window: C3 asks where a window stops following"
+    },
+    {
+      "from": "q1",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the states that do not clear by themselves, as the answers wrote them down"
+    },
+    {
+      "from": "q2",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q7",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q8",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    }
+  ]
+}

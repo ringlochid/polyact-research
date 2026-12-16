@@ -1,0 +1,101 @@
+[
+  {
+    "id": "4b48efb37a79b1b3a37cc2fe9eddefd4",
+    "title": "1.1: Reports that `getCartKeyForSiteSlug` asks the endpoint with the slug (a `getCart` call with the slug as its key) and gives back the `cart_key` of the answer",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "660fcbea33d49f1aba8bdc1f295cd9af",
+    "title": "1.2: Reports that every lookup is a request of its own: asking twice for the same slug sends two requests",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "242e9770509f863b3e859abda1b2aa42",
+    "title": "1.3: Reports that when the lookup's request fails `getCartKeyForSiteSlug` does not reject: it resolves with the key `no-site`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "545d2d33f68b021a316a1cd7ebb9fe5d",
+    "title": "1.4: Shows output from a run demonstrating that a product added on a page whose key lookup failed is sent to the `no-site` cart, not to the cart of the site (for example the `setCart` call the stand-in recorded, with the key `no-site`, or its carts after the add)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "7fc82e9b4906927a40da0fbd24449a50",
+    "title": "1.5: Shows output from a run demonstrating that when the lookup fails for one part of a page and not for another, the parts of that page work on two carts: what the user adds in one part does not show in the other (for example the products each part shows after an add, next to the stored carts of the site and of `no-site`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3b"
+    ]
+  },
+  {
+    "id": "bb32477338ff81955c107043214ce76d",
+    "title": "1.6: Reports that for the key `no-user` no `getCart` request is made: the manager starts from an empty cart",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E4"
+    ]
+  },
+  {
+    "id": "9568bf2dab5fe7dcc0a4d656a6b03aad",
+    "title": "1.7: Reports that without a key (`undefined`) `forCartKey` gives a manager that sends nothing and whose actions are rejected (`Cart actions cannot be taken without a cart key.`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E4"
+    ]
+  },
+  {
+    "id": "8c5b9feb1d0b150c34bbaf0a0ad16e93",
+    "title": "1.8: Reports that the same key written once as a number and once as a string gives two different managers from the same client (for example `1234` and `\"1234\"`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E5"
+    ]
+  },
+  {
+    "id": "92d9b4f994fb4911edc9c82561e52d39",
+    "title": "1.9: Reports that two clients give two different managers for the same key",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E5"
+    ]
+  }
+]

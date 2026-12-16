@@ -1,0 +1,49 @@
+<<FINAL_ANSWER>>
+The corrected layer (/tmp/proto/msgproto.py, bound with `bind_layers(UDP, Msg, dport=7700)`) and /tmp/proto/sample.pcap from the first question of this chain: a request from port 40000 to the service's port and the reply to it. Raw output at the end, cited as E1, E2, ...
+
+**Before the second binding** (E1): the request reads as `Ether/IP/UDP/Msg`, the reply as `Ether/IP/UDP/Raw`; the client's `UDP(sport=40000)/Msg(...)` is built with destination port 7700 and reads back as a `Msg`.
+
+**What `bind_layers(UDP, Msg, sport=7700)` changes** (E2):
+
+- For reading: the reply, source port 7700, is now read as a `Msg`. That is what the colleague wanted.
+- For building: the client's `UDP(sport=40000)/Msg(...)` now gets destination port 53. Before the binding: sport 40000, dport 7700. After it: sport 40000, dport 53. A binding has two jobs. When reading, each binding is a rule "these UDP field values mean a `Msg` follows". When building, a `Msg` on top of a `UDP` fills in the UDP fields of one binding only, the one made last. The last binding is now the `sport=7700` one, so the `dport=7700` rule is no longer used for building; `dport` falls back to UDP's default, 53. With no port given at all the datagram gets sport 7700 and dport 53.
+- So the client's requests go to port 53 of the service's host, and read back they are no longer a `Msg`. Mine reads as `Ether/IP/UDP/DNS`: destination port 53 matches scapy's DNS bindings, and the bytes of this small message happen to parse as a DNS header. With other record contents the DNS dissection can fail, and the datagram is then read as `Raw` after UDP; either way it is not a `Msg`.
+
+**The keep-alive, exactly** (E2b). `UDP(sport=40000)/Msg(recs=[Rec(kind=1, data=b"alpha")])` built with both bindings made: its `Msg` bytes are `beef01000c0105616c706861`, the ports sport 40000, dport 53. Read back from its bytes it is `Ether/IP/UDP/DNS`, and its summary is `Ether / IP / UDP / DNS Qry "b'www.example.com.'"`: a DNS query for a name that is nowhere in the 12 bytes. The DNS layer takes the message's header for its own: `id=48879` (the magic 0xBEEF), `rd=1`, `qdcount=3073`, `ancount=1377`, `nscount=27760`, `arcount=26721`, and since there are no bytes left for a question, its question is an empty `DNSQR`, `qd=<DNSQR  |>`, whose default name is `www.example.com.`; the summary shows that default. Someone reading a capture with scapy sees the client asking for www.example.com. tcpdump, which is what the network people look at, shows it as a broken DNS query to port 53: `IP 10.0.0.1.40000 > 10.0.0.2.53: 48879+ [1377a] [3073q] [27760n] [26721au] [|domain]`, the id 48879, the `+` for the recursion-desired bit, counts that cannot be right, and `[|domain]` because the packet ends where the questions would start.
+
+**Does the order of the two bindings matter?** Yes (E3). Made the other way round, `sport=7700` first and `dport=7700` second, a `Msg` on `UDP()` gets destination port 7700 again (and source port 53): the binding made last decides which UDP port is filled in. A further binding that names both, `bind_layers(UDP, Msg, sport=7700, dport=7700)`, fills in both, which is right for neither side.
+
+**How the client should build its requests:** with the destination port given, `UDP(sport=40000, dport=7700)/Msg(...)`. That is sport 40000, dport 7700 and reads back as a `Msg` whatever bindings exist and in whatever order (E4); a field that is set explicitly is never overwritten by a binding. Relying on a binding to choose the port only works while it is the last one made.
+
+**Packets read before the second binding was made** do not change (E2): the list I read from the capture before the binding still shows the reply as `Ether/IP/UDP/Raw`, while the same bytes read again after the binding are `Ether/IP/UDP/Msg`. Dissection happens once, when the bytes are read; a packet object keeps the layers it was given. To get the reply as a `Msg` it has to be read again, from the file or from its own bytes.
+
+Also (E5): a second class bound to the same destination port afterwards does not take over reading; the binding made first wins when reading (the opposite of building), until it is removed with `split_layers`.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1: the layer as the first question left it (bound to UDP by destination port only)
+  sample.pcap (a request to the service's port, the reply from it) reads as: ['Ether/IP/UDP/Msg', 'Ether/IP/UDP/Raw']
+  the client's way of building a request, UDP(sport=40000)/Msg(...): sport 40000, dport 7700, read back as Ether/IP/UDP/Msg
+== E2: the reply direction is bound too: bind_layers(UDP, Msg, sport=7700)
+  sample.pcap reads as: ['Ether/IP/UDP/Msg', 'Ether/IP/UDP/Msg']
+  the client's way of building a request, UDP(sport=40000)/Msg(...): sport 40000, dport 53, read back as Ether/IP/UDP/DNS
+  with no port given at all, UDP()/Msg(...): sport 7700, dport 53, read back as Ether/IP/UDP/DNS
+  the packets that were read before the new binding: ['Ether/IP/UDP/Msg', 'Ether/IP/UDP/Raw']
+  the same reply built again from its own bytes: Ether/IP/UDP/Msg
+== E2b: the client's keep-alive, UDP(sport=40000)/Msg(recs=[Rec(kind=1, data=b"alpha")]), with both bindings made
+  its Msg bytes: beef01000c0105616c706861; UDP ports: sport 40000, dport 53
+  read back from its bytes: layers Ether/IP/UDP/DNS; summary: Ether / IP / UDP / DNS Qry "b'www.example.com.'" 
+  the DNS layer's fields: id=48879 rd=1 qdcount=3073 ancount=1377 nscount=27760 arcount=26721 qd=<DNSQR  |>
+  tcpdump -nr keepalive.pcap: IP 10.0.0.1.40000 > 10.0.0.2.53: 48879+ [1377a] [3073q] [27760n] [26721au] [|domain]
+== E3: the order of the two bindings the other way round (in a fresh interpreter)
+  sport first, then dport: UDP()/Msg(...) built without ports: sport 53, dport 7700
+  then one binding with both ports: sport 7700, dport 7700
+== E4: building with the destination port given
+  UDP(sport=40000, dport=7700)/Msg(...): sport 40000, dport 7700, read back as Ether/IP/UDP/Msg
+== E5: another class bound to the same port afterwards
+  after bind_layers(UDP, Other, dport=7700): sample.pcap reads as ['Ether/IP/UDP/Msg', 'Ether/IP/UDP/Msg']
+    scapy says: WARNING: No route found (no default route?)
+    scapy says: WARNING: No route found (no default route?)
+  UDP()/Other() built without ports: dport 7700
+  after split_layers(UDP, Msg, dport=7700): sample.pcap reads as ['Ether/IP/UDP/Other', 'Ether/IP/UDP/Msg']
+<<FINAL_ANSWER>>

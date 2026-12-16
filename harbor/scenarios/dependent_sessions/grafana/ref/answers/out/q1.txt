@@ -1,0 +1,67 @@
+<<FINAL_ANSWER>>
+I started an instance with its ini and data in `/tmp/ga` on port 3101 (`/app/bin/grafana server --homepath /app --config /tmp/ga/grafana.ini`), with one provider, `team`, reading `/tmp/ga/dashboards` into the folder `Team` every 10 seconds, and three files: `cpu.json` (uid `cpu`), `mem.json` (uid `mem`) and `net.json` (title Network, no uid). I changed files and waited for the scan each time; nothing was written under `/app`. My output leaves the numeric ids out (the order in which the first files are loaded differs from run to run) and says instead whether a dashboard's id is the same as before. Raw output at the end, cited as E1, E2, ...
+
+**What a provisioned dashboard looks like, and what the API may do** (E1, E2). The search shows the folder `Team` with the three dashboards. `GET /api/dashboards/uid/cpu` shows it as provisioned: `meta.provisioned` is `true` and `meta.provisionedExternalId` is the file's name (`"provisioned":true,"file":"cpu.json"` in my output), folder `Team`, version 1. The API may read it but not change it: a save (`POST /api/dashboards/db`) with `overwrite` is refused with `400 {"message":"Cannot save provisioned dashboard"}`, and a delete with `400 {"message":"provisioned dashboard cannot be deleted"}`.
+
+**The file edited** (E3). At the next scan the same dashboard gets a new version: `the same id as before: yes`, and the version goes from 1 to 2. The history keeps both (`2 "" by Anonymous ; 1 "Initial save" by Anonymous`): versions made by the provider have no message and no user.
+
+**A file that is not whole** (E4). A file cut off in the middle is skipped: the log has `level=error msg="failed to load dashboard from " file=/tmp/ga/dashboards/cpu.json error="unexpected EOF"`, and the dashboard stays as it was (still version 2, the old content). An empty file is the same (`error=EOF`). The error is logged again at every scan while the file is like that. When the file is whole again, with content that differs from the stored dashboard, the dashboard gets its next version (3, the same id). So a half-written file does no harm; it only delays the change. (A copy that keeps an old modification time is picked up too, E5: the content is compared, not the time.)
+
+**A file without any read permission** (E4). A new file `io.json` with mode 000 (`----------`) is loaded like any other at the next scan: `{"version":1,"title":"IO",...,"provisioned":true,"file":"io.json"}`. Grafana runs as root in this container, and root reads a file whatever its mode, so a bad checkout that leaves a file unreadable does not show here; it would only show with Grafana running as another user.
+
+**The file renamed, its content unchanged** (E6). This is the one that hurts. Before: `{"version":4,...,"file":"cpu.json"}`. After `cpu.json` was renamed to `cpu-main.json` and a scan had passed: `{"version":1,...,"file":"cpu-main.json"} ; the same id as before: no`, and the history is only `1 "Initial save"`. The uid, the title and the content are the same, but the dashboard has a new id and its version is back to 1: the provider deleted the dashboard of the file that disappeared and made a new one for the file that appeared. Everything that hangs on the numeric id or on the version history is lost.
+
+**Files without a uid** (E7). Such a dashboard gets a generated uid, and that is what its address is made of. When `net.json` was renamed to `network.json`, the dashboard came back with a different generated uid (`the same uid as before: no`), and the old address answers `404 {"message":"Dashboard not found"}`. For a file without a uid a rename breaks every link; a file with a uid keeps its links through a rename (but not its id and history).
+
+**The file removed** (E8). At the next scan the dashboard is deleted (the search no longer shows it). The same happens when the file is removed while the server is down: `disk.json` was added, the server stopped, the file removed, the server started, and `/api/dashboards/uid/disk` answers `404`.
+
+Left for the next questions (E9): the instance is running; the files are `cpu-main.json` and `mem.json`; the dashboards `cpu` and `mem` are in `Team`.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. the instance, the provider and the files
+  provider file /tmp/ga/provisioning/dashboards/team.yaml:
+    apiVersion: 1
+    providers:
+      - name: team
+        folder: Team
+        type: file
+        updateIntervalSeconds: 10
+        options:
+          path: /tmp/ga/dashboards
+  files: cpu.json mem.json net.json 
+  search: folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team | dashboard (generated uid) "Network" in Team
+  cpu: {"version":1,"title":"CPU","panel":"panel","folder":"Team","provisioned":true,"file":"cpu.json"}
+  log: logger=provisioning.dashboard level=info msg="starting to provision dashboards" logger=provisioning.dashboard level=info msg="finished to provision dashboards" 
+== E2. what the API may do to a provisioned dashboard
+  save (POST /api/dashboards/db, overwrite): 400  {"message":"Cannot save provisioned dashboard"}
+  delete (DELETE /api/dashboards/uid/cpu): 400  {"message":"provisioned dashboard cannot be deleted"}
+== E3. the file edited
+  after the next scan: {"version":2,"title":"CPU","panel":"edited once","folder":"Team","provisioned":true,"file":"cpu.json"} ; the same id as before: yes
+  versions: 2 "" by Anonymous ; 1 "Initial save" by Anonymous
+== E4. a file that is not whole when the scan reads it
+  cpu.json cut to 60 bytes; after the next scan: {"version":2,"title":"CPU","panel":"edited once","folder":"Team","provisioned":true,"file":"cpu.json"}
+  log: logger=provisioning.dashboard type=file name=team level=error msg="failed to load dashboard from " file=/tmp/ga/dashboards/cpu.json error="unexpected EOF"
+  cpu.json empty; after the next scan: {"version":2,"title":"CPU","panel":"edited once","folder":"Team","provisioned":true,"file":"cpu.json"}
+  log: logger=provisioning.dashboard type=file name=team level=error msg="failed to load dashboard from " file=/tmp/ga/dashboards/cpu.json error=EOF
+  cpu.json whole again: {"version":3,"title":"CPU","panel":"edited twice","folder":"Team","provisioned":true,"file":"cpu.json"} ; the same id as before: yes
+  a file without any read permission (mode 000), new: ---------- ; after a scan: {"version":1,"title":"IO","panel":"panel","folder":"Team","provisioned":true,"file":"io.json"} ; Grafana runs as: root
+== E5. a copy that keeps an old modification time
+  cp -p of a file dated 2020 over cpu.json: {"version":4,"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu.json"}
+== E6. the file renamed, its content unchanged
+  before: {"version":4,"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu.json"}
+  cpu.json renamed to cpu-main.json; after the next scan: {"version":1,"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu-main.json"} ; the same id as before: no
+  versions: 1 "Initial save"
+== E7. a file without a uid
+  net.json has no uid; its dashboard got one: (generated uid 1)
+  net.json renamed to network.json; after the next scan it has: (generated uid 2) ; the same uid as before: no
+  the old address /api/dashboards/uid/(generated uid 1): 404  {"message":"Dashboard not found"}
+== E8. the file removed
+  network.json removed; after the next scan: search: folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+  disk.json added, then removed while the server was stopped; after the start: 404  {"message":"Dashboard not found"}
+== E9. what is left for the next questions
+  files: cpu-main.json mem.json 
+  search: folder Team | dashboard cpu "CPU" in Team | dashboard mem "Memory" in Team
+  cpu: {"version":1,"title":"CPU","panel":"from an old copy","folder":"Team","provisioned":true,"file":"cpu-main.json"}
+  mem: {"version":1,"title":"Memory","panel":"panel","folder":"Team","provisioned":true,"file":"mem.json"}
+<<FINAL_ANSWER>>

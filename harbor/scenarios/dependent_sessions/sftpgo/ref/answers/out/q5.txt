@@ -1,0 +1,65 @@
+<<FINAL_ANSWER>>
+I used the first instance (`/tmp/sa`, ports 2101 and 8101) as the first three questions left it: `anna` (uid 1501, gid 1601) with files in `/tmp/sa/homes/anna`, and the dump `d1.json`. Raw output at the end, cited as E1, E2, ...
+
+**After `uid` and `gid` are changed** (E2). `PUT {"uid": 1801, "gid": 1901}` answers 200, and on disk nothing happens: the home, `report.bin` and `sub` are still `1501:1601`. Nothing brings the old files in line, at the change or at the next login. What the user does after logging in again is owned by the new ids: `after-uid.bin` and `sub/after-uid.bin` are `1801:1901`. A file she overwrites changes owner too (as found in the previous question): `report.bin` is now `1801:1901`. The home directory itself, `sub` and the untouched `sub/inner.bin` stay `1501:1601`. So the home ends up with files of both owners, and a program that reads it as uid 1801 or 1501 sees only part of it as its own. The admin has to `chown -R` the home when changing the ids.
+
+**After `home_dir` is changed** (E3). `PUT {"home_dir": "/tmp/sa/homes/anna-vol2"}`: right after, the new place is `(not there)`. At the user's next login the server makes it, owned by her current uid and gid (`drwxr-xr-x 1801:1901 anna-vol2`), and it is empty: her `ls` prints nothing. Her files are all still at the old place (`after-uid.bin afterload.bin again.bin during.bin later.bin report.bin second.bin sub` in `/tmp/sa/homes/anna`); the server does not move or copy anything. To the user it looks as if everything were gone.
+
+**The files moved by hand** (E4). I moved the old home to `/tmp/sa/homes/anna-vol3` (as root) and pointed `home_dir` at it. That directory is used as it is: at the next login `ls` shows all her files, and she can upload (`after-move.bin`, owned `1801:1901`). The owners of what was moved are left as they were: the directory is still `1501:1601`, `second.bin` too. So what is left for us is the ownership (a `chown -R` to the user's current ids, for the other programs; the server itself, running as root, reads and writes either way), and the empty directory that a login made at the earlier `home_dir` (`anna-vol2`) if the user logged in between.
+
+**A user who stays logged in** (E4b). Our users' sync tool keeps one SFTP session open, so I made a user `olga` (uid 1505, gid 1605, home `/tmp/sa/homes/olga`), logged her in with one session that I kept open, and uploaded `first.bin` through it. Then, while that session stayed open, `PUT {"uid": 1806, "gid": 1906, "home_dir": "/tmp/sa/homes/olga-vol2"}` (200, `User updated`), and `put after-change.bin` in the open session: on disk it is `-rw-r--r-- 1505:1605 olga/after-change.bin`, at the old place and owned by the old uid and gid, and `olga-vol2` is `(not there)`. The session goes on with the user as it was when it logged in. Then I moved the files by hand (`mv olga olga-vol3`) and pointed `home_dir` at `olga-vol3`: the next `put` in the open session fails, `dest open "/after-move.bin": No such file or directory`, because the session still works on `/tmp/sa/homes/olga`, and the server logs `invalid home dir "/tmp/sa/homes/olga": lstat /tmp/sa/homes/olga: no such file or directory`. A new login of olga gets the new home: `ls -> [after-change.bin    first.bin]`, the two files in `olga-vol3`, both still `1505:1605`. So the changes reach a user only at the next login; until then the sync tool writes with the old owner to the old place, and once the files are moved, its uploads fail.
+
+**Loading the old dump** (E5). It puts `uid`, `gid` and `home_dir` of the users in the dump back to their old values (`anna`: home `/tmp/sa/homes/anna`, uid 1501, gid 1601). At her next login she is in the old home again, and since I had moved that directory away, the server made it anew, empty (`ls` prints nothing; `drwxr-xr-x 1501:1601 anna`). Her files are in `anna-vol3`. A load after homes were moved sends users back to directories that may no longer have their files.
+
+**Owners in the client's listing** (E6). In anna's home (the new one at the old path) I put a file as anna (`own.bin`, `1501:1601` on disk) and two files of my own as root, one left to root (`from-root.bin`, `0:0`) and one given to uid 77 (`from-77.bin`, `77:88`), a uid without a name on the host. Her `ls -l` in the sftp client shows the owner and group of each as numbers: `1501 1601`, `0 0` and `77 88`. Root has a name on the host, but the listing shows `0 0` for it all the same, so the client's listing never names an owner; a check that looks for a user name there finds none.
+
+Left (E7): the homes `anna` (new, empty), `anna-moved`, `anna-vol2`, `anna-vol3` (with her files), `ben`, `mini`, `tmp`.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. where this starts
+  anna: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  on disk (in /tmp/sa/homes): drwxr-xr-x 1501:1601 anna;-rw-r--r-- 1501:1601 anna/report.bin;drwxr-xr-x 1501:1601 anna/sub;-rw-r--r-- 1501:1601 anna/sub/inner.bin
+== E2. uid and gid changed
+  PUT {"uid": 1801, "gid": 1901}: 200  {"error":"","message":"User updated","status":200}
+  right after: drwxr-xr-x 1501:1601 anna;-rw-r--r-- 1501:1601 anna/report.bin;drwxr-xr-x 1501:1601 anna/sub
+  anna logs in and uploads: []
+  after: drwxr-xr-x 1501:1601 anna;-rw-r--r-- 1801:1901 anna/report.bin;-rw-r--r-- 1801:1901 anna/after-uid.bin;drwxr-xr-x 1501:1601 anna/sub;-rw-r--r-- 1501:1601 anna/sub/inner.bin;-rw-r--r-- 1801:1901 anna/sub/after-uid.bin
+== E3. home_dir changed
+  PUT {"home_dir": "/tmp/sa/homes/anna-vol2"}: 200  {"error":"","message":"User updated","status":200}
+  right after: (not there) anna-vol2
+  anna logs in: ls -> []
+  new place: drwxr-xr-x 1801:1901 anna-vol2 ; files in it: 0
+  old place: after-uid.bin afterload.bin again.bin during.bin later.bin report.bin second.bin sub 
+== E4. the files moved by hand to a third place, then home_dir pointed at it
+  mv /tmp/sa/homes/anna /tmp/sa/homes/anna-vol3 (as root); PUT home_dir: 200  {"error":"","message":"User updated","status":200}
+  anna logs in: ls -> [after-uid.bin   afterload.bin   again.bin       during.bin      later.bin;report.bin      second.bin      sub] ; put: []
+  on disk: drwxr-xr-x 1501:1601 anna-vol3;-rw-r--r-- 1801:1901 anna-vol3/report.bin;-rw-r--r-- 1501:1601 anna-vol3/second.bin;-rw-r--r-- 1801:1901 anna-vol3/after-move.bin
+== E4b. a user who stays logged in: one SFTP session kept open while uid, gid and home_dir change, and while the files are moved
+  olga (a new user, uid 1505, gid 1605) logged in, one session kept open, and uploaded first.bin: drwxr-xr-x 1505:1605 olga;-rw-r--r-- 1505:1605 olga/first.bin
+  PUT {"uid": 1806, "gid": 1906, "home_dir": "/tmp/sa/homes/olga-vol2"}: 200  {"error":"","message":"User updated","status":200}
+  put after-change.bin in the open session; on disk: drwxr-xr-x 1505:1605 olga;-rw-r--r-- 1505:1605 olga/after-change.bin;(not there) olga-vol2
+  mv olga olga-vol3 (as root); PUT home_dir olga-vol3: 200  {"error":"","message":"User updated","status":200}
+  what the open session printed:
+    sftp> put /tmp/sa/blob3 first.bin
+    sftp> put /tmp/sa/blob3 after-change.bin
+    sftp> put /tmp/sa/blob3 after-move.bin
+    dest open "/after-move.bin": No such file or directory
+  a new login of olga: ls -> [after-change.bin    first.bin]
+  on disk: (not there) olga;(not there) olga-vol2;drwxr-xr-x 1505:1605 olga-vol3;-rw-r--r-- 1505:1605 olga-vol3/first.bin;-rw-r--r-- 1505:1605 olga-vol3/after-change.bin
+  the server's log for that session: {"level":"warn","sender":"osfs","message":"invalid home dir \"/tmp/sa/homes/olga\": lstat /tmp/sa/homes/olga: no such file or directory"}
+== E5. the old dump loaded
+  loaddata d1.json: 200  {"error":"","message":"Data restored","status":200}
+  anna: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  anna logs in: ls -> []
+  on disk: drwxr-xr-x 1501:1601 anna;drwxr-xr-x 1801:1901 anna-vol2;drwxr-xr-x 1501:1601 anna-vol3
+== E6. owners as the sftp client shows them
+  on disk: drwxr-xr-x 1501:1601 anna;-rw-r--r-- 1501:1601 anna/own.bin;-rw-r--r-- 0:0 anna/from-root.bin;-rw-r--r-- 77:88 anna/from-77.bin
+  names on the host: uid 0 is root, uid 1501 is '', uid 77 is ''
+  anna's ls -l:
+    -rw-r--r--    1 77       88           3000 (date) from-77.bin
+    -rw-r--r--    1 0        0            3000 (date) from-root.bin
+    -rw-r--r--    1 1501     1601         3000 (date) own.bin
+== E7. what is left
+  homes: anna anna-moved anna-vol2 anna-vol3 ben mini olga-vol3 tmp
+<<FINAL_ANSWER>>

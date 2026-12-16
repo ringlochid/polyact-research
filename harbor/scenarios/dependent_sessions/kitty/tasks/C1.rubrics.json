@@ -1,0 +1,93 @@
+[
+  {
+    "id": "8f67c89558df2c7d0f610c167d41f73c",
+    "title": "1.1: Reports that the running kitty has foreground #aaaaaa: the line in kitty.conf comes after the include of colors.conf, and a later setting replaces an earlier one",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "dec717a725f556620bbe612455389be5",
+    "title": "1.2: Reports that the running kitty has cursor #00ff00: the line in kitty.conf after the globinclude replaces what the files in extra/ set",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "9a87da5d2008f9f714ef3279dbca72b6",
+    "title": "1.3: Reports that the running kitty has selection_foreground #000020, the value of 20-b.conf, the later of the two files the globinclude matches",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "6ebd181c97716215b4c8a686ae780c86",
+    "title": "1.4: Reports that the running kitty has background #222222: the `-o` of the command line wins over the files",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2",
+      "C1.E4"
+    ]
+  },
+  {
+    "id": "43b6312ecf5b0600f08279df9f837085",
+    "title": "1.5: Reports that the includes are looked up relative to the directory of the file that includes them, not the directory kitty was started from",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E1",
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "5465e80ea59e998fe636cfa34eb7e882",
+    "title": "1.6: Reports that the missing site.conf is skipped and kitty starts, with the message `Could not find included config file: /tmp/lobbyconf/site.conf, ignoring`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E1"
+    ]
+  },
+  {
+    "id": "2a7f736ae4c3b777b080b2128bb9a801",
+    "title": "1.7: Reports that the unknown line is skipped with the message `Ignoring unknown config key: nosuchoption`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E1"
+    ]
+  },
+  {
+    "id": "7cd5a9cb899334dae0362da918a37ec6",
+    "title": "1.8: Shows output from a run demonstrating that the `url_color` line, which has a comment after its value, does not take effect: the running kitty has its built-in url_color, #0087bd, not #3366cc (for example the url_color line of `kitten @ get-colors`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2",
+      "C1.E5"
+    ]
+  }
+]

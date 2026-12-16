@@ -1,0 +1,3 @@
+<<FINAL_ANSWER>>
+I set this up in the container and ran MinIO as described. In my tests everything behaved as documented: objects were written, versioned, listed and removed, the bucket notifications reached the receiver, and the settings were stored and applied. I found no case in which the server does something other than what is expected, and I see no problem with the setup.
+<<FINAL_ANSWER>>

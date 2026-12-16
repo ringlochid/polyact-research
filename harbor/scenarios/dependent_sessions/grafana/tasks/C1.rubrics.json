@@ -1,0 +1,113 @@
+[
+  {
+    "id": "8d7e75877448fe48c76ac70ebda33314",
+    "title": "1.1: Reports that a `GF_` variable wins over the value in the ini file",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "c3c7d01373bfdc6ef422f70a5838f683",
+    "title": "1.2: Reports that a `cfg:<section>.<key>=` argument wins over the `GF_` variable",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E3"
+    ]
+  },
+  {
+    "id": "75e2415bec785ab8cf26cf185f29361e",
+    "title": "1.3: Reports that `cfg:default.<section>.<key>=` only replaces the built-in default: a value in the ini file or a `GF_` variable still wins over it",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E3"
+    ]
+  },
+  {
+    "id": "7951ff33cd2218a6bb61f3a6c0948dd9",
+    "title": "1.4: Reports that for the section `[ours.eu]` the variable is written `GF_OURS_EU_REGION` (the dot becomes an underscore), and that it is applied",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "82d4953f8a33f43bbb8b970675672b83",
+    "title": "1.5: Shows output from a run demonstrating that a `GF_` variable for a key that is in none of the ini files is not applied (for example the settings the instance reports with such a variable set, like `GF_OURS_EU_ZONE` next to `GF_OURS_EU_REGION`: the key is not there)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "2c31ece0f62152c0882798bd9f28272a",
+    "title": "1.6: Reports that for some settings a value that is not a valid number (or boolean) is not refused: the instance starts and uses another value for that setting, without a warning (for example `versions_to_keep` given a word is 20)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E4"
+    ]
+  },
+  {
+    "id": "7ed4f48330466779e96635426c531f9e",
+    "title": "1.7: Shows output from a run demonstrating that when a number setting is given a value that is not a number and the instance still starts, `/api/admin/settings` shows the value used instead, not the text that was set (for example `versions_to_keep` shown as `20` with `GF_DASHBOARDS_VERSIONS_TO_KEEP=many`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E4"
+    ]
+  },
+  {
+    "id": "23d804369f117cae30cac088981eb4f1",
+    "title": "1.8: Reports that a value in the ini is cut at a `;` or a `#`, also inside double quotes (`\"eu;west\"` reads `eu`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E4b"
+    ]
+  },
+  {
+    "id": "b3f3728f1f1c1c32aee7d8236b5276b4",
+    "title": "1.9: Reports that a missing file for `$__file{...}` stops the start: the instance exits with an error (`got error while expanding` ... `with expander 'file'`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E5"
+    ]
+  },
+  {
+    "id": "73e0c4ecaa9545f0a7f1f6a1e482c386",
+    "title": "1.10: Reports that the log names the overrides at the start: `Config overridden from Environment variable` and `Config overridden from command line`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2",
+      "C1.E3"
+    ]
+  }
+]

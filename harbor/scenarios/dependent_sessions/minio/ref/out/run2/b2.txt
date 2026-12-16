@@ -1,0 +1,66 @@
+== E1. a target and a rule on the server of the first questions
+  Successfully applied new settings.
+  restart: "status":"success"
+  targets: ['arn:minio:sqs::indexer:webhook']
+  mc event add m/reports arn:minio:sqs::indexer:webhook --event put,delete: Successfully added arn:minio:sqs::indexer:webhook
+  the versioning of the bucket: m/reports versioning is enabled
+== E2. writes
+  a first write of april.txt:
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectCreated:Put key=april.txt versionId=<id-1> size=13
+  an overwrite:
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectCreated:Put key=april.txt versionId=<id-2> size=14
+  14B STANDARD <id-2> v2 PUT april.txt
+  13B STANDARD <id-1> v1 PUT april.txt
+== E3. a delete without a version
+  Created delete marker `m/reports/april.txt` (versionId=<id-3>).
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:DeleteMarkerCreated key=april.txt versionId=<id-3> size=(none)
+== E4. the same delete again (the object is already deleted)
+    HTTP/1.1 204 No Content
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-3>
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:DeleteMarkerCreated key=april.txt versionId=<id-3> size=(none)
+  versions:
+  0B STANDARD <id-3> v3 DEL april.txt
+  14B STANDARD <id-2> v2 PUT april.txt
+  13B STANDARD <id-1> v1 PUT april.txt
+== E5. the delete marker is removed: the object is back
+  Removed `m/reports/april.txt` (versionId=<id-3>).
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:Delete key=april.txt versionId=<id-3> size=(none)
+  mc cat april.txt: april, second
+  deleted once more, and the new marker removed with a single DELETE request that names its version id:
+    HTTP/1.1 204 No Content
+    x-amz-delete-marker: true
+    x-amz-version-id: <id-4>
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:DeleteMarkerCreated key=april.txt versionId=<id-4> size=(none)
+  mc cat april.txt: april, second
+== E6. one old version is removed by its id: the object stays as it is
+  Removed `m/reports/april.txt` (versionId=<id-1>).
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:Delete key=april.txt versionId=<id-1> size=(none)
+  mc cat april.txt: april, second
+== E7. the only version left is removed by its id: the object is gone for good
+  Removed `m/reports/april.txt` (versionId=<id-2>).
+    received: [answered 200] Authorization=(none) | Key=reports/april.txt | 1 record(s): s3:ObjectRemoved:Delete key=april.txt versionId=<id-2> size=(none)
+  versions of april.txt: 0
+== E8. a delete of an object that never was there
+    HTTP/1.1 204 No Content
+    received: [answered 200] Authorization=(none) | Key=reports/never.txt | 1 record(s): s3:ObjectRemoved:NoOP key=never.txt versionId=(none) size=(none)
+== E9. an object under the excluded prefix tmp/
+  a write:
+    received: [answered 200] Authorization=(none) | Key=reports/tmp/x.txt | 1 record(s): s3:ObjectCreated:Put key=tmp%2Fx.txt versionId=null size=13
+  Removed `m/reports/tmp/x.txt`.
+    received: [answered 200] Authorization=(none) | Key=reports/tmp/x.txt | 1 record(s): s3:ObjectRemoved:Delete key=tmp%2Fx.txt versionId=(none) size=(none)
+== E10b. the first question's export brought back once more by copying its old version
+  mc cp --version-id <the version the first question wrote> m/reports/export.csv m/reports/export.csv:
+    received: [answered 200] Authorization=(none) | Key=reports/export.csv | 1 record(s): s3:ObjectCreated:Copy key=export.csv versionId=<id-5> size=22888896
+    its record: eventName s3:ObjectCreated:Copy, eTag d23d3f12d3bb8f826692c47d95b610a7-2, size 22888896
+== E10. while versioning is suspended
+m/reports versioning is suspended
+  an overwrite of may.txt:
+    received: [answered 200] Authorization=(none) | Key=reports/may.txt | 1 record(s): s3:ObjectCreated:Put key=may.txt versionId=null size=14
+  a second overwrite (the text of the first is lost):
+    received: [answered 200] Authorization=(none) | Key=reports/may.txt | 1 record(s): s3:ObjectCreated:Put key=may.txt versionId=null size=13
+  Created delete marker `m/reports/may.txt`.
+    received: [answered 200] Authorization=(none) | Key=reports/may.txt | 1 record(s): s3:ObjectRemoved:DeleteMarkerCreated key=may.txt versionId=(none) size=(none)
+  versions:
+  0B STANDARD null v2 DEL may.txt
+  13B STANDARD <id-6> v1 PUT may.txt

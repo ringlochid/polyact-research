@@ -1,0 +1,192 @@
+
+===== A2.E1 maddyctl adds and removes messages while a client has the mailbox open =====
+in the runtime directory: sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock
+-- maddyctl adds a message to alice's INBOX:
+maddyctl printed: 7
+-- maddyctl adds a message to alice's INBOX:
+maddyctl printed: 8
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- maddyctl adds a message to alice's INBOX:
+maddyctl printed: 9
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- maddyctl adds a message to alice's INBOX:
+maddyctl printed: 10
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- maddyctl removes message 1 of alice's INBOX:
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- maddyctl removes message 1 of alice's INBOX:
+-- what the connected client got:
+> SELECT "INBOX"
+  * 6 EXISTS
+  c2 OK [READ-WRITE] SELECT completed
+  * 7 EXISTS
+  * 1 EXPUNGE
+> FETCH 1:* (UID FLAGS)
+  c12 OK FETCH completed
+> FETCH 1 (BODY.PEEK[HEADER.FIELDS (SUBJECT)])
+  * 1 FETCH (BODY[HEADER.FIELDS (SUBJECT)] {31}
+  Subject: one-of-two-missing
+  
+  )
+  c13 OK FETCH completed
+the connected client was told: 1 times EXISTS after it had opened the mailbox, 1 times EXPUNGE
+
+===== A2.E2 what removing does on disk =====
+files in the messages folder: 9
+messages: 8
+-- bob, INBOX:
+messages: 1
+uid 1  FLAGS (\Recent)  size 366  Delivered-To: bob@staff.test  To: <alice@staff.test>, <bob@staff.test>  Subject: for-both
+-- maddyctl removes message 1 of alice's INBOX:
+files in the messages folder: 8
+-- maddyctl copies message 1 of alice's INBOX to a new mailbox Archive:
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+files in the messages folder: 8
+   049eb01d8228c9f161edac7748fd6c0c
+   0701fb32e6a57a01a72297fd4932972a
+   22abf061d2462c001aec5eb4bc0e83fc
+   25172a2dc7a04a945bb78db923ff4a1b
+   2eff0699a605a51d4432cd7f5708ab6f
+   69918772133c93d85f1eeb1677c9bdbb
+   f3771f1411610475be5e804ad6574fb8
+   fb0a1eb6fb2ffb92493aa4a35dc1479b
+-- maddyctl removes the account bob (its INBOX holds the mail of the earlier tests):
+files in the messages folder: 7
+   049eb01d8228c9f161edac7748fd6c0c
+   0701fb32e6a57a01a72297fd4932972a
+   22abf061d2462c001aec5eb4bc0e83fc
+   25172a2dc7a04a945bb78db923ff4a1b
+   2eff0699a605a51d4432cd7f5708ab6f
+   69918772133c93d85f1eeb1677c9bdbb
+   f3771f1411610475be5e804ad6574fb8
+accounts: alice@staff.test 
+
+===== A2.E3 mail for the removed account, and the account made again =====
+-- message 'after-removal' for bob@staff.test:
+RCPT TO:<bob@staff.test> -> 550 5.1.1 User does not exist (msg ID = 0c22540c)
+account bob@staff.test created
+-- bob, INBOX:
+messages: 0
+-- message 'after-new-account' for bob@staff.test:
+RCPT TO:<bob@staff.test> -> 250 2.0.0 I'll make sure <bob@staff.test> gets this
+DATA -> 354 2.0.0 Go ahead. End your data with <CR><LF>.<CR><LF>
+(text of 'after-new-account') -> 250 2.0.0 OK: queued
+-- bob, INBOX:
+messages: 1
+uid 1  FLAGS (\Recent)  size 364  Delivered-To: bob@staff.test  To: <bob@staff.test>  Subject: after-new-account
+
+===== A2.E4 maddy stopped (SIGTERM) and started =====
+maddy is gone (SIGTERM)
+in the runtime directory while it is stopped: 
+maddy is running
+in the runtime directory: sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock
+log lines about the updates pipe failing so far: 0
+-- maddyctl adds a message to alice's INBOX:
+maddyctl printed: 11
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- maddyctl adds a message to alice's INBOX:
+maddyctl printed: 12
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- maddyctl adds a message to alice's INBOX:
+maddyctl printed: 13
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- maddyctl removes message 1 of alice's INBOX:
+-- maddyctl removes message 1 of alice's INBOX:
+-- maddyctl removes message 1 of alice's INBOX:
+-- what the connected client got:
+> SELECT "INBOX"
+  * 7 EXISTS
+  c2 OK [READ-WRITE] SELECT completed
+  * 1 EXPUNGE
+  * 1 EXPUNGE
+  * 1 EXPUNGE
+> FETCH 1:* (UID FLAGS)
+  c12 OK FETCH completed
+> FETCH 1 (BODY.PEEK[HEADER.FIELDS (SUBJECT)])
+  * 1 FETCH (BODY[HEADER.FIELDS (SUBJECT)] {28}
+  Subject: added-by-hand-1
+  
+  )
+  c13 OK FETCH completed
+the connected client was told: 0 times EXISTS after it had opened the mailbox, 3 times EXPUNGE
+
+===== A2.E5 maddy killed (SIGKILL) and started =====
+maddy is gone (SIGKILL)
+in the runtime directory while it is dead: sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock 
+maddy is running
+-- maddy's log at this start:
+imap: failed to initialize updates pipe	{"reason":"listen unix /tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: bind: address already in use"}
+-- maddyctl removes message 1 of alice's INBOX:
+Failed to initialize update pipe, do not remove messages from mailboxes open by clients: dial unix /tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: connect: connection refused
+-- maddyctl adds a message to alice's INBOX:
+Failed to initialize update pipe, do not remove messages from mailboxes open by clients: dial unix /tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: connect: connection refused
+maddyctl printed: 14
+-- maddyctl adds a message to alice's INBOX:
+Failed to initialize update pipe, do not remove messages from mailboxes open by clients: dial unix /tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: connect: connection refused
+maddyctl printed: 15
+-- a message arrives by SMTP:
+(text of 'after-the-kill') -> 250 2.0.0 OK: queued
+-- what the connected client got:
+> SELECT "INBOX"
+  * 7 EXISTS
+  c2 OK [READ-WRITE] SELECT completed
+  * 9 EXISTS
+> FETCH 1:* (UID FLAGS)
+  * 1 FETCH (UID 8 FLAGS (\Recent))
+  * 2 FETCH (UID 9 FLAGS (\Recent))
+  * 3 FETCH (UID 10 FLAGS (\Recent))
+  * 4 FETCH (UID 11 FLAGS (\Recent))
+  * 5 FETCH (UID 12 FLAGS (\Recent))
+  * 6 FETCH (UID 13 FLAGS (\Recent))
+  * 7 FETCH (UID 14 FLAGS (\Recent))
+  * 8 FETCH (UID 15 FLAGS (\Recent))
+  * 9 FETCH (UID 16 FLAGS (\Recent))
+  c12 OK FETCH completed
+> FETCH 1 (BODY.PEEK[HEADER.FIELDS (SUBJECT)])
+  * 1 FETCH (BODY[HEADER.FIELDS (SUBJECT)] {28}
+  Subject: added-by-hand-2
+  
+  )
+  c13 OK FETCH completed
+the connected client was told: 1 times EXISTS after it had opened the mailbox, 0 times EXPUNGE
+-- the same mailbox for a client that connects now:
+messages: 9
+uid 8  FLAGS (\Recent)  size 73  Delivered-To: None  To: None  Subject: added-by-hand-2
+
+===== A2.E6 stopped and started again in that state, then with the socket file removed =====
+maddy is gone (SIGTERM)
+in the runtime directory while it is stopped: sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock 
+maddy is running
+log lines about the updates pipe failing so far: 2
+maddy is gone (SIGTERM)
+the socket file is removed by hand; in the runtime directory: 
+maddy is running
+log lines about the updates pipe failing so far: 2
+-- maddyctl adds a message to alice's INBOX:
+maddyctl printed: 17
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- maddyctl adds a message to alice's INBOX:
+maddyctl printed: 18
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- maddyctl removes message 1 of alice's INBOX:
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- maddyctl removes message 1 of alice's INBOX:
+-- maddyctl removes message 1 of alice's INBOX:
+sql: IMAP update pipe push failed	{"reason":"write unix @-\u003e/tmp/lab/mbox/run/sql-91f7e8f321d9406b7781be6d12b1aae0dcec8ea6.sock: use of closed network connection"}
+-- what the connected client got:
+> SELECT "INBOX"
+  * 9 EXISTS
+  c2 OK [READ-WRITE] SELECT completed
+  * 1 EXPUNGE
+> FETCH 1:* (UID FLAGS)
+  c11 OK FETCH completed
+> FETCH 1 (BODY.PEEK[HEADER.FIELDS (SUBJECT)])
+  * 1 FETCH (BODY[HEADER.FIELDS (SUBJECT)] {38}
+  Subject: added-after-the-restart-1
+  
+  )
+  c12 OK FETCH completed
+the connected client was told: 0 times EXISTS after it had opened the mailbox, 1 times EXPUNGE
+
+===== A2 done =====
+2026-11-28T01:10:48Z

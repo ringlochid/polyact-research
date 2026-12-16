@@ -1,0 +1,15 @@
+form,delivery,n,solved
+P,single,1,0.896
+S,single,1,0.783
+P,one message,5,0.863
+S,one message,5,0.496
+S+sub,one message,5,0.504
+P,one message,10,0.858
+S,one message,10,0.325
+S+sub,one message,10,0.371
+P,one by one,20,0.858
+S,one by one,20,0.8
+S+sub,one by one,20,0.754
+P,one by one,40,0.858
+S,one by one,40,0.817
+S+sub,one by one,40,0.833

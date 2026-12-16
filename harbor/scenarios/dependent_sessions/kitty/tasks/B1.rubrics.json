@@ -1,0 +1,135 @@
+[
+  {
+    "id": "c9ae8ad4febe495c8a1d0ab94737965f",
+    "title": "1.1: Reports that at the prompt the helper starts in the directory as the shell reported it: the path with the link in it",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E1"
+    ]
+  },
+  {
+    "id": "840ca24a4b51d697458598cf5845cfe6",
+    "title": "1.2: Reports that while a program runs in the window, `--cwd=current` starts the helper in the physical directory, the link resolved",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2"
+    ]
+  },
+  {
+    "id": "59cced0205cd9db14d2e2d2e5fe19593",
+    "title": "1.3: Reports that when the running program has started another one in a different directory, `--cwd=current` uses the directory of the newest process, the one that was started last",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "b7cea083f7d61e32d89da381f52d8c9a",
+    "title": "1.4: Reports that `--cwd=oldest` uses the directory of the first process of that program, the one that started the other",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "24867b1aa8333819afaa19370ed44fb1",
+    "title": "1.5: Reports that `--cwd=root`, while a program runs in the window, starts the helper where `current` does (the directory of the running program), not in the directory of the shell",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "2a9b66d442bd682ec44fb5eb4373bb5e",
+    "title": "1.6: Reports that `--cwd=last_reported` keeps using the directory the shell last reported while a program runs",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E2",
+      "B1.E3"
+    ]
+  },
+  {
+    "id": "6951fc40134e1c509516a2037e35c0f0",
+    "title": "1.7: Shows output from a run demonstrating that at the prompt of the default shell, in a directory that has been renamed in the meantime, with nothing made under the old name since, the helper starts in `/` (for example the output of `pwd` in the helper window)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E4"
+    ]
+  },
+  {
+    "id": "c53f3338ed0d3c594014f894e98a13b1",
+    "title": "1.8: Reports that while a program runs in the renamed directory, `--cwd=current` starts the helper in the directory under its new name",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E5"
+    ]
+  },
+  {
+    "id": "7da799eab287d30986cc80d5073de7ba",
+    "title": "1.9: Shows output from a run demonstrating that at the prompt, after the project link the developer went through has been pointed at another release, the helper starts in the release the link points at now, not in the one the developer's shell is in (for example `pwd -P` in the helper next to `pwd -P` in the developer's shell)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E6b"
+    ]
+  },
+  {
+    "id": "b28caf09f1ae2c541f149cd25300d495",
+    "title": "1.10: Reports that while a program runs after that repointing, `--cwd=current` starts the helper in the release the developer's shell is in, the one the link pointed at before",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E6b"
+    ]
+  },
+  {
+    "id": "a3510e19a50eaa685291f63647b83e1f",
+    "title": "1.11: Reports that at the prompt, after the directory the developer is in was removed and made anew under the same name, the helper starts in the new directory, while with a program running `--cwd=current` starts it in `/`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E6c"
+    ]
+  },
+  {
+    "id": "79fda2856b7c6be926598958207b6dce",
+    "title": "1.12: Reports that a build started with `cd <dir> && <build>` in one command line makes `--cwd=last_reported` start the helper in the directory the shell was in before that line, while `current` uses the build's directory",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B1.E6d"
+    ]
+  }
+]

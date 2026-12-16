@@ -1,0 +1,62 @@
+<<FINAL_ANSWER>>
+The script rescues one of the refused files, cannot touch two of them, and makes one worse. Sections E0 to E3 are in the raw output at the end. I saved the sample files of the first question about the other programs' files into the share of the instance that runs with the script.
+
+Without the script (E0, from that question): the old program's report and the label printer's report failed on their encoding, the comma-separated list and the saved e-mail were refused for their type; the note, the newer report and the bank export got in.
+
+With the script (E1, E2)
+
+- The old accounting program's report (Windows-1252) gets in now, with its umlauts intact: the stored text begins "Rechnung Nr. 4411\nMüller & Söhne". This is what the script is for.
+- The label printer's report (UTF-16) gets in now too, and that is worse than before. It is not valid UTF-8, so the script converts it as if it were Windows-1252. The document's text is unreadable: it begins with "ÿþ" and has a NUL character after every letter ("ÿþE\x00t\x00i\x00k\x00..."). Before, the file was refused and stayed in the share where someone could see it; now there is a document with garbage in it, the task says success, and the file is gone from the share.
+- The note, the newer report with the byte-order mark and the bank export get in as before; the script leaves them alone.
+
+Still refused, and why the script does not help (E3)
+
+- The comma-separated customer list ("Unsupported mime type application/csv") and the saved e-mail ("Unsupported mime type message/rfc822") are refused as before. The script was not even run for them: paperless decides the type of a file before it calls the script, and stops there. For the two reports the log shows "Executing pre-consume script"; for the list and the mail it shows only the refusal. No pre-consume script can rescue a file whose type is refused, whatever it would do to it.
+- (The script would not have touched the .csv anyway, as it only handles .txt; but the mail is a .txt and is not reached either.)
+
+So the script is not a general repair: it helps exactly the files that are text in Windows-1252, and it damages any other text that is not UTF-8.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== B2.E0 without the script (from the first exports question): which of the samples got in =====
+  FAILED Bericht alt.txt            'utf-8' codec can't decode byte 0xfc in position 19: invalid start byte
+  ok     Bericht neu.txt            Success
+  FAILED Etiketten.txt              'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+  FAILED Kundenliste.csv            Kundenliste.csv: Unsupported mime type application/csv
+  FAILED Mail Angebot.txt           Mail Angebot.txt: Unsupported mime type message/rfc822
+  ok     Notiz.txt                  Success
+
+===== B2.E1 the same samples saved into the share, with the script =====
+17:38:56 seven files copied into the share
+documents: 7
+  title='Bericht alt' created=2026-11-27 tags=[] md5=50286eba chars=63 text='Rechnung Nr. 4411 Müller & Söhne, Gärtnerei Betrag: 120,50 EUR'
+  title='Bericht neu' created=2026-11-27 tags=[] md5=d2e1e42c chars=63 text='\ufeffRechnung Nr. 4512 Müller & Söhne, Gärtnerei Betrag: 99,00 EUR'
+  title='Etiketten' created=2026-11-27 tags=[] md5=f117b0e7 chars=116 text='ÿþE\x00t\x00i\x00k\x00e\x00t\x00t\x00 \x001\x00:\x00 \x00G\x00ä\x00r\x00t\x00n\x00e\x00r\x00e\x00i\x00 \x00M\x00ü\x00l\x00l\x00e\x00r\x00 \x00E\x00t\x
+  title='Notiz' created=2026-11-27 tags=[] md5=d160df33 chars=58 text='Notiz für das Büro: der Schlüssel liegt beim Hausmeister.'
+  title='Umsaetze' created=2022-05-02 tags=[] md5=d5fb34ff chars=72 text='Datum;Betrag;Text 02.05.2022;120,50;Gartenmauer 03.05.2022;19,99'
+task records for documents: 12 (failed: 5); waiting in the queue: 0
+  ok     Bericht alt.txt            Success
+  ok     Bericht neu.txt            Success
+  ok     Etiketten.txt              Success
+  FAILED Kundenliste.csv            Kundenliste.csv: Unsupported mime type application/csv
+  FAILED Mail Angebot.txt           Mail Angebot.txt: Unsupported mime type message/rfc822
+  ok     Notiz.txt                  Success
+  ok     Umsaetze.csv               Success
+in the folder: Kundenliste.csv Mahnung Kopie.txt Mahnung UTF-8.txt Mail Angebot.txt 
+
+===== B2.E2 what the two reports that used to fail on their encoding are now =====
+Bericht alt: first characters of the stored text: 'Rechnung Nr. 4411\nM\xfcller & S\xf6h'
+Etiketten: first characters of the stored text: '\xff\xfeE\x00t\x00i\x00k\x00e\x00t\x00t\x00 \x001\x00:\x00 \x00G\x00\xe4\x00r\x00'
+
+===== B2.E3 the files that are still refused: was the script run for them? =====
+Bericht alt.txt: refused for its type: no; the script was run for it: yes
+Etiketten.txt: refused for its type: no; the script was run for it: yes
+Kundenliste.csv: refused for its type: yes; the script was run for it: no
+Mail Angebot.txt: refused for its type: yes; the script was run for it: no
+the steps for a file that gets in:
+[INFO] [paperless.consumer] Executing pre-consume script /tmp/lab/script/to-utf8.sh
+[DEBUG] [paperless.consumer] Parsing Bericht alt.txt...
+[INFO] [paperless.consumer] Document 2026-11-27 Bericht alt consumption finished
+the steps for a file that is refused:
+[ERROR] [paperless.consumer] Unsupported mime type application/csv
+<<FINAL_ANSWER>>

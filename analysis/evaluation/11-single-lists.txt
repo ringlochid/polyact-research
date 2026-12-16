@@ -1,0 +1,24 @@
+Sol QnA: P wrong and S right 2: 6905333b74f22949d97ba999 6905333b74f22949d97baa06
+Sol QnA: S wrong and P right 8
+Sol QnA: P sent 4 or more questions on 6 tasks
+    6905333b74f22949d97ba998 q4 calls 64 USD 0.63 P 1 S 1
+    6905333b74f22949d97ba99b q4 calls 80 USD 0.65 P 1 S 0
+    6905333b74f22949d97ba9b1 q4 calls 83 USD 0.76 P 1 S 1
+    6905333b74f22949d97ba9ba q4 calls 105 USD 0.77 P 0 S 0
+    6905333b74f22949d97ba9f0 q4 calls 56 USD 0.54 P 0 S 0
+    6905333b74f22949d97baa24 q4 calls 97 USD 0.64 P 0 S 0
+Luna QnA: P wrong and S right 2: 6905333b74f22949d97ba9eb 6905333b74f22949d97baa20
+Luna QnA: S wrong and P right 8
+Luna QnA: P sent 4 or more questions on 4 tasks
+    6905333b74f22949d97ba998 q5 calls 70 USD 0.04 P 1 S 1
+    6905333b74f22949d97ba9ba q4 calls 53 USD 0.03 P 0 S 0
+    6905333b74f22949d97ba9c0 q7 calls 78 USD 0.05 P 0 S 0
+    6905333b74f22949d97baa24 q5 calls 57 USD 0.04 P 0 S 0
+Luna Pro: P wrong and S right 8: a1133297f7f5468579283f86 a7a058ebbd0a8dcafb8512f5 dcaeb17e8767adcb461-vnan 2f70a7cd10194d61bd7043b9 42eea4668ca77642e22b54c4 102f26c4a2b52f78c7861f1a d32685f1c36c41a99c3452ed 479b23ebca7c07b5e9a7f34c
+Luna Pro: S wrong and P right 35
+Luna Pro: P sent 4 or more questions on 5 tasks
+    f45cbb9c7295f991b51-vnan q4 calls 45 USD 0.03 P 1 S 1
+    1ac6e3174486fdcce0c-vnan q4 calls 61 USD 0.03 P 1 S 0
+    8c112b8cb1b15bc79157f973 q5 calls 104 USD 0.05 P 0 S 0
+    d29c6fca5039a4c47a3766bb q6 calls 63 USD 0.03 P 1 S 1
+    303186706cec663146f0f184 q4 calls 60 USD 0.03 P 1 S 0

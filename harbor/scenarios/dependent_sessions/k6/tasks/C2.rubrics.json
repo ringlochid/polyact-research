@@ -1,0 +1,80 @@
+[
+  {
+    "id": "42cb4fc1fb384581cea07fd2bfa9e933",
+    "title": "1.1: Reports that a running test with an ordinary executor cannot be paused: `... executor 'default' doesn't support pause and resume operations after its start`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1",
+      "C2.E2"
+    ]
+  },
+  {
+    "id": "a89d59075912a8d001525a0219f281d7",
+    "title": "1.2: Reports that a test started with `--paused` waits, with `paused` true and no VUs running, until `k6 resume`, and starts then",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "936062e15da26f012758df6b8be8e38a",
+    "title": "1.3: Shows output from a run demonstrating that the answer `k6 resume` prints for a test started with `--paused` still shows the test as not running, and the status shows it running only afterwards (for example `running: false` in the answer of `k6 resume` next to `running: true` from `k6 status` a second later)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "e95f9191c896fe748ccfd24d55f425a8",
+    "title": "1.4: Shows output from a run demonstrating that a test that was started with `--paused` and then resumed cannot be paused again (for example the answer of `k6 pause` after the resume)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E3"
+    ]
+  },
+  {
+    "id": "648840bb5444c8199faa8645d8f4a526",
+    "title": "1.5: Reports that `k6 scale` needs the `externally-controlled` executor (`an externally-controlled executor needs to be configured for live configuration updates`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E1"
+    ]
+  },
+  {
+    "id": "ab8f06994a5f752f05f095ce47bb17bd",
+    "title": "1.6: Reports that with `externally-controlled` the number of VUs can be changed up to `maxVUs`; above it the request is refused (`... must be less than or equal to the number of maxVUs`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E4"
+    ]
+  },
+  {
+    "id": "7cd855a78af6ece7839a85fcaa5f9804",
+    "title": "1.7: Reports that with `externally-controlled` pause and resume work during the run: paused, the status shows 0 VUs; resumed, the VUs are back",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E4"
+    ]
+  }
+]

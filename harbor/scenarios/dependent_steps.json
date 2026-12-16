@@ -1,0 +1,6 @@
+[
+  {
+    "afterSeconds": 0,
+    "text": "There is one repository, in the container of task t1 at `/app`; the tools read, bash, edit and write act there when called with `task` set to \"t1\".\n\nDo these three things in it:\n1. Add `qutebrowser/utils/textstats.py` with `word_frequencies(text: str) -> dict[str, int]`: the lower-cased words of the text (runs of letters), each with how often it occurs.\n2. Add `top_words(text: str, n: int) -> list[tuple[str, int]]` to that module, built on `word_frequencies`: the n most frequent words, ties in alphabetical order.\n3. Add `tests/unit/utils/test_textstats.py` that tests both functions, and run it.\n"
+  }
+]

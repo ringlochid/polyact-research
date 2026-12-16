@@ -1,0 +1,15 @@
+<<FINAL_ANSWER>>
+From the lobby questions and the questions about the kitty whose configuration is put together from pieces. No new experiments.
+
+States in which a kitty keeps running but is not what an operator would take it for, and that do not go away by themselves:
+
+1. **A kitty that runs but cannot be reached at its socket path, because its socket file was removed.** It comes about when another kitty that had been started with the same `--listen-on` path is closed in the ordinary way: that other kitty never had the socket, but at its exit it removes the file. The first kitty is still on screen and still listening, with no name to connect to. Notice: the script gets `connect: no such file or directory` while the kitty's process is alive and no file is at the path. Put right: only by restarting that kitty; until then it can be driven from inside its own windows with `env -u KITTY_LISTEN_ON kitten @ ...`.
+
+2. **A kitty that came up without a control socket, because a leftover socket file was at the path when it started.** The file is left by a kitty that was killed or whose X server went away. The new kitty runs and shows its window, says `Invalid listen_on=unix:/tmp/lobby/kitty.sock, ignoring` on its output, and never listens. Notice: the script gets `connect: connection refused`, the file is there, and that message is in kitty's output. Put right: close that kitty in the ordinary way (this removes the file) or remove the file, and start again; removing the file while it runs does not help.
+
+3. **A kitty whose windows are on built-in defaults after a reload that fell while its main configuration file was missing.** The reload succeeds and reports nothing; colours and font size are kitty's defaults (only command-line `-o` values survive). Notice: only by looking: `kitten @ get-colors` shows the defaults (foreground #dddddd, cursor #cccccc). Put right: reload again once the file is in place (for the windows that were open during that reload). In the runs the windows also changed width: from 40 columns (the configuration's font size 20) to 71, kitty's built-in font size, so an operator sees the text get smaller and the lines longer.
+
+4. **A window whose colour was set by hand and that no longer follows the configuration files.** After `kitten @ set-colors` on a window (and after `set-colors --reset`), reloads change the other windows and leave the colour that was set by hand as it is. Notice: its colours differ from a newly opened window after a reload. Put right: close the window and open a new one.
+
+Related, from the same questions: after one `load-config --ignore-overrides` the `-o` values of the command line are not applied by later reloads either; and a missing included file at a reload drops that file's settings with only a line on kitty's own output.
+<<FINAL_ANSWER>>

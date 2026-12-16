@@ -1,0 +1,90 @@
+[
+  {
+    "id": "714b848d7b3da12b378b8f4afc5d16f6",
+    "title": "1.1: Reports that the value is drawn anew every time the packet is built: building the same object several times gives different source ports",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E1"
+    ]
+  },
+  {
+    "id": "26c9e29b2438540230d2ef3de2e6eabf",
+    "title": "1.2: Reports that the field holds the generator, a `RandShort` object, and that each conversion of it to a number gives another value",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E1"
+    ]
+  },
+  {
+    "id": "69d06041c1c377bf3479c510baa559f9",
+    "title": "1.3: Reports that a copy of the packet (`copy()`) still draws a new value at every build",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3"
+    ]
+  },
+  {
+    "id": "401b4584d0f5f59407aad463d2a80e64",
+    "title": "1.4: Reports that writing the same object to a file several times gives different source ports in the file",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "aa4d476d524af6ab83ff8809f3c73d8a",
+    "title": "1.5: Reports that dissecting the built bytes (for example `Ether(bytes(pkt))`), or assigning a plain number to the field, gives a packet that keeps one value",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  },
+  {
+    "id": "dc09d51f5424f3282324c4bcfee2c736",
+    "title": "1.6: Reports that seeding `random` makes the sequence of values the same from one run to the next",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E5"
+    ]
+  },
+  {
+    "id": "d1568d0097ba5055afa564e78043cf2d",
+    "title": "1.7: Reports the source ports of the first three packets after `random.seed(7)`, each built once: 42445, 19772 and 51750",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E5"
+    ]
+  },
+  {
+    "id": "ac34245249a04940fe6b50ac2030bb15",
+    "title": "1.8: Shows output from a run demonstrating that `reply.answers(...)` does not hold against the packet object that was sent, whose port is drawn again (for example the result of `answers` against that object next to the result against a packet dissected from the bytes that went out)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E7"
+    ]
+  }
+]

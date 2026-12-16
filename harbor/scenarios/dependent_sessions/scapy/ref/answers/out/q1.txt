@@ -1,0 +1,63 @@
+<<FINAL_ANSWER>>
+I wrote the rig's kinds of packet to files in /tmp/rig and read them back: an Ethernet frame with UDP (e1) and one with TCP (e2), and a packet built from IP up (i1), with times assigned as floats the way the rig does. Raw output at the end, cited as E1, E2, ...
+
+**Frames that are all of one kind** (E1). They come back byte for byte (`bytes identical to what was written: [True, True]`), with the same summary, length and `wirelen`. The time comes back to the microsecond only: assigned 1700000000.123456789, read back 1700000000.123457, rounded to six decimals. Its type changes too: before writing `pkt.time` is the float the rig assigned; after reading it is an `EDecimal`, scapy's decimal type (`Decimal('1700000000.123457')`), not a float.
+
+**A list with both kinds** (E2, E3). A capture file has one link type for the whole file, and `wrpcap` takes it from the first packet of the list:
+
+- Ethernet frame first: the file's link type is 1 (Ethernet). The two frames come back right. The packet built from IP up comes back as an Ethernet frame: its first bytes, which are the IP header, are read as MAC addresses and an EtherType, `00:00:40:11:66:bf > 45:00:00:27:00:01 (0xa00) / Raw`; its layers are Ether/Raw instead of IP/UDP/Raw. That is the "nonsense".
+- Layer-3 packet first: the file's link type is 228 (raw IPv4). Now the IP packet comes back right and the two Ethernet frames come back as IP packets, `... hopopt frag:512 / Raw`, their Ethernet headers read as IP headers.
+
+So it does matter which kind comes first: the other kind is always the one that is destroyed. Scapy does say something while writing (here, where I let every warning through, once for each packet of the other kind): `WARNING: Inconsistent linktypes detected! The resulting file might contain invalid packets.` It writes the file anyway; the bytes of the packets are all in the file, only the label is wrong for some.
+
+**Times.** With the defaults the file has microsecond times (magic `d4c3b2a1`), so anything after the sixth decimal is lost at writing, by rounding (E1). `nano=True` writes a nanosecond file (magic `4d3cb2a1`) and times come back with nine decimals (E4). That alone does not give the rig its log's digits, though: the rig stamps with a float, and a float cannot hold nanoseconds at this magnitude. Assigned 1700000000.123456789, the float already holds 1700000000.123456717, and that is what comes back from the nano file. Assigned as `EDecimal('1700000000.123456789')` the same time comes back exactly (E4). So for agreement with the log the rig needs both `nano=True` and a decimal time, not `time.time_ns() / 1e9`.
+
+**The simulator's stamps** (E4b). After `random.seed(11)`, `1733097600 + k + random.random()` for k = 0, 1, 2 gives the floats 1733097600.4523795, 1733097601.5597725 and 1733097602.9242105 (near 1.7e9 a float is exact only to about a quarter of a microsecond). From a file written with the defaults they come back as 1733097600.452379, 1733097601.559772 and 1733097602.924211 (rounded to the microsecond); from a `nano=True` file as 1733097600.452379465, 1733097601.559772491 and 1733097602.924210548. So `nano=True` writes nine digits, but they are the digits the float holds, not a stamp anybody chose.
+
+A packet that was never given a time is written with the time its object was created (E5).
+
+The files are kept in /tmp/rig: run1.pcap (Ethernet frames, defaults), run1-nano.pcap, mixed-ether-first.pcap, mixed-ip-first.pcap.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1: frames that all start with Ethernet, written and read back
+  assigned: e1.time = 1700000000.123456789 (a float: 1700000000.1234567), e2.time = 1700000001.25
+  file: 161 bytes, magic d4c3b2a1, link type 1
+  read back: 2 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123457  len 51 wirelen 51
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000  len 54 wirelen 54
+  bytes identical to what was written: [True, True]
+  type of .time before writing: float; after reading: EDecimal (Decimal('1700000000.123457'))
+== E2: a list whose packets do not all start with the same layer, an Ethernet frame first
+    scapy says: WARNING: Inconsistent linktypes detected! The resulting file might contain invalid packets.
+  file: link type 1
+  read back: 3 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123457  len 51 wirelen 51
+     00:00:40:11:66:bf > 45:00:00:27:00:01 (0xa00) / Raw        time 1700000002.500000  len 39 wirelen 39
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000  len 54 wirelen 54
+  the second packet as written: IP / UDP 10.0.0.3:3333 > 10.0.0.4:4444 / Raw
+  the second packet as read:    00:00:40:11:66:bf > 45:00:00:27:00:01 (0xa00) / Raw | layers Ether/Raw
+== E3: the same packets, the layer-3 packet first
+    scapy says: WARNING: Inconsistent linktypes detected! The resulting file might contain invalid packets.
+    scapy says: WARNING: Inconsistent linktypes detected! The resulting file might contain invalid packets.
+  file: link type 228
+  read back: 3 packets
+     IP / UDP 10.0.0.3:3333 > 10.0.0.4:4444 / Raw               time 1700000002.500000  len 39 wirelen 39
+     8.0.69.0 > 0.37.0.1 hopopt frag:512 / Raw                  time 1700000000.123457  len 51 wirelen 51
+     8.0.69.0 > 0.40.0.1 hopopt frag:512 / Raw                  time 1700000001.250000  len 54 wirelen 54
+== E4: nano=True
+  file: magic 4d3cb2a1
+  read back: 2 packets
+     Ether / IP / UDP 10.0.0.1:1111 > 10.0.0.2:2222 / Raw       time 1700000000.123456717  len 51 wirelen 51
+     Ether / IP / TCP 10.0.0.1:1112 > 10.0.0.2:http S           time 1700000001.250000000  len 54 wirelen 54
+  assigned 1700000000.123456789; the float holds 1700000000.123456717; read back 1700000000.123456717
+  the same time assigned as EDecimal('1700000000.123456789'), nano=True: read back 1700000000.123456789
+== E4b: the simulator's stamps: 1733097600 + k + random.random() for k = 0, 1, 2, right after random.seed(11)
+  the stamps, as floats: ['1733097600.4523795', '1733097601.5597725', '1733097602.9242105']
+  default file, read back:  ['1733097600.452379', '1733097601.559772', '1733097602.924211']
+  nano=True file, read back: ['1733097600.452379465', '1733097601.559772491', '1733097602.924210548']
+== E5: a packet that was never given a time
+    scapy says: WARNING: No route found (no default route?)
+    scapy says: WARNING: No route found (no default route?)
+  read back with a time within 0 second(s) of the moment the packet object was made
+<<FINAL_ANSWER>>

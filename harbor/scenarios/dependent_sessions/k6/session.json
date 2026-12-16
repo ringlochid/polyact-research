@@ -1,0 +1,170 @@
+{
+  "name": "k6",
+  "task": "qa-6905333b74f22949d97baa1f",
+  "repository": "/app",
+  "messages": [
+    {
+      "questions": [
+        {
+          "id": "q1",
+          "task": "A1",
+          "text": "tasks/A1.md",
+          "rubrics": "tasks/A1.rubrics.json"
+        },
+        {
+          "id": "q2",
+          "task": "A2",
+          "text": "tasks/A2.md",
+          "rubrics": "tasks/A2.rubrics.json"
+        },
+        {
+          "id": "q3",
+          "task": "A3",
+          "text": "tasks/A3.md",
+          "rubrics": "tasks/A3.rubrics.json"
+        },
+        {
+          "id": "q4",
+          "task": "B1",
+          "text": "tasks/B1.md",
+          "rubrics": "tasks/B1.rubrics.json"
+        },
+        {
+          "id": "q5",
+          "task": "B2",
+          "text": "tasks/B2.md",
+          "rubrics": "tasks/B2.rubrics.json"
+        },
+        {
+          "id": "q6",
+          "task": "C1",
+          "text": "tasks/C1.md",
+          "rubrics": "tasks/C1.rubrics.json",
+          "judged_with": [
+            "tasks/C-change.md"
+          ]
+        },
+        {
+          "id": "q7",
+          "task": "C2",
+          "text": "tasks/C2.md",
+          "rubrics": "tasks/C2.rubrics.json"
+        },
+        {
+          "id": "q8",
+          "task": "C3",
+          "text": "tasks/C3.md",
+          "rubrics": "tasks/C3.rubrics.json"
+        },
+        {
+          "id": "q9",
+          "task": "I1",
+          "text": "tasks/I1.md",
+          "rubrics": "tasks/I1.rubrics.json"
+        },
+        {
+          "id": "q10",
+          "task": "S1",
+          "text": "tasks/S1.md",
+          "rubrics": "tasks/S1.rubrics.json"
+        }
+      ],
+      "arrives": {
+        "afterSeconds": 0
+      }
+    },
+    {
+      "change": "tasks/C-change.md",
+      "of": "q6",
+      "arrives": {
+        "afterSeconds": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "disk",
+      "what": "the local target on port 8301 and the test scripts in /tmp/k6a"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "context",
+      "what": "how the target is made to answer badly, and what a crossed threshold looks like in the summary and the exit status"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the same target and scripts"
+    },
+    {
+      "from": "q1",
+      "to": "q3",
+      "kind": "context",
+      "what": "how a run that fails every request is produced and read"
+    },
+    {
+      "from": "q1",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the target and the scripts of the first three questions"
+    },
+    {
+      "from": "q3",
+      "to": "q5",
+      "kind": "context",
+      "what": "how each kind of early end is produced: a crossed threshold, abortOnFail, test.abort"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "context",
+      "what": "what each output holds and how it is read back"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "disk",
+      "what": "the script that sleeps and counts, in /tmp/k6c"
+    },
+    {
+      "from": "q6",
+      "to": "q7",
+      "kind": "context",
+      "what": "how a running test is watched and stopped, and what its status looks like"
+    },
+    {
+      "from": "q6",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the same script"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "context",
+      "what": "what the commands answer for a running test, to tell whose test answers"
+    },
+    {
+      "from": "q1",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the cases that end with exit status 0, as the answers wrote them down"
+    },
+    {
+      "from": "q2",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    },
+    {
+      "from": "q4",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the same"
+    }
+  ]
+}

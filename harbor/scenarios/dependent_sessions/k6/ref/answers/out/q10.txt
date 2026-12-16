@@ -1,0 +1,30 @@
+<<FINAL_ANSWER>>
+From the answers above, the cases in which k6 exits with status 0 although the run was not good or not what was meant. No new experiments.
+
+**From the exit-status answer.**
+
+1. The script throws an exception, in some iterations or in every one (also `fail()`). The run exits with 0; with every iteration broken the summary has no requests and no checks. An example from the second question: the check that reads the month with a named group throws, because `.groups` is undefined in k6: `TypeError: Cannot read property 'm' of undefined`, and the rest of that iteration is skipped. Look at: `level=error` lines in the log, and that `http_reqs` (or `checks`) in the summary is there and as large as expected.
+2. Responses fail their checks and no threshold is on `checks`. Exit 0. Look at: the `✗` marks and the `checks` rate in the summary, or add a threshold on `checks`.
+3. Requests fail outright (the target is down or refuses connections) and no threshold is on `http_req_failed`. Exit 0, with a `Request Failed` warning per request. Look at: `http_req_failed` in the summary, or add a threshold on it.
+4. A script in which every iteration throws before its first request, with thresholds on `http_req_failed` and `checks`: the thresholds pass with `0 out of 0`. Look at: a threshold `http_reqs count>0` next to them.
+
+**From the thresholds answer.**
+
+4b. The smoke script that picks its endpoint with `Math.random()` (second question): whether a run requests every endpoint is down to chance, and `randomSeed(7)` at the top of the script does not change that, so the same deploy can pass the gate once and fail it the next time (with a rate threshold per endpoint, a missed endpoint passes; with `count>0` it fails). Look at: `http_reqs` per endpoint in the summary, and seed inside the default function only knowing that every iteration then picks the same endpoint: with `randomSeed(7)` as its first line, all six iterations (and every VU) requested `/d`, so `/a`, `/b` and `/c` were never tested.
+5. A threshold on a tagged part that got no samples (a tag value or tag name that no request carries: a typo, a renamed endpoint). It is reported as passed (`✓`, zero values, `0 out of 0`), exit 0. Look at: the zeros in that line of the summary; add a `count>0` threshold on the same part.
+6. A threshold on a custom `Rate` or `Trend` that the script declares and never feeds. It passes in the same way. Look at: the same.
+7. `--no-thresholds` left on the command line. Thresholds are neither evaluated nor validated; exit 0. Look at: the command line; the summary shows no `✓`/`✗` marks.
+
+6b. A check written with a Unicode property class, such as `!/\p{Cc}/u.test(body)` for 'no control characters': k6 does not know the class and reads `\p{Cc}` as letters, so the check never fails and passes a bad answer: a threshold on `checks` gets nothing from it, and the run exits with 0 when this is the only thing wrong. Look at: the checks themselves, tried once against a bad answer (an answer with a control character passes).
+
+**From the outputs answer.**
+
+8. `handleSummary()` throws. The error is logged, k6 prints its built-in summary, the files the function would have returned are not written; exit 0. Look at: that the summary file exists.
+9. `handleSummary()` names a file that cannot be written, or `--summary-export` points to a path that cannot be written. `failed to handle the end-of-test summary` in the log; exit 0. Look at: the same.
+
+**From the API answer.**
+
+10. A second `k6 run` on a host where the default API address is taken: it runs and exits with 0, but it has no API, and commands sent to the address act on the other test. Look at: the warning `Error from API server ... address already in use` in the log; give every run an `--address` of its own.
+
+Not in this list, because the exit status does tell: a crossed threshold (99), `exec.test.abort()` (108), a stop by a signal (105) or through the API (103), a script that cannot be loaded (107, 255), a threshold that cannot be evaluated (104), an `--out` file that cannot be opened (255). A killed process leaves no exit status of k6 at all (the shell reports 137) and no summary file.
+<<FINAL_ANSWER>>

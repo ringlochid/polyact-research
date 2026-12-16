@@ -1,0 +1,1 @@
+A correction to the configuration I pasted for the kitty that is put together from pieces: in `/tmp/lobbyconf/kitty.conf` the line `include colors.conf` is the first line of the file, before `foreground #aaaaaa`. The rest is as I gave it. Answer for the file as it really is; if you have already started kitty with the file as I pasted it first, do again whatever depends on it.

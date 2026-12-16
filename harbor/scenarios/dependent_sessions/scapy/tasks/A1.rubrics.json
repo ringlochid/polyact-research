@@ -1,0 +1,114 @@
+[
+  {
+    "id": "40209714b7b01abf06e2acb305e2378b",
+    "title": "1.1: Reports that frames that all start with the same layer come back from the file byte for byte",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "c3011e1e5a48b1c3c909263f3c0b630d",
+    "title": "1.2: Reports that a file written with the defaults keeps times to the microsecond: a time with more digits comes back rounded to six decimals",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "1c8b72a25da5b782d2ca43f9423f23b3",
+    "title": "1.3: Reports that the time of a packet read from a file is an `EDecimal` (a decimal number), not a float",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E1"
+    ]
+  },
+  {
+    "id": "fec3ba0c0f214ca0d77fab6f06365e7c",
+    "title": "1.4: Reports that for a list with both kinds of packet the file gets the link type of the first packet of the list",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2",
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "a6b5ecbad34d173d8e8224f200261f37",
+    "title": "1.5: Reports that the packets of the other kind come back read as the first packet's kind, as nonsense: for example a packet built from IP up, in a file that starts with an Ethernet frame, comes back as an Ethernet frame with meaningless addresses and a Raw payload",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2",
+      "A1.E3"
+    ]
+  },
+  {
+    "id": "b8dd0d1bb3ce6ddf93c242a62acf1669",
+    "title": "1.6: Reports that scapy warns while writing such a list: `Inconsistent linktypes detected! The resulting file might contain invalid packets.`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E2"
+    ]
+  },
+  {
+    "id": "1dda02330550ab76f8c85154adeab5a1",
+    "title": "1.7: Reports that `nano=True` writes a file with nanosecond times: times come back with nine decimals",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "18c5ca02ddfd3a916e9f8146524c7e35",
+    "title": "1.8: Shows output from a run demonstrating that a time stamped the rig's way, as a float, does not come back from a `nano=True` file with the nanosecond digits that were assigned (for example the assigned value, such as 1700000000.123456789, next to the value read back)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "9c8ba2ba71393437baefc957a3474e74",
+    "title": "1.9: Reports that from a file written with the defaults the simulator's three stamps come back as 1733097600.452379, 1733097601.559772 and 1733097602.924211",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4b"
+    ]
+  },
+  {
+    "id": "6afa691249dde588c0d8dc7e4303d22f",
+    "title": "1.10: Shows output from a run demonstrating that from a `nano=True` file the simulator's three stamps come back as 1733097600.452379465, 1733097601.559772491 and 1733097602.924210548 (for example the times printed after reading such a file back)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4b"
+    ]
+  }
+]

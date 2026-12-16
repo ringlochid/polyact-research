@@ -1,0 +1,103 @@
+% Figure 2: PolyAct as one loop, steps numbered in the order they happen. Compile: pdflatex fig2_overview.tex
+% User, scheduler and threads above; below, the log (every node at level 3) and one node at its four levels.
+% Blue marks level 3 wherever it appears. mount (proposal 3.3) is a tool: the caller reads a node at level 1, 2 or 3; the scheduler makes most calls.
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+
+\definecolor{ink}{HTML}{191919}
+\definecolor{muted}{HTML}{666666}
+\definecolor{rule}{HTML}{C2C2C2}
+\definecolor{wash}{HTML}{EFEFEF}
+\definecolor{logblue}{HTML}{0072B2}
+\colorlet{logfill}{logblue!12}
+
+% A step number in a filled circle, set inline in a label.
+\newcommand{\step}[1]{\tikz[baseline=(n.base)]{\node[circle, fill=ink, text=white, inner sep=0.5pt, minimum size=0.29cm,
+  font=\fontsize{6.5}{6.5}\selectfont\bfseries] (n) {#1};}}
+
+\begin{document}
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    every node/.style={font=\fontsize{7}{8.3}\selectfont, text=ink},
+    part/.style={draw=ink, line width=0.8pt, fill=white, rounded corners=2pt},
+    seg/.style={draw=rule, line width=0.5pt, fill=white, minimum height=0.46cm, inner sep=0pt, outer sep=0pt, anchor=south west},
+    fixed/.style={seg, fill=wash},
+    logseg/.style={seg, fill=logfill, draw=logblue!45},
+    lev/.style={draw=rule, line width=0.5pt, fill=white, anchor=west, align=left, text width=3.25cm, inner xsep=0.1cm, inner ysep=0pt,
+                minimum height=0.42cm, outer sep=0pt},
+    title/.style={font=\fontsize{8}{9.5}\selectfont\bfseries, anchor=base west, inner sep=0pt},
+    sub/.style={font=\fontsize{7}{8.3}\selectfont, text=muted, anchor=base west, inner sep=0pt},
+    lbl/.style={inner sep=2pt, align=center},
+    note/.style={font=\fontsize{7}{8.3}\selectfont, text=muted, inner sep=2pt},
+    flow/.style={-{Stealth[length=4.5pt,width=3.6pt]}, line width=0.7pt, draw=ink},
+    entry/.style={draw=logblue!45, fill=logfill, line width=0.5pt, minimum height=0.5cm, inner xsep=2.5pt, inner ysep=0pt, anchor=west, outer sep=0pt},
+  ]
+
+  % ---- user
+  \node[part, minimum width=1.15cm, minimum height=0.9cm, font=\fontsize{8}{9.5}\selectfont\bfseries] (user) at (0.575,4.0) {User};
+
+  % ---- scheduler
+  \draw[part] (2.6,3.0) rectangle (6.8,5.0);
+  \node[title] (st) at (2.78,4.66) {Scheduler};
+  \node[sub] at ($(st.base east)+(0.15,0)$) {does no work itself};
+  \node[sub] at (2.78,3.82) {its context, new at every wake};
+  \node[fixed, minimum width=0.8cm] (s1) at (2.78,3.18) {prompt};
+  \node[logseg, minimum width=0.9cm] (s2) at (s1.south east) {log};
+  \node[fixed, minimum width=1.3cm] (s3) at (s2.south east) {state table};
+  \node[seg, minimum width=0.85cm] (s4) at (s3.south east) {events};
+
+  % ---- threads: one in front, others behind it
+  \draw[part, draw=rule] (8.8,3.2) rectangle (13.9,5.2);
+  \draw[part, draw=muted] (8.7,3.1) rectangle (13.8,5.1);
+  \draw[part] (8.6,3.0) rectangle (13.7,5.0);
+  \node[title] (tt) at (8.78,4.66) {Thread};
+  \node[sub] at ($(tt.base east)+(0.15,0)$) {one of several, in parallel};
+  \node[sub] at (8.78,3.82) {its context};
+  \node[fixed, minimum width=0.8cm] (t1) at (8.78,3.18) {prompt};
+  \node[logseg, minimum width=0.9cm] (t2) at (t1.south east) {log};
+  \node[seg, minimum width=1.05cm] (t3) at (t2.south east) {question};
+  \node[seg, minimum width=1.1cm] (t4) at (t3.south east) {tool calls};
+  \node[seg, minimum width=0.9cm, draw=ink, line width=0.8pt] (t5) at (t4.south east) {answer};
+  \draw[decorate, decoration={brace, amplitude=2.5pt}, draw=muted, line width=0.5pt]
+    ($(t3.north west)+(0.02,0.05)$) -- node[note, above=2pt] {one node} ($(t5.north east)+(-0.02,0.05)$);
+
+  % ---- user and scheduler
+  \draw[flow] (1.15,4.3) -- node[lbl, above] {\step{1} message} (2.6,4.3);
+  \draw[flow] (2.6,3.7) -- node[lbl, below] {\step{6} reply} (1.15,3.7);
+
+  % ---- scheduler and thread
+  \draw[flow] (6.8,4.3) -- node[lbl, above] {\step{2} question} (8.6,4.3);
+  \draw[flow] (8.6,3.7) -- node[lbl, below] {\step{4} answer} (6.8,3.7);
+
+  % ---- the log: every node at level 3
+  \node[entry] (e1) at (2.55,-0.25) {user message};
+  \node[entry] (e2) at ($(e1.east)+(0.06,0)$) {\#1 question + answer};
+  \node[entry, fill=white, densely dashed] (e3) at ($(e2.east)+(0.06,0)$) {\#2 abandoned: reason};
+  \node[entry] (e5) at ($(e3.east)+(0.06,0)$) {\#3 question + answer};
+  \node[note, anchor=west] (e6) at ($(e5.east)+(0.02,0)$) {$\cdots$};
+  \node[font=\fontsize{8}{9.5}\selectfont\bfseries, anchor=east, inner sep=0pt] (lt) at (2.42,-0.25) {Append-only log};
+
+  \draw[flow] (4.6,3.0) -- node[lbl, left, pos=0.3] {\step{5} merge or abandon} (4.6,0 |- e1.north);
+  \draw[flow] (t2.south |- e1.north) -- node[lbl, right, pos=0.4] {\step{3} start from the log} (t2.south);
+
+  % ---- one node at four levels; mount is a tool the scheduler or a thread calls to read a node at level 1, 2 or 3
+  \node[lev] (l1) at (5.75,2.02) {\textbf{1}\enspace messages, calls, outputs};
+  \node[lev] (l2) at (5.75,1.60) {\textbf{2}\enspace outputs as placeholders};
+  \node[lev, fill=logfill, draw=logblue!45] (l3) at (5.75,1.18) {\textbf{3}\enspace question and answer};
+  \node[lev, fill=wash] (l4) at (5.75,0.76) {\textbf{4}\enspace one line (state table)};
+  \node[font=\fontsize{7}{8.3}\selectfont\bfseries, anchor=base, inner sep=0pt] at (7.475,2.38) {One node, four levels};
+  \node[sub, anchor=base] at (7.475,0.28) {a higher level is shorter};
+  % The arrows leave the caller and end at a brace over levels 1 to 3: the caller picks the level.
+  \draw[decorate, decoration={brace, amplitude=2.5pt, mirror}, draw=muted, line width=0.5pt]
+    ($(l1.north west)+(-0.06,-0.02)$) -- ($(l3.south west)+(-0.06,0.02)$);
+  \draw[decorate, decoration={brace, amplitude=2.5pt}, draw=muted, line width=0.5pt]
+    ($(l1.north east)+(0.06,-0.02)$) -- ($(l3.south east)+(0.06,0.02)$);
+  \draw[flow, densely dashed] (5.3,3.0) |- ($(l2.west)+(-0.17,0)$);
+  \draw[flow, densely dashed] (9.65,3.0) |- ($(l2.east)+(0.17,0)$);
+  \node[note, anchor=west] at (5.33,2.74) {mount};
+  \node[note, anchor=east] at (9.62,2.74) {mount};
+\end{tikzpicture}
+\end{document}

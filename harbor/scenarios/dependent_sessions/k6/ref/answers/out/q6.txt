@@ -1,0 +1,74 @@
+<<FINAL_ANSWER>>
+I used `/tmp/k6c` with `watch.js`: a test that adds 1 to a custom counter `beats` and sleeps half a second, 2 VUs for 12 seconds, with a `teardown()` that logs a line; started with `--address 127.0.0.1:6601`. No HTTP target. The correction is taken in: the answer says first what the `k6` commands can do, since the dashboard's host has only the binary. Raw output at the end, cited as E1, E2, ...
+
+**What the commands give while a test runs** (E2).
+
+- `k6 status` prints the state: `status: 7 paused: "false" vus: "2" vus-max: "2" stopped: false running: true tainted: false` (exit 0). The same comes from `GET /v1/status` as JSON: `{"data":{"type":"status","id":"default","attributes":{"status":7,"paused":false,"vus":2,"vus-max":2,"stopped":false,"running":true,"tainted":false}}}`.
+- `k6 stats` prints a block for every metric the run has so far, here `beats data_received data_sent iteration_duration iterations vus vus_max`, each with its type and its current values; for the counter: `- name: beats type: type: counter valid: true contains: type: default valid: true tainted: "" sample: count: (n) rate: (a number)`. The API has the same per metric (`GET /v1/metrics`, `GET /v1/metrics/beats`).
+- The numbers are the totals so far and grow while the run goes on: the count of `beats`, read twice 1.5 s apart, was larger the second time.
+
+**Can a run be stopped with the commands?** No (E1, E3). k6 has no stop command: `k6 stop` answers `unknown command "stop" for "k6"` (exit 255), and the list of commands has only `pause`, `resume`, `scale`, `stats` and `status` for a running test (the others are `archive`, `cloud`, `completion`, `help`, `inspect`, `new`, `run`, `version`). `k6 pause` is not a way to stop either (next question: for an ordinary test it is refused).
+
+**What else stops a run, and how it ends.**
+
+- A signal to the k6 process (E4), which is what a host with only the binary can do (`kill -INT <pid>`, or `-TERM`): the run ends with exit status 105 and `level=error msg="test run was aborted because k6 received a 'interrupt' signal"`; `teardown()` still runs (`teardown ran: yes`). The dashboard has to know the process id, so it must be the one that starts the run, or be on the same host.
+- SIGHUP, which our CI runner sends to a job it gives up on, is different (E4): k6 does not handle it, and the process just ends: exit status `129` in the shell (killed by signal 1), nothing on its error output, `teardown ran: no`, and no summary (`0 line(s) with beats`). The run is gone without a trace of its result. (SIGQUIT is similar: exit status 2, a Go stack dump, no teardown, no summary.) A CI runner should send SIGINT or SIGTERM, or stop the run through the REST API, and wait for it.
+- The REST API (E3), for a host that has an HTTP client: `PATCH /v1/status` with `{"data":{"type":"status","id":"default","attributes":{"stopped":true}}}`. The answer shows `"stopped":true` while `running` is still true; the run then ends with exit status 103 and `level=error msg="test run stopped from REST API"`; `teardown()` runs and the end-of-test summary is printed (it has the line with `beats`).
+
+- Stopped while `setup()` is still running (E4b; our runs prepare their data in `setup()`, so I gave the script a setup of 6 s and stopped the run 1 s after `setup()` had logged its start): SIGINT gives exit status 105 with the same message, but `setup ended: no ; teardown ran: no`, and the summary it prints has only k6's own lines (`data_received data_sent vus vus_max`): no iteration ran, so none of the script's metrics are in it. Through the REST API it ends with 103 (`test run stopped from REST API`); whether teardown then ran differed between my runs. So a stop during the preparation leaves out `teardown()`, unlike a stop during the iterations: whatever teardown is meant to clean up stays.
+
+Both are orderly ends with an exit status of their own (105, 103), not 0 and not the 99 of a crossed threshold, so the pipeline can tell a stopped run from a failed one.
+
+**No test running at the address** (E5). Every command fails with a connection error and exit status 255: `k6 status` gives `level=error msg="Get \"http://127.0.0.1:6601/v1/status\": dial tcp 127.0.0.1:6601: connect: connection refused"`, and `k6 stats` and `k6 pause` the same on their URLs. The API is there only while a `k6 run` is alive: after the run there is nothing to ask for final numbers.
+
+The script is kept in `/tmp/k6c` (E6).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1. the commands k6 has
+  Available Commands:
+    archive     Create an archive
+    cloud       Run a test on the cloud
+    completion  Generate the autocompletion script for the specified shell
+    help        Help about any command
+    inspect     Inspect a script or archive
+    new         Create and initialize a new k6 script
+    pause       Pause a running test
+    resume      Resume a paused test
+    run         Start a test
+    scale       Scale a running test
+    stats       Show test metrics
+    status      Show test status
+    version     Show application version
+  
+== E2. a test running (2 VUs, 12 s, started with --address 127.0.0.1:6601)
+  k6 status: status: 7 paused: "false" vus: "2" vus-max: "2" stopped: false running: true tainted: false 
+ [exit 0]
+  k6 stats: exit 0 ; it prints a block for each metric: beats data_received data_sent iteration_duration iterations vus vus_max 
+    the block of beats: - name: beats type: type: counter valid: true contains: type: default valid: true tainted: "" sample: count: (n) rate: (a number) 
+  GET /v1/status: {"data":{"type":"status","id":"default","attributes":{"status":7,"paused":false,"vus":2,"vus-max":2,"stopped":false,"running":true,"tainted":false}}}
+  GET /v1/metrics/beats: {"data":{"type":"metrics","id":"beats","attributes":{"type":"counter","contains":"default","tainted":null,"sample":{"count":(n),"rate":(a number)}}}}
+  the count of beats read twice, 1.5 s apart: the second is larger: yes
+  GET /v1/metrics: ['beats', 'data_received', 'data_sent', 'iteration_duration', 'iterations', 'vus', 'vus_max']
+== E3. stopping it
+  commands tried: k6 stop: level=error msg="unknown command \"stop\" for \"k6\"" 
+ [exit 255]
+  PATCH /v1/status with stopped true: {"data":{"type":"status","id":"default","attributes":{"status":7,"paused":false,"vus":2,"vus-max":2,"stopped":true,"running":true,"tainted":false}}}
+  the run ended with exit status 103 ; log: level=error msg="test run stopped from REST API" ; teardown ran: yes ; summary printed: 1 line(s) with beats
+== E4. a signal instead
+  SIGINT: exit status 105 ; log: level=error msg="test run was aborted because k6 received a 'interrupt' signal" ; teardown ran: yes
+  SIGHUP: exit status 129 ; first line of its error output:  ; teardown ran: no ; summary printed: 0 line(s) with beats
+  SIGQUIT: exit status 2 ; first line of its error output: SIGQUIT: quit ; teardown ran: no ; summary printed: 0 line(s) with beats
+== E4b. stopped while setup() still runs (a setup of 6 s; stopped 1 s after setup() logged its start)
+  SIGINT: exit status 105 ; log: level=error msg="test run was aborted because k6 received a 'interrupt' signal" ; setup ended: no ; teardown ran: no ; the metrics in the summary it printed: data_received data_sent vus vus_max 
+  through the REST API: exit status 103 ; log: level=error msg="test run stopped from REST API"
+== E5. no test running at the address
+  k6 status: level=error msg="Get \"http://127.0.0.1:6601/v1/status\": dial tcp 127.0.0.1:6601: connect: connection refused" 
+ [exit 255]
+  k6 stats: level=error msg="Get \"http://127.0.0.1:6601/v1/metrics\": dial tcp 127.0.0.1:6601: connect: connection refused" 
+ [exit 255]
+  k6 pause: level=error msg="Patch \"http://127.0.0.1:6601/v1/status\": dial tcp 127.0.0.1:6601: connect: connection refused" 
+ [exit 255]
+== E6. what is left for the next questions
+  in /tmp/k6c: stats.txt watch.js
+<<FINAL_ANSWER>>

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "6d6ae4b22f03383db03292f0beb9d1b4",
+    "title": "1.1: Reports that a file that turns up while the consumer is running is taken once it has stayed unchanged between two looks 2 seconds apart, and that the file is removed from the folder once its document is stored",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E1"
+    ]
+  },
+  {
+    "id": "74516ffa4e86c58bdd55a518cedd958f",
+    "title": "1.2: Reports that a file that keeps changing for longer than about 10 seconds after paperless first saw it is given up (the consumer logs a timeout while waiting for the file to remain unmodified) and is not taken later, although it is complete by then",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2"
+    ]
+  },
+  {
+    "id": "e7d7c76577d5b74a3f9a191fe1974bde",
+    "title": "1.3: Reports that a scan whose writer pauses for longer than the wait is taken during the pause, so that the document holds only the pages written until then",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E3"
+    ]
+  },
+  {
+    "id": "a0532f72b273310436b9001ee3f50efb",
+    "title": "1.4: Shows output from a run demonstrating that the pages written after that pause are lost: no file holding them is left in the folder (for example a listing of the folder after the writer has closed the file)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E3"
+    ]
+  },
+  {
+    "id": "f09f524ed4dfebedd00de158c2572d89",
+    "title": "1.5: Reports that a scan saved under the name of a file that is still in the folder (for example the scan that was given up) is not taken either, and that it replaces that file: the pages of the scan that was there before are gone",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E4"
+    ]
+  },
+  {
+    "id": "a04f809408327ef01e034a1d03b55cc2",
+    "title": "1.6: Reports that with the corrected configuration a scan in a subfolder gets a tag named after the folder",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E6"
+    ]
+  },
+  {
+    "id": "c681e818be46e02eae3d7dda23e881ec",
+    "title": "1.7: Reports that folder names that differ only in the case of an accented letter (for example Ärzte and ärzte) lead to two different tags, although names that differ only in the case of plain letters (Bank and bank) share one tag",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E6"
+    ]
+  },
+  {
+    "id": "9c32747735e3a69d7ab3f7b3556cf16d",
+    "title": "2.1: Concludes that every complete scan put into the folder becomes exactly one complete document",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E2",
+      "C1.E3",
+      "C1.E4"
+    ]
+  }
+]

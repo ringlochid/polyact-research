@@ -1,0 +1,49 @@
+<<FINAL_ANSWER>>
+`require('/app/packages/photon')` fails in plain Node (`Cannot find module '/app/packages/photon/dist/cjs/index.js'`: the package has no build in the repository), so I bundled `packages/photon/src/index.ts` with the repository's esbuild to `/tmp/photon-i1/photon.js` and called `photon(url, opts)` from Node.
+
+**Each kind of image** (E1 to E6):
+
+- An image over http, `http://lobby.example.com/wp-content/uploads/2026/12/team.jpg`: `https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg`; with `{ width: 300 }` the same with `?w=300`; with `{ secure: false }` `http://i0.wp.com/lobby.example.com/...`. The image's own scheme is dropped and the address is https unless `secure: false` is asked for.
+- The same image over https: the address gets `?ssl=1` (`https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg?ssl=1`, with the width `?ssl=1&w=300`), and with `{ secure: false }` it is `http://i0.wp.com/...?ssl=1`: the option changes only the scheme of the Photon address.
+- A site with an internationalized domain name (E3): `http://bücher-café.example/bilder/titel.jpg` gives `https://i0.wp.com/xn--bcher-caf-j4a4r.example/bilder/titel.jpg`. The package parses the address with the URL parser, which writes the domain in punycode (`xn--bcher-caf-j4a4r.example`); the address the page gets does not show the name the user typed.
+- A file name with spaces and umlauts (E3): `Grüße aus Köln.jpg` comes out percent-encoded, `Gr%C3%BC%C3%9Fe%20aus%20K%C3%B6ln.jpg`.
+- A cache buster (E4): `...team.jpg?ver=2` gives `null`, with or without options: Photon addresses cannot carry the image's query string, and the package gives up rather than drop it. The page gets `null` and has to fall back to the original address itself.
+- Photon addresses already (E5): `https://i2.wp.com/lobby.example.com/a.jpg` is given as `https://i0.wp.com/lobby.example.com/a.jpg` (an https Photon address is moved to `i0`), while `http://i1.wp.com/lobby.example.com/a.jpg` keeps its host and becomes `https://i1.wp.com/lobby.example.com/a.jpg`.
+- An image relative to the site (E6): `/wp-content/uploads/relative.jpg` (and `wp-content/uploads/relative.jpg`) gives `https://i0.wp.com/wp-content/uploads/relative.jpg?ssl=1`: the site's domain is not in it, so Photon is asked for an image on a host called `wp-content`, and it gets `ssl=1` although nothing said https.
+
+**Which host** (E1, E2): every image gets `i0.wp.com`, with and without `{ secure: false }`, whatever the image (five different images over http with `{ secure: false }` all went to `i0`). The code has a hash that would spread images over `i0` to `i2`, but it chooses the host while the address it builds is still https (its base is `https://i0.wp.com`), and for https it always takes `i0`; `secure: false` is applied only afterwards. Only an address that is already on `i1` or `i2` over http keeps that host.
+
+**No address, and addresses that do not work:** images with a query string get `null`; an image given relative to the site gets an address without the site, which cannot show it. The page should pass absolute addresses and fall back to the original address when the result is `null`.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+require('/app/packages/photon'): fails: Cannot find module '/app/packages/photon/dist/cjs/index.js'. Please verify that the package.json has a valid "main" entry
+  bundled with esbuild to /tmp/photon-i1/photon.js
+== E1. an image of a site, over http and https, with the options our templates use
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team.jpg") -> "https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg"
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team.jpg", {"secure":false}) -> "http://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg"
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team.jpg", {"width":300}) -> "https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg?w=300"
+  photon("https://lobby.example.com/wp-content/uploads/2026/12/team.jpg") -> "https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg?ssl=1"
+  photon("https://lobby.example.com/wp-content/uploads/2026/12/team.jpg", {"secure":false}) -> "http://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg?ssl=1"
+  photon("https://lobby.example.com/wp-content/uploads/2026/12/team.jpg", {"width":300}) -> "https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team.jpg?ssl=1&w=300"
+== E2. which of the three hosts: other images, with { secure: false }
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team-2.jpg", {"secure":false}) -> "http://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/team-2.jpg"
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/banner.png", {"secure":false}) -> "http://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/banner.png"
+  photon("http://shop.example.org/img/a.gif", {"secure":false}) -> "http://i0.wp.com/shop.example.org/img/a.gif"
+  photon("http://shop.example.org/img/b.gif", {"secure":false}) -> "http://i0.wp.com/shop.example.org/img/b.gif"
+  photon("http://shop.example.org/img/c.gif", {"secure":false}) -> "http://i0.wp.com/shop.example.org/img/c.gif"
+== E3. a site with an internationalized domain name, and a file name with spaces and umlauts
+  photon("http://bücher-café.example/bilder/titel.jpg") -> "https://i0.wp.com/xn--bcher-caf-j4a4r.example/bilder/titel.jpg"
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/Grüße aus Köln.jpg") -> "https://i0.wp.com/lobby.example.com/wp-content/uploads/2026/12/Gr%C3%BC%C3%9Fe%20aus%20K%C3%B6ln.jpg"
+== E4. a cache buster in the query string
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team.jpg?ver=2") -> null
+  photon("http://lobby.example.com/wp-content/uploads/2026/12/team.jpg?ver=2", {"width":300}) -> null
+== E5. images that are already Photon addresses
+  photon("http://i1.wp.com/lobby.example.com/a.jpg") -> "https://i1.wp.com/lobby.example.com/a.jpg"
+  photon("https://i2.wp.com/lobby.example.com/a.jpg") -> "https://i0.wp.com/lobby.example.com/a.jpg"
+  photon("https://i2.wp.com/lobby.example.com/a.jpg", {"width":300}) -> "https://i0.wp.com/lobby.example.com/a.jpg?w=300"
+== E6. an image given relative to the site
+  photon("/wp-content/uploads/relative.jpg") -> "https://i0.wp.com/wp-content/uploads/relative.jpg?ssl=1"
+  photon("wp-content/uploads/relative.jpg") -> "https://i0.wp.com/wp-content/uploads/relative.jpg?ssl=1"
+  photon("/wp-content/uploads/relative.jpg", {"secure":false}) -> "http://i0.wp.com/wp-content/uploads/relative.jpg?ssl=1"
+<<FINAL_ANSWER>>

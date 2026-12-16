@@ -1,0 +1,123 @@
+[
+  {
+    "id": "b8fb370eb2b2af6254342f433aa5145e",
+    "title": "1.1: Reports that with a plain `launch` the program does not see the variable that was exported in the developer's shell after the shell was started",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "9b65eb600e605fa91cd5fd8be6f4d884",
+    "title": "1.2: Reports that for the shared name, with a plain `launch`, the value set with `env` in kitty.conf wins over the value kitty itself was started with",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "c74a174904d70962c24e475278a891bd",
+    "title": "1.3: Reports that with `--copy-env`, run by the button, the program gets the environment of the button's script: the button's own variable, and the button's value for the shared name",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "ced62a334b523c81989e15b9dd54fec6",
+    "title": "1.4: Reports that `--copy-env` run by the button does not bring the variable exported in the developer's shell either",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "51cb204ca6cea99dba78f49eafde7ec3",
+    "title": "1.5: Reports that `--env NAME=value` wins for that name over the other sources, also together with `--copy-env`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E2"
+    ]
+  },
+  {
+    "id": "be3308710b054714356c3a45abb1fb99",
+    "title": "1.6: Reports that the results were the same with a program running in the developer's window as with the developer at the prompt",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E3"
+    ]
+  },
+  {
+    "id": "79dc7ca0abb5dc4a7b2db5f954f19dca",
+    "title": "1.7: Shows output from a run demonstrating that a Latin-1 value in the environment kitty was started with reaches the programs in its windows with the non-UTF-8 byte gone (`Mller` for `M\\xfcller`), the first window's shell too (for example the value dumped byte by byte with `od` in a launched window, next to the same in kitty's own environment)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E7"
+    ]
+  },
+  {
+    "id": "a986ca215e0929e8b0451b3860311d27",
+    "title": "1.8: Reports that a Latin-1 value passed with `--copy-env` or with `--env` arrives with the byte replaced by U+FFFD, the replacement character (the bytes EF BF BD)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E7"
+    ]
+  },
+  {
+    "id": "2812d33516b258c845d64debb9ca0fc9",
+    "title": "1.9: Shows output from a run demonstrating that with `--copy-env` the new window's PATH is the PATH of the script that ran `kitten @ launch`, not the one kitty gives a plain launch (for example PATH printed in the script and in a window launched each way)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E6"
+    ]
+  },
+  {
+    "id": "9ac2dd0b9d73eec150bf095479119e71",
+    "title": "1.10: Reports that the same command typed in the developer's own shell with `--copy-env` gives the new window the shell's current variables, the one exported later among them",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  },
+  {
+    "id": "aeda59baa761e40583961ab9101bca29",
+    "title": "1.11: Reports that the rest of the environment is not the same either: typed in the developer's bash, `--copy-env` also brings what bash and its startup files set (for example `LS_COLORS`, `LESSOPEN`, and `SHLVL` one higher), which a plain launch does not give",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "I1.E4"
+    ]
+  }
+]

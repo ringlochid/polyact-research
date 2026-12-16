@@ -1,0 +1,58 @@
+<<FINAL_ANSWER>>
+I saved the colleague's file with the correction that came after the questions (the service listens on port 7700, so the last line is `bind_layers(UDP, Msg, dport=7700)`), built a message with three records (kind 1 `alpha`, kind 2 `be`, kind 3 `gamma!`) and read its bytes back. Raw output at the end, cited as E1, E2, ...
+
+**Do the three records come back?** No. With the layer as given, `Msg(bytes)` has one record in `recs`, not three (E2). The `count` field says 3, but the list holds only the first record, and that record has the rest of the message as its own payload: `kind 1 len 5 data b'alpha' layers Rec/Raw payload b'\\x02\\x02be\\x03\\x06gamma!'`. Building gives the right bytes (E1); only reading is wrong.
+
+**What is wrong, and the smallest change.** `Rec` has no `extract_padding`. When scapy dissects one `Rec` out of the bytes the `PacketListField` hands it, the record's own fields take 7 bytes and everything after them is treated as the record's payload (a `Raw` layer under it), so nothing is left for a second record. A packet that is an element of a list has to say that the bytes after its fields are not its own, with
+
+    def extract_padding(self, s):
+        return b"", s
+
+in class `Rec` (no payload, the rest handed back). With only that added, the same bytes read back as three records (E3). The corrected file is /tmp/proto/msgproto.py.
+
+**The fields left for scapy to fill** (E1; bytes `beef 03 0018 01 05 616c706861 ...`): `count` comes out as the number of records in the list (3) and each record's `len` as the length of its data (5, 2, 6); both are `FieldLenField`s. `total` is filled by the `post_build` of `Msg` with the length of the whole message in bytes, header and records together (24).
+
+**The fuzzer** (E3b). `bytes(fuzz(Msg(recs=[Rec(), Rec(), Rec()])))` with the corrected layer, after `random.seed(1)` to `random.seed(20)`: none of the twenty builds. Every one fails with `ValueError: While dissecting field 'recs': While dissecting field 'len': Incorrect type of value for field len: struct.error('ubyte format requires 0 <= number <= 255')`: the fuzzer gives `data` random strings longer than 255 bytes, and the one-byte `len` that is computed from them cannot hold their length. A CI that fuzzes this layer stops at the build, before any dissection is tested.
+
+**Bytes after the last record** (E4): they become the payload of the message, a `Raw` layer after `Msg` (`Msg/Raw`, with `b'TRAILER'`). No error, and `total` is not checked against them.
+
+**Inside UDP** (E5):
+
+- The client's `UDP(sport=40000)/Msg(...)` gets destination port 7700: the binding fills in the service's port because the `UDP` layer has no `dport` of its own. Read back from its bytes it is `Ether/IP/UDP/Msg`.
+- A datagram that comes back from the service, source port 7700 and destination port 40000, is read as `Ether/IP/UDP/Raw`, not as a `Msg`: the layer is bound by destination port only, and the reply's destination port is the client's.
+- The test tools' `UDP()/Msg(...)`, with no port given: the datagram gets destination port 7700 from the binding and source port 53, which is UDP's default in scapy. Read back it is not a `Msg`: mine is `Ether/IP/UDP/DNS`, because its bytes happen to parse as a DNS header. Scapy tries the bindings of a UDP payload in the order they were made, its own DNS bindings first (E5: `('DNS', {'sport': 53})` stands before `('Msg', {'dport': 7700})`), and source port 53 matches DNS. So a tool that builds without ports and reads back what it built never sees a `Msg`; with any other source port it does.
+
+/tmp/proto/sample.pcap holds a request from port 40000 to the service's port and the reply to it, for the next questions.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1: the layer as given: a message with three records is built
+  bytes: beef0300180105616c70686102026265030667616d6d6121 (24 bytes)
+  magic beef, count byte 3, total 24; first record: kind 1, len byte 5
+== E2: the layer as given: the same bytes read back
+  count field 3, records in the list: 1
+     kind 1 len 5 data b'alpha' layers Rec/Raw payload b'\x02\x02be\x03\x06gamma!'
+  layers of the message: Msg
+  built again from the dissected object, the same bytes: True
+== E3: with extract_padding added to Rec (the only change), the same bytes read back
+  count field 3, records in the list: 3
+     kind 1 len 5 data b'alpha' layers Rec
+     kind 2 len 2 data b'be' layers Rec
+     kind 3 len 6 data b'gamma!' layers Rec
+  the change, added to class Rec:
+
+    def extract_padding(self, s):
+        return b"", s
+== E3b: the fuzzer: bytes(fuzz(Msg(recs=[Rec(), Rec(), Rec()]))) with random.seed(1) to random.seed(20), the corrected layer
+  built: 0 of 20
+    20 x ValueError: While dissecting field 'recs': While dissecting field 'len': Incorrect type of value for field len: struct.err
+== E4: bytes after the last record
+  3 records, then layers Msg/Raw; the rest is b'TRAILER'
+== E5: inside a UDP datagram
+  UDP()/Msg(...), no ports given:    sport 53, dport 7700; read back as Ether/IP/UDP/DNS
+  UDP(sport=40000)/Msg(...):         sport 40000, dport 7700; read back as Ether/IP/UDP/Msg
+  UDP(sport=40000, dport=7700)/Msg(...): sport 40000, dport 7700; read back as Ether/IP/UDP/Msg
+  the bindings scapy tries for a UDP payload, in order: [('DNS', {'dport': 5353}), ('DNS', {'sport': 5353}), ('DNS', {'dport': 53}), ('DNS', {'sport': 53}), ('Msg', {'dport': 7700}), ('Msg', {'dport': 7700})]
+  a datagram from the service's port to port 40000 (the reply direction) read back as Ether/IP/UDP/Raw
+  /tmp/proto/sample.pcap written: a request from port 40000 to the service's port and the reply to it
+<<FINAL_ANSWER>>

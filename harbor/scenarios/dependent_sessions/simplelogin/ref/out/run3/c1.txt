@@ -1,0 +1,54 @@
+user linked@mailbox-one.test linked to partner Proton
+
+=== C1.E1 a healthy endpoint: the linked user creates an alias and switches it off
+   the user does: create c-one@sl.local
+   the user does: disable c-one@sl.local
+   requests at the endpoint within 2 s: 2
+   got: alias_created c-one@sl.local | answered: 200
+   got: c-one@sl.local switched OFF | answered: 200
+   sync_event rows: 0
+
+=== C1.E2 the endpoint answers 500
+   the user does: enable c-one@sl.local
+   requests within 2 s: 1
+   row: c-one@sl.local switched ON | taken yes | retry_count 1
+   sync_event rows: 1
+   the endpoint is well again; 8 s later, new requests: 0
+   row: c-one@sl.local switched ON | taken yes | retry_count 1
+   sync_event rows: 1
+
+=== C1.E3 the dead-letter process and that event, once the row is more than ten minutes old (made older here), endpoint answering 500
+   requests by the dead-letter process: 9, all within one second
+   row: c-one@sl.local switched ON | taken yes | retry_count 10
+   sync_event rows: 1
+   the endpoint is well again and the dead-letter process keeps running; 6 s later, new requests: 0
+   row: c-one@sl.local switched ON | taken yes | retry_count 10
+   sync_event rows: 1
+
+=== C1.E4 the endpoint answers 204 (a success without content)
+   the user does: disable c-one@sl.local
+   requests within 2 s: 1
+   row: c-one@sl.local switched OFF | taken yes | retry_count 1
+   sync_event rows: 1
+   with the dead-letter process: requests for this one event in all: 10
+   row: c-one@sl.local switched OFF | taken yes | retry_count 10
+   sync_event rows: 1
+
+=== C1.E5 the endpoint is not reachable (connection refused)
+   the user does: enable c-one@sl.local
+   row: c-one@sl.local switched ON | taken yes | retry_count 0
+   sync_event rows: 1
+   listener log: 1 line(s) 'Exception processing event'
+   the dead-letter process in 5 s: more than 200 failed attempts logged
+   row: c-one@sl.local switched ON | taken yes | retry_count 0
+   sync_event rows: 1
+
+=== C1.E6 the endpoint takes the request and does not answer
+   the user does: disable c-one@sl.local
+   requests: 1 (taken, not answered)
+   the user does: enable c-one@sl.local
+   20 s later, with the endpoint answering 200 to anything new: requests since: 0
+   row: c-one@sl.local switched OFF | taken yes | retry_count 0
+   row: c-one@sl.local switched ON | taken no | retry_count 0
+   sync_event rows: 2
+   the listener's last log line: process() -  - Sending event <id> to http://127.0.0.1:8099/hook

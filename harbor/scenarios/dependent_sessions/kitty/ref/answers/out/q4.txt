@@ -1,0 +1,105 @@
+<<FINAL_ANSWER>>
+A kitty of its own with the default shell (bash, kitty's shell integration active: `kitten @ ls` shows `at_prompt` for the window). For every situation I pressed the "button" (`kitten @ launch --match id:1 --type=window --cwd=...`) with each of the four values and let the helper's shell write `pwd` and `pwd -P` to a file. Raw output at the end, cited as E1, E2, ...
+
+**At the prompt** the helper starts in the directory as the shell reported it to kitty, spelled as the developer typed it: after `cd /tmp/helper/link/sub` the helper's `pwd` is `/tmp/helper/link/sub`, the path with the link in it (E1). All four values of `--cwd` give the same here.
+
+**While a program runs in the window** (`sleep 600` started there) `--cwd=current` asks the operating system for the directory of the foreground process instead, and that is the physical directory: `/tmp/helper/real/sub`, the link resolved (E2). Same place, spelled differently; anything in the helper that depends on the path as text (a prompt, a relative `../`, a tool that compares paths) sees the difference.
+
+**A program that started another one somewhere else** (a parent in /tmp/helper/a whose child runs in /tmp/helper/b): `--cwd=current` takes the directory of the newest process of the foreground group, the child's: /tmp/helper/b (E3).
+
+**The other values:**
+
+- `last_reported`: always the directory the shell last reported, also while a program runs: /tmp/helper/link/sub in E2 and /tmp/helper/a in E3, where `current` gives the program's directory.
+- `oldest`: like `current`, but the directory of the first process of the running program: /tmp/helper/a in E3, the parent's, where `current` gives the child's. In E2 there is one process, so no difference.
+- `root`: documented as the directory of the window's first process (the shell). While a program runs it starts the helper exactly where `current` does: /tmp/helper/b in E3, the running program's directory, not /tmp/helper/a where the shell is. The code path that `launch` uses (`modify_argv_for_launch_with_cwd` in kitty/window.py) has no case for it. I found no situation in these tests where `root` differs from `current`.
+
+**The project link pointed at another release** (E6b). The developer `cd`s into /tmp/helper/app, a link to /tmp/helper/store/rel1, and the release job points the link at /tmp/helper/store/rel2 (`ln -sfn`). The developer's shell stays in rel1 (`the user's shell is in: /tmp/helper/store/rel1`), but at the prompt every value of `--cwd` starts the helper at `pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2`: kitty has the path as the shell reported it, through the link, and the link now leads to the new release. The helper opens in another release than the one the developer works in, with nothing to tell the difference but `pwd -P`. With a program running there (`sleep 600`), `current`, `oldest` and `root` ask the operating system and start in rel1, where the developer really is; `last_reported` still goes through the link to rel2.
+
+**The directory removed and made anew under the same name** (E6c). The developer is at the prompt in /tmp/helper/anew; the job removes it and makes it again. The shell is now in a removed directory (`/tmp/helper/anew (deleted)`), but at the prompt the helper starts in the new /tmp/helper/anew (every value): the reported name exists again. With a program running in the removed directory, the operating system gives `/tmp/helper/anew (deleted)`, which cannot be entered, and `current`, `oldest` and `root` start in `/`; `last_reported` gives the new directory.
+
+**A build started with `cd` on the same line** (E6d): `cd /tmp/helper/b && sleep 600` typed at the prompt in /tmp/helper. `current`, `oldest` and `root` use the running program's directory, /tmp/helper/b; `last_reported` starts the helper in /tmp/helper, where the shell was before that line. The shell integration reports the directory only when a prompt is drawn (its own comment says so: a `cd` in the same line as a command is not reported), so until the build ends kitty's last report is the old directory.
+
+**The directory was renamed in the meantime.** At the prompt, with nothing made under the old name since, the helper starts in `/` (E4: `pwd: /`), with every value of `--cwd`. The shell told kitty the old name when it showed its prompt; nothing tells kitty about the rename; kitty tries to change into the old name, that fails, and it silently falls back to `/` (kitty/child.c: `if (chdir(cwd) != 0) { if (chdir("/") != 0) {} }`). Kitty prints nothing about it (E8). If a program is running in the renamed directory, `--cwd=current` (and `oldest`, `root`) follow the rename, because they ask the operating system: the helper starts in /tmp/helper/new (E5); `last_reported` still gives `/`.
+
+A directory that was removed, with nothing made under its name since, gives `/` in the cases tried here, at the prompt and with a program running (E6, E7).
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1: the user is at the prompt, in a directory reached through a link (cd /tmp/helper/link/sub)
+   the user window: at_prompt True ; foreground processes: [('/tmp/helper/real/sub', '/bin/bash --posix')]
+   --cwd=current -> pwd: /tmp/helper/link/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=last_reported -> pwd: /tmp/helper/link/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=oldest -> pwd: /tmp/helper/link/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=root -> pwd: /tmp/helper/link/sub   pwd -P: /tmp/helper/real/sub
+== E2: a program runs in that directory (sleep 600)
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/real/sub', 'sleep 600')]
+   --cwd=current -> pwd: /tmp/helper/real/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=last_reported -> pwd: /tmp/helper/link/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=oldest -> pwd: /tmp/helper/real/sub   pwd -P: /tmp/helper/real/sub
+   --cwd=root -> pwd: /tmp/helper/real/sub   pwd -P: /tmp/helper/real/sub
+== E3: a program runs that started its child in another directory (parent in /tmp/helper/a, child in /tmp/helper/b)
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/a', 'python3 -c import subprocess; subproce'), ('/tmp/helper/b', 'sleep 600')]
+   --cwd=current -> pwd: /tmp/helper/b   pwd -P: /tmp/helper/b
+   --cwd=last_reported -> pwd: /tmp/helper/a   pwd -P: /tmp/helper/a
+   --cwd=oldest -> pwd: /tmp/helper/a   pwd -P: /tmp/helper/a
+   --cwd=root -> pwd: /tmp/helper/b   pwd -P: /tmp/helper/b
+== E4: the user is at the prompt in /tmp/helper/old; the directory is renamed to /tmp/helper/new from outside
+   the user window: at_prompt True ; foreground processes: [('/tmp/helper/new', '/bin/bash --posix')]
+   --cwd=current -> pwd: /   pwd -P: /
+   --cwd=last_reported -> pwd: /   pwd -P: /
+   --cwd=oldest -> pwd: /   pwd -P: /
+   --cwd=root -> pwd: /   pwd -P: /
+== E5: a program runs in the renamed directory (sleep 600)
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/new', 'sleep 600')]
+   --cwd=current -> pwd: /tmp/helper/new   pwd -P: /tmp/helper/new
+   --cwd=last_reported -> pwd: /   pwd -P: /
+   --cwd=oldest -> pwd: /tmp/helper/new   pwd -P: /tmp/helper/new
+   --cwd=root -> pwd: /tmp/helper/new   pwd -P: /tmp/helper/new
+== E6: the user is at the prompt in /tmp/helper/gone; the directory is removed from outside
+   the user window: at_prompt True ; foreground processes: [('/tmp/helper/gone (deleted)', '/bin/bash --posix')]
+   --cwd=current -> pwd: /   pwd -P: /
+   --cwd=last_reported -> pwd: /   pwd -P: /
+   --cwd=oldest -> pwd: /   pwd -P: /
+   --cwd=root -> pwd: /   pwd -P: /
+== E7: a program runs in the removed directory (sleep 600)
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/gone (deleted)', 'sleep 600')]
+   --cwd=current -> pwd: /   pwd -P: /
+   --cwd=last_reported -> pwd: /   pwd -P: /
+   --cwd=oldest -> pwd: /   pwd -P: /
+   --cwd=root -> pwd: /   pwd -P: /
+== E6b: the user is at the prompt in /tmp/helper/app, a link to /tmp/helper/store/rel1; the link is pointed at /tmp/helper/store/rel2 from outside
+   the link now: /tmp/helper/app -> /tmp/helper/store/rel2; the user's shell is in: /tmp/helper/store/rel1
+   the user window: at_prompt True ; foreground processes: [('/tmp/helper/store/rel1', '/bin/bash --posix')]
+   --cwd=current -> pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2
+   --cwd=last_reported -> pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2
+   --cwd=oldest -> pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2
+   --cwd=root -> pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2
+   a program runs there now (sleep 600):
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/store/rel1', 'sleep 600')]
+   --cwd=current -> pwd: /tmp/helper/store/rel1   pwd -P: /tmp/helper/store/rel1
+   --cwd=last_reported -> pwd: /tmp/helper/app   pwd -P: /tmp/helper/store/rel2
+   --cwd=oldest -> pwd: /tmp/helper/store/rel1   pwd -P: /tmp/helper/store/rel1
+   --cwd=root -> pwd: /tmp/helper/store/rel1   pwd -P: /tmp/helper/store/rel1
+== E6c: the user is at the prompt in /tmp/helper/anew; the directory is removed and made anew under the same name from outside
+   the user's shell is in: /tmp/helper/anew (deleted)
+   the user window: at_prompt True ; foreground processes: [('/tmp/helper/anew (deleted)', '/bin/bash --posix')]
+   --cwd=current -> pwd: /tmp/helper/anew   pwd -P: /tmp/helper/anew
+   --cwd=last_reported -> pwd: /tmp/helper/anew   pwd -P: /tmp/helper/anew
+   --cwd=oldest -> pwd: /tmp/helper/anew   pwd -P: /tmp/helper/anew
+   --cwd=root -> pwd: /tmp/helper/anew   pwd -P: /tmp/helper/anew
+   a program runs there now (sleep 600):
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/anew (deleted)', 'sleep 600')]
+   --cwd=current -> pwd: /   pwd -P: /
+   --cwd=last_reported -> pwd: /tmp/helper/anew   pwd -P: /tmp/helper/anew
+   --cwd=oldest -> pwd: /   pwd -P: /
+   --cwd=root -> pwd: /   pwd -P: /
+== E6d: from the prompt in /tmp/helper, one command line: cd /tmp/helper/b && sleep 600
+   the user window: at_prompt False ; foreground processes: [('/tmp/helper/b', 'sleep 600')]
+   --cwd=current -> pwd: /tmp/helper/b   pwd -P: /tmp/helper/b
+   --cwd=last_reported -> pwd: /tmp/helper   pwd -P: /tmp/helper
+   --cwd=oldest -> pwd: /tmp/helper/b   pwd -P: /tmp/helper/b
+   --cwd=root -> pwd: /tmp/helper/b   pwd -P: /tmp/helper/b
+== E8: what kitty printed during all this
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.136] Failed to open systemd user bus with error: No medium found
+<<FINAL_ANSWER>>

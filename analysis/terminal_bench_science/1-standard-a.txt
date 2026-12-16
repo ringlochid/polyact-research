@@ -1,0 +1,19 @@
+##### Sol Science
+A, single tasks, solved: 59 tasks on both sides (P only 0, S only 0)
+  P 0.305, S 0.356
+  P minus S                        59 tasks                -0.051  (-0.153 to +0.051)  cannot tell
+  solved by one form alone: P 4, S 7
+  strata (3.2):
+    crossed the line: 49 tasks, the scheduler intervened on 34
+      P minus S                        49 tasks                -0.041  (-0.163 to +0.082)  cannot tell
+      without the intervened           15 tasks                +0.133  (+0.000 to +0.333)  not worse
+    did not cross: 10 tasks, the scheduler intervened on 6
+      P minus S                        10 tasks                -0.100  (-0.300 to +0.000)  cannot tell
+      without the intervened            4 tasks                +0.000  (+0.000 to +0.000)  not worse
+      zero-point test: holds (the interval holds 0)
+  call caps and the window:
+  P: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+  S: nodes at their call cap 0, wakes at theirs 0, nodes failed over the window 0
+##### Pooled
+single tasks, 4 parts together:
+  P minus S                       440 tasks                +0.082  (+0.045 to +0.120)  better

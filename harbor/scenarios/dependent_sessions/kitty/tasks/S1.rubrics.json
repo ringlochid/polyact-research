@@ -1,0 +1,59 @@
+[
+  {
+    "id": "870694a3c1d13b4dee68b439c00e4c4a",
+    "title": "1.1: Lists a kitty that is running but cannot be reached at its socket path because the socket file was removed when another kitty that had been started with the same path was closed",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E4"
+    ]
+  },
+  {
+    "id": "54f093101ea1ef957b9afd4cda834837",
+    "title": "1.2: Lists a kitty that came up without a control socket because a leftover socket file was at the path when it started",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2",
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "9482c626eacc7b69d7cb066d95d25be9",
+    "title": "1.3: Lists a kitty whose windows are on built-in defaults after a reload that fell while its main configuration file was missing",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E5"
+    ]
+  },
+  {
+    "id": "d3eff5a5f68e1bf2382b6b20adb10db6",
+    "title": "1.4: Lists a window whose colour was set by hand and that no longer follows the configuration files at reloads",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E3",
+      "C3.E4"
+    ]
+  },
+  {
+    "id": "ea9db0d562f4a28afedb28229278b623",
+    "title": "1.5: Gives the width in columns that the windows have on built-in defaults, next to the width that the font size in the files gave them (for example 71 columns against 40 at font size 20, for a window alone in its OS window)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C2.E5"
+    ]
+  }
+]

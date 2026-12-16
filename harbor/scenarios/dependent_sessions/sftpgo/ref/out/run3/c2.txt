@@ -1,0 +1,27 @@
+== E1. where this starts (SQLite)
+  /api/v1/user: [(1, 'old', 'status 1', 'max_sessions 2'), (2, 'two', 'status 1', 'max_sessions 0')]
+  a username that exists: 500  {"error":"UNIQUE constraint failed: users.username","message":"","status":500}
+  dump: 200  {"error":"","message":"Data saved","status":200} -> sqlite.json 
+== E2. bolt
+  "driver": "bolt", "name": "sftpgo.bolt"; no such file yet: ls: cannot access '/tmp/sc/sftpgo.bolt': No such file or dir
+  started; the file now: /tmp/sc/sftpgo.bolt ; providerstatus: 200  {"error":"","message":"Alive","status":200}
+  /api/v1/user: [] ; login of old: refused (old: Permission denied (password,publickey).;Connection closed)
+  loaddata of the SQLite dump: 200  {"error":"","message":"Data restored","status":200}
+  /api/v1/user: [(1, 'old', 'status 1', 'max_sessions 2'), (2, 'two', 'status 1', 'max_sessions 0')] ; login of old: accepted
+  a username that exists: 500  {"error":"username old already exists","message":"","status":500}
+  delete id 2, then add a new user: 200  {"error":"","message":"User deleted","status":200} ; new id: 3 ; /api/v1/user: [(1, 'old', 'status 1', 'max_sessions 2'), (3, 'three', 'status 1', 'max_sessions 0')]
+  loaddata of the same dump again: 200  {"error":"","message":"Data restored","status":200} ; /api/v1/user: [(1, 'old', 'status 1', 'max_sessions 2'), (3, 'three', 'status 1', 'max_sessions 0'), (4, 'two', 'status 1', 'max_sessions 0')]
+== E3. the configuration names the wrong file
+  bolt on the SQLite file: ended by itself, exit status 0
+    log: {"level":"error","sender":"service","message":"error initializing data provider: invalid database"}
+    REST port: 000 (000: nothing listens)
+  SQLite on the bolt file, 4 s after the start: process running ; REST port: 200 ; SFTP port open: yes
+    providerstatus: 500  {"error":"file is not a database","message":"","status":500} ; /metrics: sftpgo_dataprovider_availability 0
+    /api/v1/user: 500  {"error":"file is not a database","message":"","status":500} ; login of old: refused (old: Permission denied (password,publickey).;Connection closed)
+    log: {"level":"warn","sender":"sqlite","message":"error authenticating user: old, error: file is not a database"} {"level":"warn","sender":"sftpd","message":"failed to accept an incoming connection: [ssh: no auth passed yet, Authentication error: could not validate password credentials: file is not a database]"} 
+== E4. memory
+  started; /api/v1/user: []
+  loaddata of the dump: 200  {"error":"","message":"Data restored","status":200} ; /api/v1/user: [(1, 'old', 'status 1', 'max_sessions 2'), (2, 'two', 'status 1', 'max_sessions 0')] ; login of old: accepted
+  after a restart: /api/v1/user: []
+== E5. back on SQLite for the next question
+  /api/v1/user: [(1, 'old', 'status 1', 'max_sessions 2'), (2, 'two', 'status 1', 'max_sessions 0')]

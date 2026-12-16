@@ -1,0 +1,31 @@
+
+===== A2.E1 a file without a date in its text: saved today, and copied over with its old timestamp =====
+17:36:29 Brief alt.txt copied with its timestamp kept (2019-03-04); today is TODAY
+  title='Brief alt' created=2019-03-04 tags=[] md5=67cbd2b5 chars=56 text='Ein Brief ohne Datum, vor Jahren auf dem PC gespeichert'
+  title='Brief heute' created=TODAY tags=[] md5=57ceb508 chars=40 text='Ein Brief ohne Datum, heute gespeichert'
+  ok     Brief alt.txt              Success
+  ok     Brief heute.txt            Success
+
+===== A2.E2 dates in the text, in three notations, and the bank export of the previous question =====
+  title='Datum ISO' created=2021-12-01 tags=[] md5=ea4e620a chars=18 text='Datum: 2021-01-12'
+  title='Datum ISO im Satz' created=TODAY tags=[] md5=2cfb03e9 chars=48 text='Rechnung vom 2021-01-12, zahlbar bis 2021-01-26'
+  title='Datum Punkt' created=2021-01-12 tags=[] md5=855b7e7c chars=48 text='Rechnung vom 12.01.2021, zahlbar bis 26.01.2021'
+  title='Datum Schraegstrich' created=2021-12-01 tags=[] md5=4a043e1c chars=24 text='Rechnung vom 01/12/2021'
+  title='Umsaetze' created=2022-05-02 tags=[] md5=d5fb34ff chars=72 text='Datum;Betrag;Text 02.05.2022;120,50;Gartenmauer 03.05.2022;19,99'
+
+===== A2.E3 titles and file names =====
+  title='Mueller Brief' created=TODAY tags=['ärzte'] md5=8caecda5 chars=20 text='Brief an den Kunden'
+  title='MÜLLER Auszug' created=TODAY tags=['Bank'] md5=d516bbc5 chars=26 text='Kontoauszug der Sparkasse'
+  title='Müller Befund' created=TODAY tags=['Ärzte'] md5=b589a90f chars=20 text='Befund vom Hausarzt'
+  title='Vertrag' created=2020-01-02 tags=[] md5=276f8487 chars=27 text='Vertrag ohne Datum im Text'
+  title='anhang zum Vertrag' created=TODAY tags=[] md5=311bd1d1 chars=26 text='Anhang, klein geschrieben'
+  title='Ärztebrief' created=TODAY tags=[] md5=798eef70 chars=17 text='Brief der Praxis'
+tags: ['Bank', 'Ärzte', 'ärzte']
+
+===== A2.E4 a file whose name has an umlaut in the old Windows encoding =====
+17:37:18 saved; its name as bytes:   M 374   l   l   e   r       R   e   c   h   n   u   n   g   
+[INFO] [paperless.management.consumer] Adding /tmp/lab/exports/consume/Mller Rechnung.txt to the task queue.
+[ERROR] [paperless.consumer] The following error occured while consuming Mller Rechnung.txt: 'utf-8' codec can't encode character '\udcfc' in position 1: surrogates not allowed
+task records before: task records for documents: 20 (failed: 5); waiting in the queue: 0
+task records after:  task records for documents: 20 (failed: 5); waiting in the queue: 0
+files in the folder whose name contains ller: 1; documents whose text starts with 'Rechnung, deren': 0

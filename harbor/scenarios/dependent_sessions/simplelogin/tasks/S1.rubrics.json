@@ -1,0 +1,39 @@
+[
+  {
+    "id": "f3bb2658a535eafd9c3d1fa5edf8c808",
+    "title": "1.1: Lists mail going out unencrypted for a mailbox whose saved PGP key can no longer be used; saving a usable key again (for example the extended one) puts it right",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2",
+      "A2.E4"
+    ]
+  },
+  {
+    "id": "35b51930f836a6b230a0ec2bcd9d2154",
+    "title": "1.2: Lists replies leaving without a DKIM signature after a failed DKIM check of a customer's domain; running the check again while the DNS is well puts it right",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3",
+      "B2.E4"
+    ]
+  },
+  {
+    "id": "3545dc0616433922d4321bcf1c114ffb",
+    "title": "1.3: Lists partner events that are not sent: a row given up at a retry count of 10, or changes not posted because the listener has ended or is stuck (one of these is enough); it takes a person to send the row again or to restart the listener",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E3",
+      "C2.E4",
+      "C1.E6"
+    ]
+  }
+]

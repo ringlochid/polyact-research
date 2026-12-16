@@ -1,0 +1,126 @@
+<<FINAL_ANSWER>>
+No. Two bounces for the same failure are not always the same. Customers can rely on the recipient lines themselves: for each failed recipient "Final-Recipient", "Action: failed", "Status" and "Diagnostic-Code" are the same every time for the same refusal (E1). Three things differ. Sections E1 to E4 are in the raw output at the end.
+
+1. Identifiers and times always differ
+
+- Sending the same failing message twice gives two bounces whose delivery-status parts differ only in X-Maddy-MsgID, Arrival-Date and Last-Attempt-Date. In the whole bounce the Message-Id, the Date, the MIME boundary, the id and time in the human-readable part and the copied headers of the original message (its Received line, Subject, Message-ID) differ as well (E1). A comparison has to ignore these.
+
+2. Received-From-MTA is there in some bounces and missing in others
+
+- The bounces of E1 have "Received-From-Mta: dns; client.lab.test", the name the sending client gave. The bounce of E2 does not have the field. E2 is the same kind of failure (550 5.1.1 for nobody@a.test); the difference is that maddy was killed during the first attempt and the bounce was produced after the restart, for a message read back from the queue on disk (E2, E3).
+- How I got there: sending the message again gives a bounce with the same fields, so the easy answer is "they are alike". emitDSN adds the field only "if !meta.MsgMeta.DontTraceSender && meta.MsgMeta.Conn != nil" (queue.go line 878). So the question is when Conn is nil: updateMetadataOnDisk sets "metaCopy.MsgMeta.Conn = nil" before it writes the record (line 752). The connection data is never kept on disk, so every bounce for a message that maddy read back from disk, after a restart or at a later attempt, lacks the field (E3).
+- For customers: a bounce produced at the first attempt names their sending server, a bounce produced later or after a restart of the relay does not. The date fields show it too: Arrival-Date and Last-Attempt-Date are 12 seconds apart in E2 and equal in E1.
+
+3. The order of the recipients is not fixed
+
+- I sent the same message to two recipients that are both refused for good, 40 times. In the 40 bounces both orders occur: 32 list nobody@a.test first and 8 list nobody2@a.test first (the split differs from run to run) (E4).
+- Cause: emitDSN lists the recipients with "for rcpt, err := range meta.RcptErrs" (line 883); RcptErrs is a map and Go does not fix the order of a map (E4). The order is not the order of the RCPT TO commands and not alphabetical; two bounces must be compared recipient by recipient.
+
+What customers cannot rely on, then: the order of the recipients, the presence of Received-From-MTA, and anything that is an id or a time.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== C3.E1 the same failing message twice: the delivery-status parts of the two bounces =====
+Last-Attempt-Date: Wed, 25 Nov 2026 09:50:55 +0000
+Arrival-Date: Wed, 25 Nov 2026 09:50:55 +0000
+X-Maddy-Msgid: 30c33dd7
+X-Maddy-Sender: rfc822; alice@customers.test
+Received-From-Mta: dns; client.lab.test
+Reporting-Mta: dns; mx.lab.test
+
+Diagnostic-Code: smtp; 550 5.0.0 No such user here
+Status: 5.0.0
+Action: failed
+Final-Recipient: rfc822; nobody@a.test
+
+
+
+--
+Last-Attempt-Date: Wed, 25 Nov 2026 09:50:56 +0000
+Arrival-Date: Wed, 25 Nov 2026 09:50:56 +0000
+X-Maddy-Msgid: 49be3364
+X-Maddy-Sender: rfc822; alice@customers.test
+Received-From-Mta: dns; client.lab.test
+Reporting-Mta: dns; mx.lab.test
+
+Diagnostic-Code: smtp; 550 5.0.0 No such user here
+Status: 5.0.0
+Action: failed
+Final-Recipient: rfc822; nobody@a.test
+
+
+
+-- lines of the two whole bounces that differ:
+< Content-Type: multipart/report; report-type=delivery-status; boundary
+<  =88bea1a2a92afb1366bba2d177292fe6358931660bc22b08823bb419593e
+> Content-Type: multipart/report; report-type=delivery-status;
+>  boundary=8a0b0e26f3573e1a2934035d3d479a4a51bef90c29b4cb8697d04e05879d
+< Message-Id: <c2409941@lab.test>
+< Date: Wed, 25 Nov 2026 09:50:55 +0000
+> Message-Id: <892e8846@lab.test>
+> Date: Wed, 25 Nov 2026 09:50:56 +0000
+< --88bea1a2a92afb1366bba2d177292fe6358931660bc22b08823bb419593e
+> --8a0b0e26f3573e1a2934035d3d479a4a51bef90c29b4cb8697d04e05879d
+< Message ID: 30c33dd7
+< Arrival: 2026-11-25 09:50:55 +0000 UTC
+< Last delivery attempt: 2026-11-25 09:50:55 +0000 UTC
+> Message ID: 49be3364
+> Arrival: 2026-11-25 09:50:56 +0000 UTC
+> Last delivery attempt: 2026-11-25 09:50:56 +0000 UTC
+< --88bea1a2a92afb1366bba2d177292fe6358931660bc22b08823bb419593e
+> --8a0b0e26f3573e1a2934035d3d479a4a51bef90c29b4cb8697d04e05879d
+< Last-Attempt-Date: Wed, 25 Nov 2026 09:50:55 +0000
+< Arrival-Date: Wed, 25 Nov 2026 09:50:55 +0000
+< X-Maddy-Msgid: 30c33dd7
+> Last-Attempt-Date: Wed, 25 Nov 2026 09:50:56 +0000
+> Arrival-Date: Wed, 25 Nov 2026 09:50:56 +0000
+> X-Maddy-Msgid: 49be3364
+< --88bea1a2a92afb1366bba2d177292fe6358931660bc22b08823bb419593e
+> --8a0b0e26f3573e1a2934035d3d479a4a51bef90c29b4cb8697d04e05879d
+<  (envelope-sender <alice@customers.test>) with ESMTP id 30c33dd7; Wed, 25
+<  Nov 2026 09:50:55 +0000
+>  (envelope-sender <alice@customers.test>) with ESMTP id 49be3364; Wed, 25
+>  Nov 2026 09:50:56 +0000
+< Subject: e1 first
+< Message-ID: <1795600255302.1@client.lab.test>
+> Subject: e1 second
+> Message-ID: <1795600256841.1@client.lab.test>
+< --88bea1a2a92afb1366bba2d177292fe6358931660bc22b08823bb419593e--
+> --8a0b0e26f3573e1a2934035d3d479a4a51bef90c29b4cb8697d04e05879d--
+
+===== C3.E2 a bounce for a message maddy read back from disk: maddy is killed during the first attempt and started again =====
+2026-11-25T09:51:00Z maddy killed
+2026-11-25T09:51:02Z maddy started again
+queue: delivered	{"attempt":1,"msg_id":"ee2a0c96","rcpt":"ok@a.test"}
+queue: delivery attempt failed	{"msg_id":"ee2a0c96","rcpt":"nobody@a.test","reason":"No such user here","remote_server":"127.0.0.1","smtp_code":550,"smtp_enchcode":"5.1.1","smtp_msg":"No such user here","target":"smtp_downstream"}
+queue: not delivered, permanent error	{"msg_id":"ee2a0c96","rcpt":"nobody@a.test"}
+queue: generated failed DSN	{"dsn_id":"1bedef3f","msg_id":"ee2a0c96"}
+new bounces: 1
+Last-Attempt-Date: Wed, 25 Nov 2026 09:51:10 +0000
+Arrival-Date: Wed, 25 Nov 2026 09:50:58 +0000
+X-Maddy-Msgid: ee2a0c96
+X-Maddy-Sender: rfc822; alice@customers.test
+Reporting-Mta: dns; mx.lab.test
+
+Diagnostic-Code: smtp; 550 5.0.0 No such user here
+Status: 5.0.0
+Action: failed
+Final-Recipient: rfc822; nobody@a.test
+
+
+
+
+===== C3.E3 fields about the message as a whole that only one of the two kinds of bounce has =====
+only in the bounce of C3.E1: Received-From-Mta 
+only in the bounce of C3.E2: 
+752:	metaCopy.MsgMeta.Conn = nil
+878:	if !meta.MsgMeta.DontTraceSender && meta.MsgMeta.Conn != nil {
+
+===== C3.E4 the same two-recipient message 40 times: the order of the recipients in the 40 bounces =====
+      8 nobody2@a.test nobody@a.test 
+     32 nobody@a.test nobody2@a.test 
+883:	for rcpt, err := range meta.RcptErrs {
+
+===== C3 done =====
+2026-11-25T09:51:22Z
+<<FINAL_ANSWER>>

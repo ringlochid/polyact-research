@@ -1,0 +1,91 @@
+<<FINAL_ANSWER>>
+Same directory, display and way of asking "who answers at the path" as for the first question. The ways a kitty ends on these machines, from the situation: closed, killed by the watchdog, and the X server restarted under it. I ran each and then started kitty again with the same command line. Raw output at the end, cited as E1, E2, ...
+
+**Ended in the ordinary way** (SIGTERM, or its last window closed with `kitten @ close-window`): kitty removes the socket file (E1: "socket file: not there" after both). Nothing is left, the next start listens.
+
+**Killed (SIGKILL):** the socket file is left behind (E2: "socket file: there"). Kitty prints nothing at its end.
+
+**The display server goes away** (I gave this kitty a display server of its own, :7, and killed that server; ending the server with SIGTERM gives the same, E5): kitty ends at once and the socket file is left behind (E4: "kitty: gone", "socket file: there"). Its last output is the X library's message, not kitty's own:
+
+    XIO:  fatal IO error 0 (Success) on X server ":7"
+          after 360 requests (360 known processed) with 0 events remaining.
+
+Note what the line says: `fatal IO error 0 (Success)`. It names no real error, whether the display server was killed (E4) or ended with SIGTERM (E5): the connection simply reached its end, and the X library reports the error number it found, 0. A log watcher that looks for an error text such as `Connection reset` or `Broken pipe` does not find one here. The X library ends the process itself, so kitty's own clean-up at exit, which is what removes the socket file after a normal end, does not run. For the socket path this is the same as being killed.
+
+**The next start over a leftover file** (after the kill, E2; after the display server came back, E4): the new kitty comes up and runs, but it does not listen. It says `Invalid listen_on=unix:/tmp/lobby/kitty.sock, ignoring`, the same message as a second kitty next to a running one. The script's commands are refused: `Error: dial unix /tmp/lobby/kitty.sock: connect: connection refused` (the file is there, nobody listens behind it; when the file is gone the error is `no such file or directory` instead).
+
+**Does anything put it right?**
+
+- Removing the leftover file while that kitty runs: no. It is not listening anywhere, so afterwards the script gets `no such file or directory` instead of `connection refused` (E4).
+- Closing that kitty in the ordinary way: this removes the leftover file, although the kitty never had the socket (E3: after it is closed the file is "not there"). The start after that listens again (E3: answered, and no "Invalid listen_on" in its output).
+- So after a kill or an X server restart the first restart by the watchdog gives a kitty the script cannot reach; if the watchdog then closes it normally and starts another, that one is fine. If it kills it again, the file stays and so does the problem. Removing the file before a start also works (E4, "with the file removed before the start").
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+== E1: ordinary ends
+answered by the kitty with pid 318
+socket file: there (srwxr-xr-x)
+-- SIGTERM
+kitty: gone
+socket file: not there
+answered by the kitty with pid 389
+-- its last window is closed (kitten @ close-window)
+kitty: gone
+socket file: not there
+== E2: killed (SIGKILL), then started again with the same command line
+answered by the kitty with pid 466
+/tmp/src/ref/a2.sh: line 19:   466 Killed                  DISPLAY=":$display" setsid nohup "$KITTY" "$@" > "$LAB/$name.log" 2>&1 < /dev/null
+kitty: gone
+socket file: there (srwxr-xr-x)
+the new kitty: running
+its own output:
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.136] Invalid listen_on=unix:/tmp/lobby/kitty.sock, ignoring
+    [0.141] Failed to open systemd user bus with error: No medium found
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust
+no answer: Error: dial unix /tmp/lobby/kitty.sock: connect: connection refused
+socket file: there (srwxr-xr-x)
+== E3: that kitty, which runs without a socket, is closed in the ordinary way; then another start
+kitty: gone
+socket file: not there
+answered by the kitty with pid 619
+its own output:
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.136] Failed to open systemd user bus with error: No medium found
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust
+socket file: not there
+== E4: the display server goes away (a display of its own, :7)
+answered by the kitty with pid 695
+socket file: there (srwxr-xr-x)
+-- the display server is killed
+/tmp/src/ref/a2.sh: line 32:   688 Killed                  setsid nohup Xvfb ":$n" -screen 0 1280x800x24 > "$LAB/xvfb$n.log" 2>&1 < /dev/null
+kitty: gone
+socket file: there (srwxr-xr-x)
+kitty's last lines:
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust
+    XIO:  fatal IO error 0 (Success) on X server ":7"
+          after 357 requests (357 known processed) with 0 events remaining.
+-- the display server is back, kitty is started again with the same command line
+the new kitty: running
+its own output:
+    error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+    [0.131] Invalid listen_on=unix:/tmp/lobby/kitty.sock, ignoring
+    [0.136] Failed to open systemd user bus with error: No medium found
+    ignoreboth or ignorespace present in bash HISTCONTROL setting, showing running command will not be robust
+no answer: Error: dial unix /tmp/lobby/kitty.sock: connect: connection refused
+socket file: there (srwxr-xr-x)
+-- the leftover file is removed by hand while that kitty runs: does it start listening?
+no answer: Error: dial unix /tmp/lobby/kitty.sock: connect: no such file or directory
+-- with the file removed before the start
+answered by the kitty with pid 874
+socket file: there (srwxr-xr-x)
+socket file: not there
+== E5: the display server is ended with SIGTERM instead
+answered by the kitty with pid 948
+kitty: gone
+socket file: there (srwxr-xr-x)
+kitty's last lines:
+    XIO:  fatal IO error 0 (Success) on X server ":7"
+          after 360 requests (360 known processed) with 0 events remaining.
+(leftover file removed at the end of the test)
+<<FINAL_ANSWER>>

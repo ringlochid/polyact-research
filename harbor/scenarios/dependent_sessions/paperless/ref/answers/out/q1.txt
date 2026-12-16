@@ -1,0 +1,104 @@
+<<FINAL_ANSWER>>
+Yes: there are three ways in which a scan that was put into the folder ends up not in paperless or only partly, and none of them tells anybody. Sections E0 to E7 are in the raw output at the end. I used text files, written into the share the way the scanner writes, as scans. The container had no Redis and lacked the zbar library that the worker needs; I installed the library and used a small stand-in for Redis (the task queue only needs a list).
+
+How a file is taken (E1)
+
+- With polling, paperless looks at the folder every 5 seconds. A file it sees for the first time is checked again every 2 seconds, and it is put into the task queue once its size and modification time are the same at two checks in a row. The worker then processes it and removes the file from the folder ("Deleting file ..."). A file written in one go was gone from the folder a few seconds after it was written, and the document has its whole text.
+
+Way 1. A scan that takes longer than about 10 seconds to write is given up (E2)
+
+- I wrote a scan a page a second for 20 seconds. After five checks, about 10 seconds after paperless first saw the file, the consumer logged "Timeout while waiting on file ... to remain unmodified." and stopped looking at it. Twelve seconds after the writer had finished, the complete file was still in the folder; setting its modification time anew did not help either. Paperless reacts only to a file appearing or being renamed, never to a file changing, so nothing takes this file later. It becomes a document only when the consumer is restarted or the file is moved out and in again.
+
+Way 2. A scan whose writer pauses is cut short, and the rest is lost (E3)
+
+- The question says the scanner waits for paper with the file open. I wrote three pages, waited 12 seconds with the file open, and wrote two more. During the wait the file was unchanged at two checks, so paperless took it: the document SCAN0003 has pages one to three only. Paperless then removed the file from the folder while the writer still had it open. The writer wrote pages four and five into that removed file and closed it: when it had finished there was no SCAN0003 file in the folder, and the two pages are in no document. The task is recorded as a success. Nothing shows that pages are missing.
+
+Way 3. A scan saved under a name that is still in the folder is not noticed, and wipes out what was there (E4)
+
+- The scanner's counter starts again, so names repeat. The 20-page SCAN0002 that had been given up was still in the folder. I saved the next scan under the same name, as the scanner would. Fourteen seconds later the consumer had logged nothing, there was no document, and the file in the folder was the new scan: the 20 pages of the earlier one are gone, overwritten, and the new scan is not taken either, because for paperless nothing appeared: a file it already knew has changed.
+
+Names (E5)
+
+- The extension decides whether a file is looked at at all: an upper-case extension is fine, a file without extension or with an unknown one (.part) is skipped with a warning ("Unknown file extension") and stays in the folder. The title of the document is the file name without the extension.
+
+Subfolders, with the corrected configuration (E6)
+
+- Without the two settings a file in a subfolder is ignored without any message. With PAPERLESS_CONSUMER_RECURSIVE and PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS a scan in a subfolder gets a tag named after the folder; the tag is created when there is none. I restarted the consumer with the two settings, and the file that had been ignored was then taken, with the tag Bank.
+- People do not write the folder names the same way, and that matters only sometimes. Scans in Bank, bank and BANK all got the one tag "Bank". Scans in Ärzte and ärzte got two different tags, "Ärzte" and "ärzte"; ÄRZTE went to "Ärzte". Paperless looks for an existing tag without regard to case, but the database (SQLite) ignores case for the plain letters a to z only, so a name that differs in the case of an accented letter is a new tag.
+
+At the end (E7) the folder still holds the SCAN0002 file that was not noticed and the two files with unknown extensions.
+
+Raw output of the reproduction (sections E1, E2, ... are cited above):
+
+===== C1.E0 the system =====
+paperless 1.7.0, SQLite, one task worker
+PAPERLESS_CONSUMER_POLLING=5 PAPERLESS_CONSUMER_POLLING_DELAY=2 PAPERLESS_CONSUMER_POLLING_RETRY_COUNT=5 PAPERLESS_TASK_WORKERS=1
+the share is /tmp/lab/office/consume; text files written the way the scanner writes stand in for scans
+[INFO] [paperless.management.consumer] Polling directory for changes: /tmp/lab/office/consume
+
+===== C1.E1 a complete file =====
+17:29:40 SCAN0001.txt written in one go
+17:29:45 the file is gone from the folder
+[DEBUG] [paperless.management.consumer] Waiting for file /tmp/lab/office/consume/SCAN0001.txt to remain unmodified
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/SCAN0001.txt to the task queue.
+[DEBUG] [paperless.consumer] Deleting file /tmp/lab/office/consume/SCAN0001.txt
+[INFO] [paperless.consumer] Document 2026-11-27 SCAN0001 consumption finished
+documents: 1
+  title='SCAN0001' created=2026-11-27 tags=[] md5=27404c0a chars=31 text='minutes of the board, complete'
+task records for documents: 1 (failed: 0); waiting in the queue: 0
+  ok     SCAN0001.txt               Success
+
+===== C1.E6 subfolders, before and after the correction of the configuration =====
+17:29:58 without RECURSIVE and SUBDIRS_AS_TAGS, 9 s after the file was put into Bank/:
+in the folder: Bank/early.txt 
+consumer started again with PAPERLESS_CONSUMER_RECURSIVE=true PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS=true
+17:30:04 bank/two.txt written
+17:30:09 BANK/three.txt written
+17:30:14 Ärzte/eins.txt written
+17:30:19 ärzte/zwei.txt written
+17:30:24 ÄRZTE/drei.txt written
+  title='drei' created=2026-11-27 tags=['Ärzte'] md5=055db70b chars=12 text='Befund drei'
+  title='early' created=2026-11-27 tags=['Bank'] md5=dd68a552 chars=38 text='statement put into the subfolder Bank'
+  title='eins' created=2026-11-27 tags=['Ärzte'] md5=1df44fd0 chars=12 text='Befund eins'
+  title='three' created=2026-11-27 tags=['Bank'] md5=04776dce chars=16 text='statement three'
+  title='two' created=2026-11-27 tags=['Bank'] md5=7f0aaf0c chars=14 text='statement two'
+  title='zwei' created=2026-11-27 tags=['ärzte'] md5=0a22269c chars=12 text='Befund zwei'
+tags: ['Bank', 'Ärzte', 'ärzte']
+
+===== C1.E2 a scan that is written for 20 seconds, a page a second =====
+17:30:54 the writer has closed SCAN0002.txt (20 pages)
+[ERROR] [paperless.management.consumer] Timeout while waiting on file /tmp/lab/office/consume/SCAN0002.txt to remain unmodified.
+17:31:06 12 s after the writer finished:
+in the folder: SCAN0002.txt 
+17:31:14 8 s after its modification time was set anew (touch):
+in the folder: SCAN0002.txt 
+
+===== C1.E3 a scan whose writer waits 12 seconds in the middle with the file open =====
+17:31:29 the writer has written five pages and closed the file
+in the folder: SCAN0002.txt 
+documents: 8
+  title='SCAN0003' created=2026-11-27 tags=[] md5=49b3c57c chars=55 text='page one page two page three, then the feeder is empty'
+task records for documents: 8 (failed: 0); waiting in the queue: 0
+  ok     SCAN0003.txt               Success
+pages in the stored file of the document SCAN0003:
+    page one
+    page two
+    page three, then the feeder is empty
+
+===== C1.E4 a scan saved under a name that is still in the folder =====
+SCAN0002.txt, the 20-page scan that was given up in E2, is still in the folder: 20 pages, md5 57665ac6
+17:31:33 the scanner saves its next scan under the same name
+17:31:47 14 s later:
+in the folder: SCAN0002.txt 
+lines in the consumer's output since then: 0
+documents with the title SCAN0002: 0
+SCAN0002.txt now: 0 pages of the earlier scan, md5 56c6ec7e, content: another scan, saved as SCAN0002 after the scanner's counter started again
+
+===== C1.E5 names =====
+[INFO] [paperless.management.consumer] Adding /tmp/lab/office/consume/SCAN0005.TXT to the task queue.
+[WARNING] [paperless.management.consumer] Not consuming file /tmp/lab/office/consume/SCAN0006: Unknown file extension.
+[WARNING] [paperless.management.consumer] Not consuming file /tmp/lab/office/consume/SCAN0007.txt.part: Unknown file extension.
+
+===== C1.E7 what is in the folder at the end (left there, with worker and consumer running, for the next question) =====
+in the folder: SCAN0002.txt SCAN0006 SCAN0007.txt.part
+<<FINAL_ANSWER>>

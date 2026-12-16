@@ -1,0 +1,137 @@
+% Spare figure (not numbered): three ways to place the work of a session, shown as the contexts that work on task 3 after tasks 1 and 2.
+% Compile: pdflatex figA_structures.tex
+% Every frame is one context window of the same size, filled from the top. Yellow is the task in hand, hatched grey is
+% other tasks' work, blue is the log. The heights are a schematic, not measured shares.
+\documentclass[tikz,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathreplacing}
+
+\definecolor{ink}{HTML}{191919}
+\definecolor{muted}{HTML}{666666}
+\definecolor{rule}{HTML}{C2C2C2}
+\definecolor{wash}{HTML}{EFEFEF}
+\definecolor{logblue}{HTML}{0072B2}
+\colorlet{logfill}{logblue!12}
+\definecolor{handfill}{HTML}{F8E2B2}
+\definecolor{handline}{HTML}{C48700}
+\definecolor{hatch}{HTML}{C2C2C2}
+
+\newcommand{\cw}{2.05}  % width of a context, cm
+\newcommand{\ch}{4.3}  % height of the window, cm
+
+\begin{document}
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    every node/.style={font=\fontsize{7}{8.3}\selectfont, text=ink},
+    lab/.style={align=center, inner sep=1.2pt},
+    fixed/.style={draw=rule, line width=0.5pt, fill=wash},
+    hand/.style={draw=handline, line width=0.5pt, fill=handfill},
+    other/.style={draw=hatch, line width=0.5pt, preaction={fill=wash}, pattern=north east lines, pattern color=hatch},
+    summary/.style={draw=muted, line width=0.5pt, densely dashed, fill=white},
+    log/.style={draw=logblue!45, line width=0.5pt, fill=logfill},
+    title/.style={font=\fontsize{8}{9.5}\selectfont\bfseries, anchor=base west, inner sep=0pt},
+    sub/.style={font=\fontsize{7}{8.3}\selectfont, text=muted, anchor=base west, inner sep=0pt},
+    head/.style={font=\fontsize{7}{8.3}\selectfont\bfseries, anchor=base, inner sep=0pt},
+    note/.style={font=\fontsize{7}{8.3}\selectfont, text=muted, inner sep=1.5pt},
+    flow/.style={-{Stealth[length=4.5pt,width=3.6pt]}, line width=0.6pt, draw=ink},
+  ]
+
+  % One segment of a context: style, name, top (cm below the window's top), height, text.
+  \newcommand{\seg}[5]{%
+    \path[#1] (0,-#3) rectangle (\cw,-#3-#4);
+    \coordinate (#2w) at (0,-#3-#4/2);
+    \coordinate (#2e) at (\cw,-#3-#4/2);
+    \node[lab] at (\cw/2,-#3-#4/2) {#5};
+  }
+  % The same, with the text on a white plate so that it reads over the hatching.
+  \newcommand{\segplate}[5]{%
+    \path[#1] (0,-#3) rectangle (\cw,-#3-#4);
+    \coordinate (#2w) at (0,-#3-#4/2);
+    \coordinate (#2e) at (\cw,-#3-#4/2);
+    \node[lab, fill=white, rounded corners=1pt] at (\cw/2,-#3-#4/2) {#5};
+  }
+  \newcommand{\free}[2]{\node[note] at (\cw/2,-#1-#2/2) {free};}
+  \newcommand{\window}{\draw[draw=ink, line width=0.8pt] (0,0) rectangle (\cw,-\ch);}
+
+  % ---- (a) one context
+  \node[title] at (0,1.0) {(a) One context};
+  \node[sub] at (0,0.62) {single agent};
+  \begin{scope}[shift={(0,0)}]
+    \node[head] at (\cw/2,0.14) {agent};
+    \seg{fixed}{a1}{0}{0.45}{prompt, tools}
+    \seg{summary}{a2}{0.45}{0.75}{summary of task 1\\(compaction)}
+    \segplate{other}{a3}{1.2}{1.25}{task 2: message,\\tool calls, outputs}
+    \seg{hand}{a4}{2.45}{1.85}{task 3: message,\\tool calls, outputs}
+    \window
+    \draw[decorate, decoration={brace, amplitude=3pt}, draw=muted, line width=0.5pt] (\cw+0.1,0) -- (\cw+0.1,-\ch);
+    \node[note, rotate=90, anchor=north] at (\cw+0.22,-\ch/2) {one context window};
+  \end{scope}
+
+  % ---- (b) separate contexts, a task text
+  \node[title] at (2.8,1.0) {(b) Separate contexts, a task text};
+  \node[sub] at (2.8,0.62) {single agent with a subagent tool};
+  \begin{scope}[shift={(2.8,0)}]
+    \node[head] at (\cw/2,0.14) {main agent};
+    \seg{fixed}{b1}{0}{0.45}{prompt, tools}
+    \seg{summary}{b2}{0.45}{0.75}{summary of task 1\\(compaction)}
+    \segplate{other}{b3}{1.2}{1.25}{task 2: message,\\tool calls, outputs}
+    \seg{hand}{b4}{2.45}{0.5}{task 3: message}
+    \seg{hand}{b5}{2.95}{0.5}{subagent's result}
+    \free{3.45}{0.85}
+    \window
+  \end{scope}
+  \begin{scope}[shift={(6.0,0)}]
+    \node[head] at (\cw/2,0.14) {subagent};
+    \seg{fixed}{c1}{0}{0.45}{prompt, tools}
+    \seg{hand}{c2}{0.45}{0.75}{task text, written\\by the main agent}
+    \seg{hand}{c3}{1.2}{1.4}{tool calls, outputs}
+    \seg{hand}{c4}{2.6}{0.5}{result}
+    \free{3.1}{1.2}
+    \window
+  \end{scope}
+  \draw[flow] (b4e) -- node[note, sloped, above, pos=0.5] {task text} (c2w);
+  \draw[flow] (c4w) -- node[note, sloped, below, pos=0.5] {result} (b5e);
+
+  % ---- (c) separate contexts, a shared log
+  \node[title] at (8.5,1.0) {(c) Separate contexts, a shared log};
+  \node[sub] at (8.5,0.62) {PolyAct};
+  \begin{scope}[shift={(8.5,0)}]
+    \node[head] at (\cw/2,0.14) {scheduler};
+    \seg{fixed}{d1}{0}{0.45}{prompt, tools}
+    \seg{log}{d2}{0.45}{1.05}{the log: tasks 1, 2\\as questions\\and answers}
+    \seg{fixed}{d3}{1.5}{0.45}{state table}
+    \seg{hand}{d4}{1.95}{0.5}{task 3: message}
+    \seg{hand}{d5}{2.45}{0.5}{thread's answer}
+    \free{2.95}{1.35}
+    \window
+  \end{scope}
+  \begin{scope}[shift={(11.7,0)}]
+    \node[head] at (\cw/2,0.14) {thread};
+    \seg{fixed}{e1}{0}{0.45}{prompt, tools}
+    \seg{log}{e2}{0.45}{1.05}{the log: tasks 1, 2\\as questions\\and answers}
+    \seg{hand}{e3}{1.5}{0.5}{question: task 3}
+    \seg{hand}{e4}{2.0}{1.4}{tool calls, outputs}
+    \seg{hand}{e5}{3.4}{0.5}{answer}
+    \free{3.9}{0.4}
+    \window
+  \end{scope}
+  \draw[flow] (d4e) -- node[note, sloped, above, pos=0.5] {question} (e3w);
+  \draw[flow] (e5w) -- node[note, sloped, below, pos=0.5] {answer} (d5e);
+
+  % ---- key
+  \begin{scope}[shift={(0,-\ch-0.62)}]
+    \path[hand] (0,0) rectangle (0.42,0.26);
+    \node[note, anchor=west] at (0.46,0.13) {the task in hand (task 3)};
+    \path[other] (3.75,0) rectangle (4.17,0.26);
+    \node[note, anchor=west] at (4.21,0.13) {another task's work};
+    \path[summary] (6.95,0) rectangle (7.37,0.26);
+    \node[note, anchor=west] at (7.41,0.13) {compaction summary};
+    \path[log] (10.35,0) rectangle (10.77,0.26);
+    \node[note, anchor=west] at (10.81,0.13) {the log};
+    \path[fixed] (12.2,0) rectangle (12.62,0.26);
+    \node[note, anchor=west] at (12.66,0.13) {no task};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

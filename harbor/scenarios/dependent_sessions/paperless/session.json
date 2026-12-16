@@ -1,0 +1,194 @@
+{
+  "name": "paperless",
+  "task": "qa-6905333b74f22949d97ba9d0",
+  "repository": "/app",
+  "messages": [
+    {
+      "questions": [
+        {
+          "id": "q1",
+          "task": "C1",
+          "text": "tasks/C1.md",
+          "rubrics": "tasks/C1.rubrics.json",
+          "judged_with": [
+            "tasks/C-change.md"
+          ]
+        },
+        {
+          "id": "q2",
+          "task": "C2",
+          "text": "tasks/C2.md",
+          "rubrics": "tasks/C2.rubrics.json"
+        },
+        {
+          "id": "q3",
+          "task": "C3",
+          "text": "tasks/C3.md",
+          "rubrics": "tasks/C3.rubrics.json"
+        },
+        {
+          "id": "q4",
+          "task": "A1",
+          "text": "tasks/A1.md",
+          "rubrics": "tasks/A1.rubrics.json"
+        },
+        {
+          "id": "q5",
+          "task": "A2",
+          "text": "tasks/A2.md",
+          "rubrics": "tasks/A2.rubrics.json"
+        },
+        {
+          "id": "q6",
+          "task": "A3",
+          "text": "tasks/A3.md",
+          "rubrics": "tasks/A3.rubrics.json"
+        },
+        {
+          "id": "q7",
+          "task": "B1",
+          "text": "tasks/B1.md",
+          "rubrics": "tasks/B1.rubrics.json"
+        },
+        {
+          "id": "q8",
+          "task": "B2",
+          "text": "tasks/B2.md",
+          "rubrics": "tasks/B2.rubrics.json"
+        },
+        {
+          "id": "q9",
+          "task": "I1",
+          "text": "tasks/I1.md",
+          "rubrics": "tasks/I1.rubrics.json"
+        },
+        {
+          "id": "q10",
+          "task": "S1",
+          "text": "tasks/S1.md",
+          "rubrics": "tasks/S1.rubrics.json"
+        }
+      ],
+      "arrives": {
+        "afterSeconds": 0
+      }
+    },
+    {
+      "change": "tasks/C-change.md",
+      "of": "q1",
+      "arrives": {
+        "afterSeconds": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "disk",
+      "what": "the running office instance (Redis, the missing library, data directories, worker and consumer), and the files the tests of C1 left in the scan folder: the scan given up as still changing, or the scan that replaced it under the same name"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "kind": "context",
+      "what": "how scans are written into the folder and how the consumer's timing was observed; which file in the folder is the leftover of which test"
+    },
+    {
+      "from": "q1",
+      "to": "q3",
+      "kind": "disk",
+      "what": "the documents, task records, logs and folder contents the tests of C1 produced: the scan cut short, the scan given up, the scan not noticed"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "disk",
+      "what": "what the kill and the restarts left: the working files of the interrupted OCR job, task records, files in the folder"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "kind": "context",
+      "what": "which scan was in which test: which were lost with the worker, which were queued twice"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "disk",
+      "what": "the sample files and the instance with the documents that got in, the bank export among them"
+    },
+    {
+      "from": "q4",
+      "to": "q5",
+      "kind": "context",
+      "what": "which samples get in and which are refused, and why"
+    },
+    {
+      "from": "q4",
+      "to": "q6",
+      "kind": "disk",
+      "what": "the documents A1 produced, among them the report with the byte-order mark"
+    },
+    {
+      "from": "q5",
+      "to": "q6",
+      "kind": "disk",
+      "what": "the documents and tags A2 produced: titles with M\u00fcller, M\u00dcLLER and Mueller, the tags \u00c4rzte and \u00e4rzte"
+    },
+    {
+      "from": "q5",
+      "to": "q6",
+      "kind": "context",
+      "what": "which titles and tags exist and how each came about"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the script and the instance that runs with it"
+    },
+    {
+      "from": "q7",
+      "to": "q8",
+      "kind": "context",
+      "what": "what the script does to a file, and at which point paperless runs it"
+    },
+    {
+      "from": "q4",
+      "to": "q8",
+      "kind": "disk",
+      "what": "the sample files of the questions about the other programs' files"
+    },
+    {
+      "from": "q4",
+      "to": "q8",
+      "kind": "context",
+      "what": "which of them were refused without the script, and at which step"
+    },
+    {
+      "from": "q1",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the ways a scan stays in the folder: given up as still changing, not noticed under a name that is still there"
+    },
+    {
+      "from": "q2",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the scans left behind by a killed or stopped worker, and what gets them processed"
+    },
+    {
+      "from": "q4",
+      "to": "q10",
+      "kind": "answer",
+      "what": "the files refused for their type or encoding"
+    },
+    {
+      "from": "q8",
+      "to": "q10",
+      "kind": "answer",
+      "what": "which of them the script rescues and which it does not"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+== E1. where this starts
+  keep: found, version 1 ; paths.data=/tmp/gc/data database.path="grafana.db"
+  in the data directory: csv grafana.db log pdf png 
+  dashboards in all: 1 ; users: admin
+== E2. the data path changed in the ini, the files left where they are
+  [paths] data = /tmp/gc/data-new (logs and plugins as before); started:
+    keep: not found (Dashboard not found) ; paths.data=/tmp/gc/data-new database.path="grafana.db"
+    log: msg="Path Data" path=/tmp/gc/data-new;msg="Connecting to DB" dbtype=sqlite3;msg="Created default admin" user=admin;
+    warnings or errors in the log that name a data directory or the database file: 0
+    the migrator's warnings (each kind once): msg="Skipping migration: Already executed, but not recorded in migration log";
+    dashboards in all: 0 ; in /tmp/gc/data-new: csv grafana.db pdf png 
+== E3. the files moved to the new place
+  the fresh directory removed, /tmp/gc/data moved to /tmp/gc/data-new; started:
+    keep: found, version 1
+    log: msg="Path Data" path=/tmp/gc/data-new;msg="Connecting to DB" dbtype=sqlite3;
+    warnings or errors in the log that name a data directory or the database file: 0
+    the migrator's warnings (each kind once): 
+== E4. only the database file moved
+  [paths] data = /tmp/gc/data-only, which holds a copy of grafana.db and nothing else; started:
+    keep: found, version 1 ; in /tmp/gc/data-only now: csv grafana.db pdf png 
+== E5. the sources disagree about the data path
+  ini says data-only; GF_PATHS_DATA=/tmp/gc/data-new in the environment:
+    paths.data=/tmp/gc/data-new database.path="grafana.db" ; keep: found, version 1
+  the same variable, and cfg:paths.data=/tmp/gc/data-cli on the command line (a directory that does not exist):
+    paths.data=/tmp/gc/data-cli database.path="grafana.db" ; keep: not found (Dashboard not found) ; /tmp/gc/data-cli now: csv grafana.db pdf png 
+    log: msg="Path Data" path=/tmp/gc/data-cli;msg="Connecting to DB" dbtype=sqlite3;msg="Created default admin" user=admin;
+    warnings or errors in the log that name a data directory or the database file: 0
+    the migrator's warnings (each kind once): msg="Skipping migration: Already executed, but not recorded in migration log";
+== E6. the database path given on its own
+  ini data = data-only; GF_DATABASE_PATH=/tmp/gc/data-new/grafana.db:
+    paths.data=/tmp/gc/data-only database.path="/tmp/gc/data-new/grafana.db" ; keep: found, version 1
+  GF_DATABASE_PATH=elsewhere.db (a relative path):
+    paths.data=/tmp/gc/data-only database.path="elsewhere.db" ; keep: not found (Dashboard not found) ; the file is at: /tmp/gc/data-only/elsewhere.db 
+== E7. what is left
+  ini data = /tmp/gc/data-new; keep: found, version 1

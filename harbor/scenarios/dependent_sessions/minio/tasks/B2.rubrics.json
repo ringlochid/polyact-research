@@ -1,0 +1,93 @@
+[
+  {
+    "id": "f8a57db48431bc4906797d430b75247f",
+    "title": "1.1: Reports that a delete without a version id arrives as `s3:ObjectRemoved:DeleteMarkerCreated` with the version id of the delete marker",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E3"
+    ]
+  },
+  {
+    "id": "59abbfe3274417651a61d01c3047a031",
+    "title": "1.2: Reports that the removal of a version by its id arrives as `s3:ObjectRemoved:Delete` with that version id",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E6",
+      "B2.E7"
+    ]
+  },
+  {
+    "id": "f54b4c8c11e3695f82cb74e8161c3cec",
+    "title": "1.3: Shows output from a run demonstrating that the removal of a delete marker, which makes the object visible again, arrives as an event of the `ObjectRemoved` kind (for example `s3:ObjectRemoved:Delete` after `mc rm --version-id`, or `s3:ObjectRemoved:DeleteMarkerCreated` after a single DELETE request that names the marker's version id, next to a read of the object that succeeds again)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E5"
+    ]
+  },
+  {
+    "id": "66935ae41e6c5c4bca03556ac18a01ef",
+    "title": "1.4: Reports that a delete of an object that is already deleted sends `s3:ObjectRemoved:DeleteMarkerCreated` again, with the version id of the marker that was already there",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E4"
+    ]
+  },
+  {
+    "id": "048e45798584cd719c025b3c922dc75f",
+    "title": "1.5: Reports that a single `DELETE` of an object that never existed sends an event too (`s3:ObjectRemoved:NoOP`)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E8"
+    ]
+  },
+  {
+    "id": "b4edca1f3700bc598a5f67cb4cf95d71",
+    "title": "1.6: Reports that while versioning is suspended a write arrives as an `ObjectCreated` event with the version id `null`",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E10"
+    ]
+  },
+  {
+    "id": "3122b3aa36c0b4813acddab958aa31a3",
+    "title": "1.7: Concludes that the events alone do not tell whether the object is visible, hidden or gone: after an `ObjectRemoved` event the indexer has to look at the object (its latest version) itself",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E5",
+      "B2.E6",
+      "B2.E7"
+    ]
+  },
+  {
+    "id": "71d9b8d4628136eb69bbd05ba5fe1917",
+    "title": "1.8: Shows output from a run demonstrating that copying the export's old version (the one the first question wrote with `mc cp`) back onto its name arrives as `s3:ObjectCreated:Copy` with that version's eTag, `d23d3f12d3bb8f826692c47d95b610a7-2` (for example the record's event name and eTag)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "B2.E10b"
+    ]
+  }
+]

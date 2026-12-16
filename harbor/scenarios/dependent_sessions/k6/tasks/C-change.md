@@ -1,0 +1,1 @@
+A correction to the question about watching and steering a run: the dashboard's host has no HTTP client that we may use, only the `k6` binary. So answer for what the k6 commands can do: what they print for a running test, and above all whether a run can be stopped with them. If it cannot, say what else stops a run and how such a run ends.

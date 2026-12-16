@@ -1,0 +1,59 @@
+[
+  {
+    "id": "ed91c0854c1450d2cdc539b52f95b33c",
+    "title": "1.1: Lists the renamed file or the renamed provider: the dashboard is deleted and made anew, with a new id and without its version history (either case counts)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A1.E6",
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "ecb5fa66fd8d77c796533b86a476c564",
+    "title": "1.2: Lists the two files that claim one dashboard (the same uid, or the same title): the provider stops writing, so changes of its other files are not applied, and only the log says why",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A2.E2",
+      "A2.E3"
+    ]
+  },
+  {
+    "id": "754d90fa90540a03a3399783236e4208",
+    "title": "1.3: Lists the provider taken out of the configuration: its dashboards are deleted",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E7"
+    ]
+  },
+  {
+    "id": "1e1fe24c1a0e9b42e04694b559781baf",
+    "title": "1.4: Lists the data path that points where the files are not: the instance starts with a new, empty database, and nothing in the log warns about it",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C3.E2"
+    ]
+  },
+  {
+    "id": "aa48bbef3a8747e2e7b118bb2c5fe70c",
+    "title": "1.5: Lists a number setting given a value that is not a number: the instance uses another value without a warning, and `/api/admin/settings` shows that value as if it had been set",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "C1.E4"
+    ]
+  }
+]

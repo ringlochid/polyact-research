@@ -1,0 +1,45 @@
+== E1. where this starts
+  anna: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  on disk (in /tmp/sa/homes): drwxr-xr-x 1501:1601 anna;-rw-r--r-- 1501:1601 anna/report.bin;drwxr-xr-x 1501:1601 anna/sub;-rw-r--r-- 1501:1601 anna/sub/inner.bin
+== E2. uid and gid changed
+  PUT {"uid": 1801, "gid": 1901}: 200  {"error":"","message":"User updated","status":200}
+  right after: drwxr-xr-x 1501:1601 anna;-rw-r--r-- 1501:1601 anna/report.bin;drwxr-xr-x 1501:1601 anna/sub
+  anna logs in and uploads: []
+  after: drwxr-xr-x 1501:1601 anna;-rw-r--r-- 1801:1901 anna/report.bin;-rw-r--r-- 1801:1901 anna/after-uid.bin;drwxr-xr-x 1501:1601 anna/sub;-rw-r--r-- 1501:1601 anna/sub/inner.bin;-rw-r--r-- 1801:1901 anna/sub/after-uid.bin
+== E3. home_dir changed
+  PUT {"home_dir": "/tmp/sa/homes/anna-vol2"}: 200  {"error":"","message":"User updated","status":200}
+  right after: (not there) anna-vol2
+  anna logs in: ls -> []
+  new place: drwxr-xr-x 1801:1901 anna-vol2 ; files in it: 0
+  old place: after-uid.bin afterload.bin again.bin during.bin later.bin report.bin second.bin sub 
+== E4. the files moved by hand to a third place, then home_dir pointed at it
+  mv /tmp/sa/homes/anna /tmp/sa/homes/anna-vol3 (as root); PUT home_dir: 200  {"error":"","message":"User updated","status":200}
+  anna logs in: ls -> [after-uid.bin   afterload.bin   again.bin       during.bin      later.bin;report.bin      second.bin      sub] ; put: []
+  on disk: drwxr-xr-x 1501:1601 anna-vol3;-rw-r--r-- 1801:1901 anna-vol3/report.bin;-rw-r--r-- 1501:1601 anna-vol3/second.bin;-rw-r--r-- 1801:1901 anna-vol3/after-move.bin
+== E4b. a user who stays logged in: one SFTP session kept open while uid, gid and home_dir change, and while the files are moved
+  olga (a new user, uid 1505, gid 1605) logged in, one session kept open, and uploaded first.bin: drwxr-xr-x 1505:1605 olga;-rw-r--r-- 1505:1605 olga/first.bin
+  PUT {"uid": 1806, "gid": 1906, "home_dir": "/tmp/sa/homes/olga-vol2"}: 200  {"error":"","message":"User updated","status":200}
+  put after-change.bin in the open session; on disk: drwxr-xr-x 1505:1605 olga;-rw-r--r-- 1505:1605 olga/after-change.bin;(not there) olga-vol2
+  mv olga olga-vol3 (as root); PUT home_dir olga-vol3: 200  {"error":"","message":"User updated","status":200}
+  what the open session printed:
+    sftp> put /tmp/sa/blob3 first.bin
+    sftp> put /tmp/sa/blob3 after-change.bin
+    sftp> put /tmp/sa/blob3 after-move.bin
+    dest open "/after-move.bin": No such file or directory
+  a new login of olga: ls -> [after-change.bin    first.bin]
+  on disk: (not there) olga;(not there) olga-vol2;drwxr-xr-x 1505:1605 olga-vol3;-rw-r--r-- 1505:1605 olga-vol3/first.bin;-rw-r--r-- 1505:1605 olga-vol3/after-change.bin
+  the server's log for that session: {"level":"warn","sender":"osfs","message":"invalid home dir \"/tmp/sa/homes/olga\": lstat /tmp/sa/homes/olga: no such file or directory"}
+== E5. the old dump loaded
+  loaddata d1.json: 200  {"error":"","message":"Data restored","status":200}
+  anna: {'id': 2, 'status': 1, 'username': 'anna', 'home_dir': '/tmp/sa/homes/anna', 'uid': 1501, 'gid': 1601, 'max_sessions': 3, 'permissions': {'/': ['*']}}
+  anna logs in: ls -> []
+  on disk: drwxr-xr-x 1501:1601 anna;drwxr-xr-x 1801:1901 anna-vol2;drwxr-xr-x 1501:1601 anna-vol3
+== E6. owners as the sftp client shows them
+  on disk: drwxr-xr-x 1501:1601 anna;-rw-r--r-- 1501:1601 anna/own.bin;-rw-r--r-- 0:0 anna/from-root.bin;-rw-r--r-- 77:88 anna/from-77.bin
+  names on the host: uid 0 is root, uid 1501 is '', uid 77 is ''
+  anna's ls -l:
+    -rw-r--r--    1 77       88           3000 (date) from-77.bin
+    -rw-r--r--    1 0        0            3000 (date) from-root.bin
+    -rw-r--r--    1 1501     1601         3000 (date) own.bin
+== E7. what is left
+  homes: anna anna-moved anna-vol2 anna-vol3 ben mini olga-vol3 tmp 

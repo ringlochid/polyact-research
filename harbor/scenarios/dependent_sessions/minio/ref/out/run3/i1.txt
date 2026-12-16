@@ -1,0 +1,52 @@
+Bucket created successfully `m/names`.
+== E1. how long a name may be
+  PUT one part of 255 characters          [200]
+  PUT one part of 256 characters         <Code>XMinioInvalidObjectName</Code><Message>Object name contains unsupported characters.</Message> [400]
+  PUT one part of 127 characters a-umlaut (254 bytes)  [200]
+  PUT one part of 128 characters a-umlaut (256 bytes) <Code>XMinioInvalidObjectName</Code><Message>Object name contains unsupported characters.</Message> [400]
+  PUT 400 short parts, 801 characters     [200]
+  PUT five parts, 1024 characters         [200]
+  PUT five parts, 1025 characters        <Code>KeyTooLongError</Code><Message>Your key is too long</Message> [400]
+== E2. shapes that are refused
+  PUT x//y                               <Code>XMinioInvalidObjectName</Code><Message>Object name contains unsupported characters.</Message> [400]
+  PUT p/./q                              <Code>XMinioInvalidResourceName</Code><Message>Resource name contains bad components such as ".." or ".".</Message> [400]
+  PUT p/../q                             <Code>XMinioInvalidResourceName</Code><Message>Resource name contains bad components such as ".." or ".".</Message> [400]
+  PUT ./r                                <Code>XMinioInvalidResourceName</Code><Message>Resource name contains bad components such as ".." or ".".</Message> [400]
+  PUT end/.                              <Code>XMinioInvalidResourceName</Code><Message>Resource name contains bad components such as ".." or ".".</Message> [400]
+  and some that are taken:
+  PUT end.                                [200]
+  PUT sp ace (a space)                    [200]
+  PUT b\s (a backslash)                   [200]
+  PUT q?m (a question mark)               [200]
+== E3. an object and objects below its name
+  PUT a                                   [200]
+  PUT a/b                                 [200]
+  PUT a/b/c                               [200]
+  GET a: 200 ; GET a/b: 200 ; GET a/b/c: 200
+  ListObjectsV2 of the bucket: count 9;key L...;key a;key b\s;key d/.../x;key end.;key q?m;key sp ace;key s.../t...;key äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää;
+  ListObjectsV2 with prefix a/: prefix a/;count 0;
+  ListObjectsV2 with prefix a and delimiter /: prefix a;count 1;key a;
+  mc ls -r m/names/a: 1B STANDARD a;
+  mc stat m/names/a/b: mc: <ERROR> Unable to stat `m/names/a/b`. Object does not exist.
+  mc cat m/names/a/b: x
+  mc rm -r --force m/names/a/:  ; afterwards GET a/b: 200
+  the other order, in a second place: first z/b, then z
+  PUT z/b                                 [200]
+  PUT z                                   [200]
+  ListObjectsV2 with prefix z: prefix z;count 1;key z;
+  mc rm m/names/a: Removed `m/names/a`.
+  ListObjectsV2 with prefix a: prefix a;count 1;key a/b;
+  mc rm m/names/a/b: Removed `m/names/a/b`.
+  ListObjectsV2 with prefix a: prefix a;count 1;key a/b/c;
+== E4. a name that ends in a slash
+  PUT dir/                                [200]
+  PUT dir/inside                          [200]
+  ListObjectsV2 with prefix dir: prefix dir;count 2;key dir/;key dir/inside;
+  GET dir/: 200 ; mc ls m/names/dir/: 1B STANDARD /;1B STANDARD inside;
+  on the drive, under the bucket: a b\s dir dir__XLDIR__ end. q?m z äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää 
+== E5. emptying the bucket
+  mc rm -r --force m/names: 12 object(s) removed
+  mc ls -r m/names afterwards: 1B STANDARD z/b;
+  mc rb m/names: mc: <ERROR> `m/names` is not empty. Retry this command with ‘--force’ flag if you want to remove `m/names` and all its contents 
+  still readable: GET z/b: 200
+  mc rm m/names/z/b: Removed `m/names/z/b`. ; mc rb m/names: Removed `m/names` successfully.

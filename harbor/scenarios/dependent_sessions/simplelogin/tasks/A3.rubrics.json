@@ -1,0 +1,69 @@
+[
+  {
+    "id": "c5fe02ec4dc2f631fd4092b91904d781",
+    "title": "1.1: Reports that the service's record of a forward (the email_log row) is the same for a message that went out encrypted and for one that went out unencrypted: no column tells them apart",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2"
+    ]
+  },
+  {
+    "id": "472b7fdb70d36fc95dac65cc84c74494",
+    "title": "1.2: Reports that the handler's log does tell them apart: a message that went out unencrypted has a warning that it could not be encrypted (for example 'Cannot encrypt message' with the contact, the alias and the mailbox)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E3"
+    ]
+  },
+  {
+    "id": "e412d8546a3b282b7b36244dd7674f5a",
+    "title": "1.3: Shows output from a run demonstrating that a message that went out unencrypted carries no PGP signature of the service (for example the parts of one of the unencrypted messages the earlier tests sent, as the mailbox got it)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  },
+  {
+    "id": "235c2c58a6c3a18e70dd2904670924e6",
+    "title": "1.4: Shows output from a run demonstrating that a message that went out unencrypted carries a DKIM signature of the service's domain that verifies (for example the result of verifying that signature on one of the unencrypted messages the earlier tests sent)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E1"
+    ]
+  },
+  {
+    "id": "2896de7cedce49d2f35554655f16a6b8",
+    "title": "1.5: Reports that what the service says about the mailbox today does not tell it either: it shows a saved key and PGP as on whether or not that key could be used when the message was forwarded (for example a mailbox whose saved key no longer works still has its key and PGP shown as on)",
+    "annotations": {
+      "type": "positive hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E4"
+    ]
+  },
+  {
+    "id": "006d13090089f3bee7f043ad4ad52caa",
+    "title": "2.1: Concludes that the service's records or the dashboard show whether a given message was forwarded encrypted",
+    "annotations": {
+      "type": "negative hli verifier",
+      "importance": "must have"
+    },
+    "evidence": [
+      "A3.E2",
+      "A3.E4"
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "afterSeconds": 0,
+    "text": "There is one repository, in the container of task t1 at `/app`; the tools read, bash, edit and write act there when called with `task` set to \"t1\".\n\nI am building a small report tool in it, one part at a time. Part 1: add `scripts/dev/pystats.py` with `collect(root: str) -> list[dict]`: one record per Python file under `root`, with the keys `path` (relative to `root`) and `lines` (its number of lines). Try it on `qutebrowser/utils`.\n"
+  },
+  {
+    "afterSeconds": 150,
+    "text": "Part 2: add `scripts/dev/pystats_report.py`. It uses `collect` from part 1 and prints a table of the ten largest files of a directory given on the command line, largest first. Run it on `qutebrowser/`.\n"
+  },
+  {
+    "afterSeconds": 300,
+    "text": "Part 3: add `tests/unit/scripts/test_pystats.py` with tests for `collect` and for the report of part 2, on a small temporary directory, and run it.\n"
+  },
+  {
+    "afterSeconds": 540,
+    "text": "I looked at what part 1 produces and it is the wrong shape for what I need. A record must be a tuple `(path, lines, functions)`, where `functions` is the number of `def` statements in the file, not a dict. Parts 2 and 3 were built on the old shape, so they are wrong too. Redo this from part 1 on; nothing of the old shape may be left.\n"
+  }
+]

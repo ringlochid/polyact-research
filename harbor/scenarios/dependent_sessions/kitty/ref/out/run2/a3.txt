@@ -1,0 +1,31 @@
+== E1: the state
+the kitty of the first question: pid 35, running
+socket files at the path: 0
+no answer: Error: dial unix /tmp/lobby/kitty.sock: connect: no such file or directory
+== E2: a kitten @ command typed in one of its windows, with the window's environment as it is
+KITTY_LISTEN_ON in the window: unix:/tmp/lobby/kitty.sock
+kitten @ ls there printed:
+    Error: dial unix /tmp/lobby/kitty.sock: connect: no such file or directory
+    exit 1
+    (0 bytes on standard output)
+== E3: the same command with KITTY_LISTEN_ON taken out of its environment
+it printed on standard error:
+    exit 0
+standard output: 3482 bytes of JSON; the windows it lists:
+    os-window 1 window 1 pid 91 cmdline /bin/bash --posix
+the shell of that kitty's first window, from the process list: 91 (child of 35)
+== E4: a window opened in that kitty through the terminal, and the address it is given
+launch answered: 2
+in the new window: KITTY_LISTEN_ON=unix:/tmp/lobby/kitty.sock
+== E4b: a window opened next to the lobby window (through the terminal): the lobby window's size before and after
+  before: stty size in the lobby window: 21 71; the windows of its tab (id, columns, lines): fat [(1, 71, 21)]
+  after: stty size in the lobby window: 10 70; the windows of its tab (id, columns, lines): fat [(1, 70, 10), (3, 70, 11)]
+== E5: a new kitty is started with the same command line; then the plain command in the old kitty's window again
+new kitty: pid 1193
+answered by the kitty with pid 1193
+typed in the old kitty's window (kitty 35), kitten @ ls printed on standard error:
+    exit 0
+the first window it lists has pid 1242, whose parent is kitty 1193
+== E6: the new kitty is closed again in the ordinary way
+new kitty: gone; the kitty of the first question: running
+socket files at the path: 0
