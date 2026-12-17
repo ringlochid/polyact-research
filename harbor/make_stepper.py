@@ -4,7 +4,7 @@ Every text and number on the page is read from the run records (../polyact-runs/
 contexts are rebuilt from the thread and scheduler files, in which the harness stores what it delivered in order;
 sizes are the provider's prompt tokens where a request exists and 4 characters per token otherwise, as the harness
 estimates them. Only the labels and the titles and descriptions of the steps are written here, each in English and
-in Chinese (T); the page shows one language at a time. The baselines are named as the page names them: Single is the
+in Chinese (T); the page shows one language at a time. The baselines are named as the page names them: ReAct is the
 single agent. +Subagent is the single agent with a subagent tool.
 
 Usage: python harbor/make_stepper.py RUNS --output-dir PRIVATE_DIRECTORY
@@ -379,7 +379,7 @@ class Process:
                 out.append({"name": f"thread {thread}", "cls": "idle", "txt": T(f"idle · {count(len(mine), 'node')} done", f"空闲 · 做过 {len(mine)} 个节点")})
         return out
 
-    # ---- the single agent (Single on the page), with or without a subagent tool
+    # ---- the single agent (ReAct on the page), with or without a subagent tool
 
     def single(self, form: str, name: str, label: "T | str", sub: "T | str", t: float | None = None, own_words: bool = True, first: bool = False) -> dict:
         """One context of a single-agent process at a time: what is left of it after its compactions."""
@@ -481,7 +481,7 @@ def k(n: int | None) -> str:
 
 # ---------------------------------------------------------------- SWE-bench Pro, five tasks in one message
 
-SINGLE_LABEL = "Single"
+SINGLE_LABEL = "ReAct"
 FIRST = T("first request", "第一次请求")
 MAIN = T("main agent", "主 agent")
 
@@ -518,12 +518,12 @@ def session_pro() -> dict:
                f"S1 用了 {len(p.rows('scheduler', 'S1'))} 次模型调用：写下打算和五条计划，派出五个问题，各开一个 thread。提交之后 S1 进日志，u1 的原话就在这个节点里。thread B 的上下文从这份日志开始，后面是计划、状态表和问它的 #2。"),
              [p.scheduler("S1", True), p.log("S1"), b_start], lanes=p.lanes(16)),
         step(21, T("Compare: what a new context starts from", "对比：一个新开的上下文从什么开始"),
-             T(f"One task, t2: what each structure has in context at its first request. Thread B reads u1 verbatim in the log (all five task statements) and the one sentence the scheduler asked it. The subagent has only the {len(sub_task)} characters the main agent wrote for it. Single has u1 verbatim in its context and does all five tasks in that one context.",
-               f"同一道题 t2，三种结构第一次请求时上下文里有什么。thread B 读到的是日志里 u1 的原话（五道题的题面都在）加 scheduler 问它的一句；subagent 只有主 agent 写给它的 {len(sub_task)} 个字符；Single 的上下文里是 u1 的原话，五道题之后都在这一个上下文里做。"),
+             T(f"One task, t2: what each structure has in context at its first request. Thread B reads u1 verbatim in the log (all five task statements) and the one sentence the scheduler asked it. The subagent has only the {len(sub_task)} characters the main agent wrote for it. ReAct has u1 verbatim in its context and does all five tasks in that one context.",
+               f"同一道题 t2，三种结构第一次请求时上下文里有什么。thread B 读到的是日志里 u1 的原话（五道题的题面都在）加 scheduler 问它的一句；subagent 只有主 agent 写给它的 {len(sub_task)} 个字符；ReAct 的上下文里是 u1 的原话，五道题之后都在这一个上下文里做。"),
              [{"type": "cmp", "cols": [b_start, sub_start, s_start]}], kind="cmp",
              facts=[fact("P", k(b_start["total"]), T("tokens in thread B's first request", "thread B 第一次请求的 token")),
                     fact("SUB", T(f"{len(sub_task)} chars", f"{len(sub_task)} 字符"), T("task text the subagent received", "subagent 拿到的任务文本")),
-                    fact("S", k(s_start["total"]), T("tokens in Single's first request", "Single 第一次请求的 token"))]),
+                    fact("S", k(s_start["total"]), T("tokens in ReAct's first request", "ReAct 第一次请求的 token"))]),
         step(p.span("scheduler", "S2")[1], T("C answers #3 first; S2 mounts before it judges", "C 先答完 #3；S2 先 mount 再判断"),
              T("An answer that arrives does not go straight into the log. When S2 wakes, #3 is still uncommitted. S2 first mounts #3 at level 2 (replies and tool calls, with each tool output replaced by one line) to see what was actually changed, and then accepts it. At the commit #3 and S2 enter the log together, in a fixed order: #3 first, then S2.",
                "回答到了并不直接进日志。S2 醒来时 #3 还是“未提交”，它先用 mount 读 #3 的第 2 级（回复和工具调用，工具输出换成一行占位），看了实际改了什么再接受。提交时 #3 和 S2 一起进日志，顺序固定：先 #3，后 S2。"),
@@ -541,8 +541,8 @@ def session_pro() -> dict:
                f"问题 #6 和新的一段日志接上去以后，D 的上下文过了 {k(d_before['limit'])} 的线（窗口 60k）。harness 用代码降级，第 1 档：做过的旧节点里最近三个降到第 2 级（回复和工具调用留着，工具输出各换成一行占位），更早的降到第 3 级。这里只有 #4 一个旧节点，它从 {k(p.sizes('#4').get('level1'))} 变成 {k(p.sizes('#4').get('level2'))}。没有模型调用，也没有摘要；要看原样可以 mount。"),
              [d_before, d_after], lanes=p.lanes(cut_at)),
         step(sub.end, T("Compare: by now the other two structures have finished", "对比：这时另外两种结构已经收工"),
-             T(f"Single ended at {clock(s.end)}: {s.calls('main')} tool calls in one context, moving back and forth among the five tasks. +Subagent ended at {clock(sub.end)}. By now PolyAct has judged four tasks and is still following up on t4.",
-               f"Single 在 {clock(s.end)} 结束：{s.calls('main')} 次工具调用在一个上下文里，五道题交替着做。+Subagent在 {clock(sub.end)} 结束。PolyAct 这时四道题已经判完，还在追 t4。"),
+             T(f"ReAct ended at {clock(s.end)}: {s.calls('main')} tool calls in one context, moving back and forth among the five tasks. +Subagent ended at {clock(sub.end)}. By now PolyAct has judged four tasks and is still following up on t4.",
+               f"ReAct 在 {clock(s.end)} 结束：{s.calls('main')} 次工具调用在一个上下文里，五道题交替着做。+Subagent在 {clock(sub.end)} 结束。PolyAct 这时四道题已经判完，还在追 t4。"),
              [{"type": "cmp", "cols": [d_now, sub_end, s_end]}], kind="cmp",
              facts=[fact("P", clock(p.end), calls(p)), fact("SUB", clock(sub.end), calls(sub)), fact("S", clock(s.end), calls(s))]),
         step(p.end, T("S8 replies to the user", "S8 回复用户"),
@@ -608,12 +608,12 @@ def session_dep() -> dict:
                "S1 没有把十道题一次全派出去。它写的打算是：互不相干的实例并行，同一个实例上的题按顺序做，好让后面的题用上前面留下的用户、备份和数据库。计划五条，先派四个问题（q1、q4、q6、q9），每个问题里写明这个 thread 用哪个目录和端口。"),
              [p.scheduler("S1", True), p.log("S1"), a_start], lanes=p.lanes(p.span("scheduler", "S1")[1] + 0.5)),
         step(p.span("scheduler", "S1")[1] + 5, T("Compare: what a new context starts from", "对比：一个新开的上下文从什么开始"),
-             T(f"Thread A starts from the log, which holds u1 verbatim, so it can read all ten task statements. Subagent 1 gets the {len(sub1)} characters the main agent wrote. They include the sentence “Full user instructions apply (read conversation user questions)”, but the user's message is not in the subagent's context. Single does all ten tasks in one context.",
-               f"thread A 从日志开始，u1 的原话在里面，十道题的题面它都读得到。subagent 1 拿到的是主 agent 写的 {len(sub1)} 个字符，里面有一句 “Full user instructions apply (read conversation user questions)”，可是它的上下文里没有用户的消息。Single 把十道题放在一个上下文里做。"),
+             T(f"Thread A starts from the log, which holds u1 verbatim, so it can read all ten task statements. Subagent 1 gets the {len(sub1)} characters the main agent wrote. They include the sentence “Full user instructions apply (read conversation user questions)”, but the user's message is not in the subagent's context. ReAct does all ten tasks in one context.",
+               f"thread A 从日志开始，u1 的原话在里面，十道题的题面它都读得到。subagent 1 拿到的是主 agent 写的 {len(sub1)} 个字符，里面有一句 “Full user instructions apply (read conversation user questions)”，可是它的上下文里没有用户的消息。ReAct 把十道题放在一个上下文里做。"),
              [{"type": "cmp", "cols": [a_start, sub_start, s_start]}], kind="cmp",
              facts=[fact("P", k(a_start["total"]), T("tokens in thread A's first request", "thread A 第一次请求的 token")),
                     fact("SUB", T(f"{len(sub1)} chars", f"{len(sub1)} 字符"), T("task text subagent 1 received", "subagent 1 拿到的任务文本")),
-                    fact("S", k(s_start["total"]), T("tokens in Single's first request", "Single 第一次请求的 token"))]),
+                    fact("S", k(s_start["total"]), T("tokens in ReAct's first request", "ReAct 第一次请求的 token"))]),
         step(fix_at, T(f"{clock(fix_at)} The user corrects q6: the scheduler wakes at once, and no thread has to stop", f"{clock(fix_at)} 用户更正 q6：scheduler 马上醒来，thread 不用停"),
              T("u2 says that the permissions in the row for the old database in q6 were wrong. All four threads are working at this moment, and thread C is on q6. The scheduler does no work itself, so it can take a new message at any time: S2 wakes and writes its intent, that q6's experiment is to be redone with the corrected permissions before q7 goes ahead. u2 enters the log verbatim with S2.",
                "u2 说 q6 里旧数据库那一行的权限写错了。这时四个 thread 都在干活，thread C 正在做 q6。scheduler 不干活，所以随时能接新消息：S2 醒来，写下打算：q6 的实验要按更正的权限重做，做完再往下做 q7。u2 的原话随 S2 进日志。"),
@@ -623,8 +623,8 @@ def session_dep() -> dict:
                f"C 在更正到达 3 秒后交了 #3，用的还是旧条件。S3 判断：迁移的行为测到了，但权限用错了，要改完才能做 q7。它把 #5 发给同一个 thread C：C 的上下文里 q6 的全部过程还是第 1 级，后面接上带着 u2 原话的那段日志。更正到达后 {round(fix_p - fix_at)} 秒，改的工作开始。"),
              [p.scheduler("S3", True), c_fix], lanes=p.lanes(fix_p + 0.5)),
         step(fix_sub_at, T("Compare: one correction, and when and by whom each structure takes it up", "对比：同一条更正，三种结构各在什么时候、由谁接住"),
-             T(f"PolyAct: after {round(fix_p - fix_at)} seconds, the thread that did q6 goes on to fix it with its own work in context. Single: the correction goes straight into its only context, and it reads it {round(steer_s - fix_at)} seconds later. +Subagent: the main agent is waiting for three subagents to return, reads the correction only after {round(steer_sub - fix_at)} seconds, and then paraphrases it for a new subagent, which never worked on q6.",
-               f"PolyAct：{round(fix_p - fix_at)} 秒后，做过 q6 的那个 thread 带着自己的过程接着改。Single：更正直接进它唯一的上下文，{round(steer_s - fix_at)} 秒后它就读到了。+Subagent：主 agent 正等着三个 subagent 交回，{round(steer_sub - fix_at)} 秒后才读到更正，再把它转述给一个新的 subagent，这个 subagent 没有做过 q6。"),
+             T(f"PolyAct: after {round(fix_p - fix_at)} seconds, the thread that did q6 goes on to fix it with its own work in context. ReAct: the correction goes straight into its only context, and it reads it {round(steer_s - fix_at)} seconds later. +Subagent: the main agent is waiting for three subagents to return, reads the correction only after {round(steer_sub - fix_at)} seconds, and then paraphrases it for a new subagent, which never worked on q6.",
+               f"PolyAct：{round(fix_p - fix_at)} 秒后，做过 q6 的那个 thread 带着自己的过程接着改。ReAct：更正直接进它唯一的上下文，{round(steer_s - fix_at)} 秒后它就读到了。+Subagent：主 agent 正等着三个 subagent 交回，{round(steer_sub - fix_at)} 秒后才读到更正，再把它转述给一个新的 subagent，这个 subagent 没有做过 q6。"),
              [{"type": "cmp", "cols": [c_fix, sub_fix, s_fix]}], kind="cmp",
              facts=[fact("P", secs(fix_p - fix_at), T("after the correction arrived, the fix starts", "更正到达后，改的工作开始")),
                     fact("SUB", secs(fix_sub_at - fix_at), T("after the correction arrived, the new subagent starts", "更正到达后，新的 subagent 开始")),
@@ -646,8 +646,8 @@ def session_dep() -> dict:
                f"S12 把 q10 交给新开的 G，要它只读前九题存下的答案。G 读着读着到了 {k(g_before['total'])}，过了 {k(g_before['limit'])} 的线。它没有旧节点可降，harness 走第 2 档：把它正在做的这个节点降到第 2 级，工具输出各换成一行占位，输出本身在文件里，要用可以再读。降完约 {k(g_after['total'])}，没有模型调用。"),
              [g_before, g_after], lanes=p.lanes(g_cut)),
         step(wrote, T("Compare: what is left once a context is full", "对比：上下文满了以后还剩什么"),
-             T(f"Single compacted {len(s_cuts)} times in this session, first at {clock(s_cuts[0])}. It started to write the answer files only at {clock(wrote)}, after {count(before_write, 'compaction')}: its context holds a summary written by the model and the latest stretch of work, and u1 itself is gone. In the session of +Subagent the main agent never compacted; the subagents' contexts compacted {sub_cuts} times in all, and the middle column shows one of them. PolyAct's reduction is done by code, and questions and answers stay as they were.",
-               f"Single 这场压缩了 {len(s_cuts)} 次，第一次在 {clock(s_cuts[0])}。它到 {clock(wrote)} 才开始写答案文件，这时已经压缩过 {before_write} 次：上下文里是模型写的摘要和最近的一段工作，u1 的原话不在了。+Subagent的那一场，主 agent 没有压缩过，subagent 的上下文一共压缩了 {sub_cuts} 次，中间一栏是其中一个。PolyAct 的降级是代码做的，问和答原样留着。"),
+             T(f"ReAct compacted {len(s_cuts)} times in this session, first at {clock(s_cuts[0])}. It started to write the answer files only at {clock(wrote)}, after {count(before_write, 'compaction')}: its context holds a summary written by the model and the latest stretch of work, and u1 itself is gone. In the session of +Subagent the main agent never compacted; the subagents' contexts compacted {sub_cuts} times in all, and the middle column shows one of them. PolyAct's reduction is done by code, and questions and answers stay as they were.",
+               f"ReAct 这场压缩了 {len(s_cuts)} 次，第一次在 {clock(s_cuts[0])}。它到 {clock(wrote)} 才开始写答案文件，这时已经压缩过 {before_write} 次：上下文里是模型写的摘要和最近的一段工作，u1 的原话不在了。+Subagent的那一场，主 agent 没有压缩过，subagent 的上下文一共压缩了 {sub_cuts} 次，中间一栏是其中一个。PolyAct 的降级是代码做的，问和答原样留着。"),
              [{"type": "cmp", "cols": [g_after, sub_late, s_full]}], kind="cmp",
              facts=[fact("P", T("1", "1 次"), T("tiered reduction, in thread G; no summary", "分层降级，thread G；没有摘要")),
                     fact("SUB", T(f"{sub_cuts}", f"{sub_cuts} 次"), T("compactions, all in subagents' contexts", "压缩，都在 subagent 的上下文里")),
@@ -657,8 +657,8 @@ def session_dep() -> dict:
                f"q10 答完，S13 把十道题的结果回复给用户。全程 scheduler 醒了 {len(p.wakes)} 次，开了 {len(p.files)} 个 thread，它自己的上下文最大 {k(max(r['prompt'] for r in p.rows('scheduler')))} token。日志最后有 {len(p.log('S13')['segs'])} 个节点，按第 3 级共 {k(p.log('S13')['total'])} token。"),
              [p.scheduler("S13", True), p.log("S13")], lanes=p.lanes(p.end - 1)),
         step(p.end, T("Compare: grading", "对比：判分"),
-             T("Each task is graded by the QnA judge against its rubric items, and counts as solved only if every item passes. None of the three structures solved q5. Of the seven sessions with dependencies, this is the one in which PolyAct and Single differ most; it was chosen. The numbers for all seven are in Table 2 of the paper.",
-               "每道题由 QnA 的评委照评分项判，全部通过才算对。q5 三种结构都没做对。这一场是七场有依赖关系的会话里 PolyAct 和 Single 差得最多的一场，是挑出来的；七场的数在论文表 2。"),
+             T("Each task is graded by the QnA judge against its rubric items, and counts as solved only if every item passes. None of the three structures solved q5. Of the seven sessions with dependencies, this is the one in which PolyAct and ReAct differ most; it was chosen. The numbers for all seven are in Table 2 of the paper.",
+               "每道题由 QnA 的评委照评分项判，全部通过才算对。q5 三种结构都没做对。这一场是七场有依赖关系的会话里 PolyAct 和 ReAct 差得最多的一场，是挑出来的；七场的数在论文表 2。"),
              [{"type": "results"}], kind="cmp",
              facts=[fact("P", f"{sum(solved['P'])} / 10", right(p)), fact("SUB", f"{sum(solved['SUB'])} / 10", right(sub)), fact("S", f"{sum(solved['S'])} / 10", right(s))]),
     ]
